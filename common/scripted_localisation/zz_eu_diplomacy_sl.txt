@@ -47,6 +47,18 @@ defined_text = {
 }
 
 defined_text = {
+	name = GetEuGuarStatus
+	text = { trigger = { check_variable = { eu_c_guar = 1 } } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
+	name = GetEuAnnexStatus
+	text = { trigger = { check_variable = { eu_c_annex = 1 } } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
 	name = GetEuStateOfferLabel
 	text = { trigger = { is_in_array = { array = ROOT.eu_offer_states value = THIS } } localization_key = EU_STATE_IN_OFFER }
 	text = { localization_key = EU_STATE_ADD_OFFER }

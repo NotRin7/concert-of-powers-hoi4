@@ -1,26 +1,45 @@
 guiTypes = {
 
-	# 0. Persistent Topbar Concert of Powers Chancellery Launch Button
+	# 0. Persistent Topbar Concert of Powers Toolbar Buttons (4 x 55x41 directly right of officer_corp_button)
 	containerWindowType = {
 		name = "eu_diplo_topbar_window"
-		position = { x = 706 y = 36 }
-		size = { width = 160 height = 36 }
+		position = { x = 680 y = 36 }
+		size = { width = 220 height = 41 }
 
 		buttonType = {
-			name = "cop_topbar_btn"
+			name = "cop_topbar_chancellery_btn"
 			position = { x = 0 y = 0 }
-			quadTextureSprite = "GFX_button_148x34"
-			buttonFont = "hoi_16mbs"
-			buttonText = "COP_TOPBAR_BTN_TXT"
-			pdx_tooltip = "COP_TOPBAR_BTN_TT"
+			quadTextureSprite = "GFX_cop_topbar_chancellery"
+			pdx_tooltip = "COP_TOPBAR_CHANCELLERY_TT"
 			clicksound = click_ok
+			oversound = ui_menu_over
 		}
 
-		iconType = {
-			name = "cop_topbar_seal"
-			spriteType = "GFX_eu_topbar_seal"
-			position = { x = 6 y = 3 }
-			alwaystransparent = yes
+		buttonType = {
+			name = "cop_topbar_groups_btn"
+			position = { x = 55 y = 0 }
+			quadTextureSprite = "GFX_cop_topbar_groups"
+			pdx_tooltip = "COP_TOPBAR_GROUPS_TT"
+			clicksound = click_ok
+			oversound = ui_menu_over
+		}
+
+		buttonType = {
+			name = "cop_topbar_treaty_btn"
+			position = { x = 110 y = 0 }
+			quadTextureSprite = "GFX_cop_topbar_treaty"
+			pdx_tooltip = "COP_TOPBAR_TREATY_TT"
+			clicksound = click_ok
+			oversound = ui_menu_over
+		}
+
+		buttonType = {
+			name = "cop_topbar_settings_btn"
+			position = { x = 165 y = 0 }
+			quadTextureSprite = "GFX_cop_topbar_settings"
+			pdx_tooltip = "COP_TOPBAR_SETTINGS_TT"
+			clicksound = click_ok
+			oversound = ui_menu_over
 		}
 	}
 
@@ -88,11 +107,11 @@ guiTypes = {
 		}
 	}
 
-	# 3. Movable EU4 Bilateral Treaty & KI-API Dialog Window
+	# 3. Movable Bilateral State Treaty & KI-API Dialog Window
 	containerWindowType = {
 		name = "eu_diplo_main_window"
-		position = { x = 560 y = 110 }
-		size = { width = 640 height = 650 }
+		position = { x = 560 y = 90 }
+		size = { width = 640 height = 720 }
 		moveable = yes
 		clipping = no
 
@@ -348,11 +367,25 @@ guiTypes = {
 			buttonFont = "hoi_16mbs"
 			buttonText = "EU_CLAUSE_PUP_BTN"
 		}
+		buttonType = {
+			name = "eu_clause_guar_btn"
+			position = { x = 330 y = 500 }
+			quadTextureSprite = "GFX_button_261x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_CLAUSE_GUAR_BTN"
+		}
+		buttonType = {
+			name = "eu_clause_annex_btn"
+			position = { x = 330 y = 538 }
+			quadTextureSprite = "GFX_button_261x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_CLAUSE_ANNEX_BTN"
+		}
 
 		# === ACCEPTANCE & EXECUTION FOOTER ===
 		instantTextBoxType = {
 			name = "eu_score_summary_text"
-			position = { x = 20 y = 516 }
+			position = { x = 20 y = 588 }
 			font = "hoi_18mbs"
 			text = "EU_SCORE_SUMMARY"
 			format = center
@@ -362,7 +395,7 @@ guiTypes = {
 
 		buttonType = {
 			name = "eu_reset_all_btn"
-			position = { x = 20 y = 562 }
+			position = { x = 20 y = 634 }
 			quadTextureSprite = "GFX_button_148x34"
 			buttonFont = "hoi_16mbs"
 			buttonText = "EU_BTN_RESET"
@@ -370,7 +403,7 @@ guiTypes = {
 
 		buttonType = {
 			name = "eu_sign_treaty_btn"
-			position = { x = 178 y = 562 }
+			position = { x = 178 y = 634 }
 			quadTextureSprite = "GFX_button_221x34"
 			buttonFont = "hoi_16mbs"
 			buttonText = "EU_BTN_SIGN_TREATY"
@@ -380,7 +413,7 @@ guiTypes = {
 
 		buttonType = {
 			name = "eu_open_ai_chat_btn"
-			position = { x = 408 y = 562 }
+			position = { x = 408 y = 634 }
 			quadTextureSprite = "GFX_button_221x34"
 			buttonFont = "hoi_16mbs"
 			buttonText = "EU_BTN_AI_CHAT"
@@ -390,7 +423,7 @@ guiTypes = {
 
 		instantTextBoxType = {
 			name = "eu_footer_note"
-			position = { x = 20 y = 606 }
+			position = { x = 20 y = 678 }
 			font = "hoi_16mbs"
 			text = "EU_FOOTER_NOTE"
 			format = center

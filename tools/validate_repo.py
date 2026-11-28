@@ -222,13 +222,26 @@ def validate_repo(mod_dir: Path = MOD_DIR, game_dir: Path | None = None) -> None
             mod_sprites.add(sm.group(1))
     for req_sp in (
         "GFX_eu_diplo_icon",
-        "GFX_eu_topbar_seal",
-        "GFX_dec_cat_eu_diplo",
         "GFX_dec_cat_ita_mare_nostrum",
+        "GFX_cop_mainmenu_logo",
+        "GFX_cop_topbar_chancellery",
+        "GFX_cop_topbar_groups",
+        "GFX_cop_topbar_treaty",
+        "GFX_cop_topbar_settings",
     ):
         assert req_sp in mod_sprites, f"Missing required mod sprite {req_sp}"
 
     assert not (mod_dir / "interface" / "zz_axis_polycracy.gui").exists(), "Removed Polycracy GUI must not exist"
+    assert not (mod_dir / "common" / "decisions" / "categories" / "zz_eu_diplo_cat.txt").exists(), (
+        "Removed EU diplo decision category must not exist"
+    )
+    assert not (mod_dir / "common" / "decisions" / "zz_eu_diplo_decisions.txt").exists(), (
+        "Removed EU diplo decisions must not exist"
+    )
+    assert (mod_dir / "interface" / "alerts.gui").exists(), "Missing shifted alerts.gui"
+    assert (mod_dir / "interface" / "frontendmainview.gui").exists(), "Missing patched frontendmainview.gui"
+    for yml_fp in (mod_dir / "localisation").rglob("*.yml"):
+        assert "EU4" not in yml_fp.read_text(encoding="utf-8-sig", errors="ignore"), f"Unexpected EU4 wording in {yml_fp}"
     for gd in ("common", "events"):
         sub_p = mod_dir / gd
         if sub_p.exists():

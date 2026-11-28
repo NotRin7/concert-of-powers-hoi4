@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import random
@@ -14,6 +15,7 @@ import sys
 import tempfile
 import threading
 import time
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -28,6 +30,7 @@ CONFIG_DIR = Path.home() / ".config" / "concert_of_powers" if not sys.platform.s
     Path(os.environ.get("APPDATA", Path.home())) / "concert_of_powers"
 )
 CONFIG_FILE = CONFIG_DIR / "settings.json"
+GROUPS_FILE = CONFIG_DIR / "groups.json"
 LOCK_FILE = Path(tempfile.gettempdir()) / "hoi4_concert_of_powers.lock"
 IPC_CMD_FILE = Path(tempfile.gettempdir()) / "hoi4_concert_of_powers.cmd"
 
@@ -133,6 +136,53 @@ FALLBACK_COUNTRIES_DE = {
 }
 
 GOV_ID_MAP = {1: "fascism", 2: "democratic", 3: "communism", 4: "neutrality"}
+IDEOLOGY_DE = {
+    "fascism": "Faschismus / Nationalsozialismus",
+    "democratic": "Demokratie",
+    "communism": "Kommunismus",
+    "neutrality": "Autoritär / Monarchistisch / Blockfrei",
+}
+PUPPET_AUTONOMY_LEVELS: dict[str, str] = {
+    "autonomy_puppet": "Marionette",
+    "autonomy_integrated_puppet": "Integrierte Marionette",
+    "autonomy_satellite": "Satellitenstaat",
+}
+FALLBACK_LEADERS_1936: dict[str, str] = {
+    "GER": "Adolf Hitler",
+    "ITA": "Benito Mussolini",
+    "JAP": "Kaiser Hirohito",
+    "SOV": "Josef Stalin",
+    "ENG": "Stanley Baldwin",
+    "FRA": "Albert Sarraut",
+    "USA": "Franklin D. Roosevelt",
+    "POL": "Ignacy Mościcki",
+    "YUG": "Prinzregent Paul",
+    "HUN": "Miklós Horthy",
+    "ROM": "König Carol II.",
+    "BUL": "Zar Boris III.",
+    "FIN": "Pehr Evind Svinhufvud",
+    "SPR": "Manuel Azaña",
+    "GRE": "Ioannis Metaxas",
+    "TUR": "Mustafa Kemal Atatürk",
+    "HOL": "Hendrikus Colijn",
+    "BEL": "Paul van Zeeland",
+    "SWI": "Albert Meyer",
+    "CHI": "Chiang Kai-shek",
+    "MAN": "Kaiser Puyi",
+    "AUS": "Kurt Schuschnigg",
+    "CZE": "Edvard Beneš",
+    "ALB": "König Zogu I.",
+    "DEN": "Thorvald Stauning",
+    "NOR": "Johan Nygaardsvold",
+    "SWE": "Per Albin Hansson",
+    "POR": "António de Oliveira Salazar",
+    "LUX": "Joseph Bech",
+    "BRA": "Getúlio Vargas",
+    "MEX": "Lázaro Cárdenas",
+    "CAN": "Mackenzie King",
+    "AST": "Joseph Lyons",
+    "RAJ": "Lord Linlithgow",
+}
 STANCE_LABELS_DE = {
     "discussing": "Unterredung",
     "accepted": "Zustimmung",
@@ -397,11 +447,51 @@ class WorldDB:
         self.states: dict[int, StateInfo] = {}
         self.name_to_sid: dict[str, int] = {}
         self.ruling_ideology: dict[str, str] = {}
+        self.leaders: dict[str, str] = dict(FALLBACK_LEADERS_1936)
         self.base_names_de: dict[str, str] = {}
         self.ideo_names_de: dict[tuple[str, str], str] = {}
         self.countries_de: dict[str, str] = {}
         self.name_to_tag: dict[str, str] = {}
         self._load()
+
+    def set_country_leader(self, tag: str, leader_name: str) -> None:
+        t = _tag_clean(tag, "")
+        clean = str(leader_name or "").strip()
+        if t and clean and not clean.startswith("[") and clean != "---":
+            self.leaders[t] = clean
+
+    def leader_name(self, tag: str) -> str:
+        t = _tag_clean(tag, "GER")
+        if t in self.leaders:
+            return self.leaders[t]
+        return f"Staatsoberhaupt von {self.countries_de.get(t, t)}"
+
+    def leader_title(self, tag: str) -> str:
+        t = _tag_clean(tag, "GER")
+        ideo = self.ruling_ideology.get(t, "neutrality")
+        if t == "GER" and ideo == "fascism":
+            return "Führer und Reichskanzler"
+        if t == "ITA" and ideo == "fascism":
+            return "Il Duce"
+        if t == "SOV" and ideo == "communism":
+            return "Generalsekretär"
+        if t == "JAP":
+            return "Tennō / Premierminister"
+        if t == "ENG":
+            return "Premierminister"
+        if t == "USA":
+            return "Präsident"
+        if ideo == "communism":
+            return "Generalsekretär"
+        if ideo == "democratic":
+            return "Premierminister / Präsident"
+        if ideo == "fascism":
+            return "Staatsführer"
+        return "Staatsoberhaupt"
+
+    def leader_label(self, tag: str) -> str:
+        t = _tag_clean(tag, "GER")
+        return f"{self.leader_name(t)} ({self.country_label(t)})"
 
     def _parse_yml_entries(self, path: Path, out: dict[str, str]) -> None:
         if not path.exists():
@@ -594,6 +684,52 @@ def save_settings(cfg: dict) -> None:
         pass
 
 
+def default_groups() -> list[dict]:
+    return [
+        {"id": "axis_council", "name": "Achsenrat", "members": ["ITA", "JAP", "ROM", "HUN"], "history": [], "treaty": None},
+        {"id": "four_powers", "name": "Viermächte-Konferenz", "members": ["ENG", "FRA", "ITA"], "history": [], "treaty": None},
+    ]
+
+
+def load_groups() -> list[dict]:
+    if GROUPS_FILE.exists():
+        try:
+            raw = json.loads(GROUPS_FILE.read_text(encoding="utf-8"))
+            if isinstance(raw, list) and raw:
+                out: list[dict] = []
+                for g in raw:
+                    if isinstance(g, dict) and g.get("name") and isinstance(g.get("members"), list):
+                        members = [_tag_clean(t, "") for t in g["members"] if _tag_clean(t, "")][:8]
+                        if members:
+                            out.append({
+                                "id": str(g.get("id") or uuid.uuid4().hex[:8]),
+                                "name": str(g["name"]).strip()[:60],
+                                "members": members,
+                                "history": list(g.get("history") or [])[-80:],
+                                "treaty": g.get("treaty"),
+                            })
+                if out:
+                    return out
+        except Exception:
+            pass
+    return default_groups()
+
+
+def save_groups(groups: list[dict]) -> None:
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    serializable = [
+        {
+            "id": str(g.get("id") or uuid.uuid4().hex[:8]),
+            "name": str(g.get("name", "Gruppe"))[:60],
+            "members": list(g.get("members", []))[:8],
+            "history": list(g.get("history", []))[-80:],
+            "treaty": g.get("treaty"),
+        }
+        for g in groups
+    ]
+    GROUPS_FILE.write_text(json.dumps(serializable, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
 def _extract_json_obj(text: str) -> dict:
     clean = re.sub(r"<think>.*?</think>", "", text or "", flags=re.DOTALL | re.IGNORECASE).strip()
     clean = re.sub(r"^```(?:json)?\s*|\s*```$", "", clean, flags=re.IGNORECASE | re.MULTILINE).strip()
@@ -732,8 +868,95 @@ def test_api_connection(cfg: dict) -> tuple[bool, str]:
 
 
 # ==============================================================================
-# 1. BILATERAL TREATIES (EU4 STYLE)
+# 1. BILATERAL STATE TREATIES & HEAD-OF-STATE ROLEPLAY BRIEFING
 # ==============================================================================
+
+
+def build_roleplay_briefing(
+    speaker_tag: str,
+    listener_tag: str,
+    world_ctx: dict,
+    world_countries: dict[str, dict],
+    db: WorldDB,
+    extra_participants: list[str] | None = None,
+) -> str:
+    """Build strict Head-of-State-to-Head-of-State roleplay dossier grounded in ideology, economy & military."""
+    s = _tag_clean(speaker_tag, "ITA")
+    l = _tag_clean(listener_tag, "GER")
+    s_ideo = db.ruling_ideology.get(s, "neutrality")
+    l_ideo = db.ruling_ideology.get(l, "neutrality")
+    s_stat = world_countries.get(s, {})
+    l_stat = {
+        "ic": world_ctx.get("ic", world_ctx.get("p_ic", 50)),
+        "mil": world_ctx.get("mil", "?"),
+        "civ": world_ctx.get("civ", "?"),
+        "divs": world_ctx.get("divs", "?"),
+        "war": world_ctx.get("war", 0),
+        "surr": world_ctx.get("surr", 0.0),
+    }
+
+    s_ic = int(s_stat.get("ic", world_ctx.get("t_ic", 30)) or 30)
+    s_mil = s_stat.get("mil", "?")
+    s_civ = s_stat.get("civ", "?")
+    s_divs = int(s_stat.get("divs", world_ctx.get("t_divs", 25)) or 25)
+    s_op = int(s_stat.get("op", world_ctx.get("opinion", 0)) or 0)
+    s_war = int(s_stat.get("war", world_ctx.get("war", 0)) or 0)
+    s_surr = float(s_stat.get("surr", 0.0) or 0.0)
+    s_major = int(s_stat.get("major", 0) or 0)
+
+    l_ic = int(l_stat["ic"] or 50)
+    l_divs = int(l_stat["divs"]) if str(l_stat["divs"]).isdigit() else l_ic
+
+    ic_ratio = l_ic / max(1, s_ic)
+    div_ratio = l_divs / max(1, s_divs)
+    if s_surr > 0.45:
+        power_posture = "Akut kriegsbedrängt / nahe an der Kapitulation — verhandlungsbereit auch bei harten Forderungen."
+    elif ic_ratio >= 3.0 and div_ratio >= 2.5 and not s_major:
+        power_posture = (
+            "Wirtschaftlich und militärisch deutlich unterlegen — spricht respektvoll/vorsichtig; "
+            "kann durch massiven Druck, Schutzversprechen oder Entgegenkommen zu Bündnis, Vasallentum (Marionette) "
+            "oder bei historischer/politischer Zwangslage sogar zur Annexion gedrängt werden."
+        )
+    elif ic_ratio <= 0.55 and div_ratio <= 0.65:
+        power_posture = "Wirtschaftlich und militärisch klar überlegen — tritt selbstbewusst bis fordernd auf."
+    else:
+        power_posture = "Ebenbürtige Macht auf Augenhöhe — wahrt Souveränität und verlangt faire Gegenleistungen."
+
+    if s_ideo == l_ideo:
+        ideo_rel = f"Ideologische Verwandtschaft ({IDEOLOGY_DE.get(s_ideo, s_ideo)})."
+    elif {s_ideo, l_ideo} == {"fascism", "communism"} or {s_ideo, l_ideo} == {"democratic", "fascism"}:
+        ideo_rel = f"Tiefer ideologischer Gegensatz ({IDEOLOGY_DE.get(s_ideo, s_ideo)} vs. {IDEOLOGY_DE.get(l_ideo, l_ideo)}) — kühler, misstrauischer Ton."
+    else:
+        ideo_rel = f"Unterschiedliche Regierungsformen ({IDEOLOGY_DE.get(s_ideo, s_ideo)} vs. {IDEOLOGY_DE.get(l_ideo, l_ideo)}) — pragmatische Realpolitik."
+
+    lines = [
+        f"ROLEPLAY-DOSSIER (STAND {world_ctx.get('date', '1936.01.01')}, WELTSPANNUNG {float(world_ctx.get('threat', 0.0) or 0.0):.0%}):",
+        f"- DEINE ROLLE (SPRECHER): {db.leader_title(s)} {db.leader_name(s)} von {db.country_label(s)}.",
+        f"  • Aktuelle Ideologie: {IDEOLOGY_DE.get(s_ideo, s_ideo)} | Großmacht={bool(s_major)} | Im_Krieg={bool(s_war)} | Kapitulationsdruck={s_surr:.0%}",
+        f"  • Wirtschaft & Militär: {s_ic} Fabriken (Mil={s_mil}, Ziv={s_civ}) | {s_divs} Divisionen | Beziehung zum Partner={s_op:+d}",
+        f"- DEIN GESPRÄCHSPARTNER: {db.leader_title(l)} {db.leader_name(l)} von {db.country_label(l)}.",
+        f"  • Aktuelle Ideologie: {IDEOLOGY_DE.get(l_ideo, l_ideo)} | Fabriken={l_ic} (Mil={l_stat['mil']}, Ziv={l_stat['civ']}) | Divisionen={l_stat['divs']} | Im_Krieg={bool(l_stat['war'])}",
+        f"- KRÄFTEVERHÄLTNIS & HALTUNG: {power_posture}",
+        f"- IDEOLOGISCHE DYNAMIK: {ideo_rel}",
+    ]
+    if extra_participants:
+        lines.append("- WEITERE ANWESENDE STAATSOBERHÄUPTER AM KONFERENZTISCH:")
+        for tg in extra_participants:
+            if tg in (s, l):
+                continue
+            st_x = world_countries.get(tg, {})
+            id_x = db.ruling_ideology.get(tg, "neutrality")
+            lines.append(
+                f"  • {db.leader_title(tg)} {db.leader_name(tg)} ({db.country_label(tg)}): "
+                f"{IDEOLOGY_DE.get(id_x, id_x)}, {st_x.get('ic', '?')} Fabriken, {st_x.get('divs', '?')} Divs, Meinung={st_x.get('op', 0):+d}"
+            )
+    lines.extend([
+        "STRIKTE VERHALTENSREGELN:",
+        "1. Sprich IMMER in der Ich-Form direkt als amtierendes Staatsoberhaupt zum anderen Staatsoberhaupt (z. B. mit korrektem Titel/Namen).",
+        "2. Bleib zu 100 % im historischen Rollenspiel der Epoche. Verwende NIEMALS Meta-Begriffe wie 'HOI4', 'KI', 'Spieler', 'Punkte', 'Bilanz' oder 'EU4'.",
+        "3. Stimme Tonfall, Stolz, Drohungen und Zugeständnisse exakt auf Ideologie, Wirtschaftsmacht, Militärstärke und historische Lage ab.",
+    ])
+    return "\n".join(lines)
 
 
 def _tag_clean(v: object, default: str) -> str:
@@ -772,6 +995,8 @@ def sanitize_deal(raw: dict, db: WorldDB, player: str, partner: str) -> dict:
 
     p = _tag_clean(raw.get("player"), player)
     q = _tag_clean(raw.get("partner"), partner)
+    raw_pup_lvl = str(raw.get("puppet_level") or "autonomy_puppet").strip()
+    pup_lvl = raw_pup_lvl if raw_pup_lvl in PUPPET_AUTONOMY_LEVELS else "autonomy_puppet"
     return {
         "player": p,
         "partner": q,
@@ -792,7 +1017,14 @@ def sanitize_deal(raw: dict, db: WorldDB, player: str, partner: str) -> dict:
         "alliance": bool(raw.get("alliance", False)),
         "join_war": bool(raw.get("join_war", False)),
         "white_peace": bool(raw.get("white_peace", False)),
+        "guarantee": bool(raw.get("guarantee", False)),
+        "embargo": bool(raw.get("embargo", False)),
+        "leave_faction": bool(raw.get("leave_faction", False)),
+        "declare_war": bool(raw.get("declare_war", False)),
+        "release_subject": bool(raw.get("release_subject", False)),
         "puppet": bool(raw.get("puppet", False)),
+        "puppet_level": pup_lvl,
+        "annex": bool(raw.get("annex", False)),
         "opinion_delta": _clamp_int(raw.get("opinion_delta"), -50, 100),
     }
 
@@ -812,7 +1044,20 @@ def deal_has_clauses(deal: dict | None) -> bool:
         )
         or any(
             bool(deal.get(k, False))
-            for k in ("non_aggression_pact", "military_access", "alliance", "join_war", "white_peace", "puppet")
+            for k in (
+                "non_aggression_pact",
+                "military_access",
+                "alliance",
+                "join_war",
+                "white_peace",
+                "guarantee",
+                "embargo",
+                "leave_faction",
+                "declare_war",
+                "release_subject",
+                "puppet",
+                "annex",
+            )
         )
     )
 
@@ -934,10 +1179,47 @@ def compile_hoi4_effect(deal: dict, db: WorldDB) -> str:
             f"{q} = {{ add_to_war = {{ targeted_alliance = {p} enemy = PREV }} }} }} }} }}"
         )
 
-    if deal["puppet"]:
+    if deal.get("release_subject"):
         cmds.append(
-            f"if = {{ limit = {{ {q} = {{ NOT = {{ has_war_with = {p} }} }} }} "
-            f"{p} = {{ set_autonomy = {{ target = {q} autonomy_state = autonomy_integrated_puppet }} }} }}"
+            f"if = {{ limit = {{ {q} = {{ is_subject_of = {p} }} }} {p} = {{ end_puppet = {q} }} }}"
+        )
+
+    if deal.get("leave_faction"):
+        cmds.append(
+            f"{q} = {{ if = {{ limit = {{ is_in_faction = yes }} leave_faction = yes }} }}"
+        )
+
+    if deal.get("guarantee"):
+        cmds.append(
+            f"if = {{ limit = {{ {q} = {{ exists = yes NOT = {{ has_war_with = {p} }} }} }} "
+            f"{p} = {{ give_guarantee = {q} }} }}"
+        )
+
+    if deal.get("embargo"):
+        cmds.append(
+            f"if = {{ limit = {{ {q} = {{ exists = yes }} }} {p} = {{ send_embargo = {q} }} }}"
+        )
+
+    if deal["puppet"] and not deal.get("annex"):
+        pup_lvl = deal.get("puppet_level") or "autonomy_puppet"
+        if pup_lvl not in PUPPET_AUTONOMY_LEVELS:
+            pup_lvl = "autonomy_puppet"
+        cmds.append(
+            f"if = {{ limit = {{ {q} = {{ exists = yes NOT = {{ has_war_with = {p} }} }} }} "
+            f"{p} = {{ set_autonomy = {{ target = {q} autonomy_state = {pup_lvl} }} }} }}"
+        )
+
+    if deal.get("annex"):
+        cmds.append(
+            f"if = {{ limit = {{ {q} = {{ exists = yes }} }} "
+            f"if = {{ limit = {{ {p} = {{ has_war_with = {q} }} }} {p} = {{ white_peace = {q} }} }} "
+            f"{p} = {{ annex_country = {{ target = {q} transfer_troops = no }} }} }}"
+        )
+
+    if deal.get("declare_war") and not deal.get("annex"):
+        cmds.append(
+            f"if = {{ limit = {{ {q} = {{ exists = yes NOT = {{ has_war_with = {p} }} }} }} "
+            f"{p} = {{ declare_war_on = {{ target = {q} type = annex_everything }} }} }}"
         )
 
     cmds.append(
@@ -949,13 +1231,29 @@ def compile_hoi4_effect(deal: dict, db: WorldDB) -> str:
     return f"eval_effect {{ {one_line} }}\n"
 
 
-def _offline_negotiate(user_msg: str, ctx: dict, db: WorldDB) -> dict:
-    """Offline German diplomatic parser + EU4 strategic evaluator."""
+def _offline_negotiate(
+    user_msg: str,
+    ctx: dict,
+    db: WorldDB,
+    world_countries: dict[str, dict] | None = None,
+) -> dict:
+    """Offline Head-of-State German diplomatic parser & strategic evaluator."""
     msg = user_msg.lower()
     player = ctx.get("player", "GER")
     partner = ctx.get("partner", "ITA")
     p_name = db.country_label(player)
     q_name = db.country_label(partner)
+    p_leader = f"{db.leader_title(player)} {db.leader_name(player)}"
+    q_leader = f"{db.leader_title(partner)} {db.leader_name(partner)}"
+    wc = (world_countries or {}).get(partner, {})
+    p_ic = int(ctx.get("p_ic", 60) or 60)
+    t_ic = int(wc.get("ic", ctx.get("t_ic", 30)) or 30)
+    t_divs = int(wc.get("divs", ctx.get("t_divs", 25)) or 25)
+    p_divs = int(ctx.get("p_divs", max(10, p_ic)) or max(10, p_ic))
+    t_surr = float(wc.get("surr", ctx.get("surr", 0.0)) or 0.0)
+    t_major = bool(wc.get("major", 0))
+    p_ideo = db.ruling_ideology.get(player, "neutrality")
+    q_ideo = db.ruling_ideology.get(partner, "neutrality")
 
     deal = sanitize_deal(
         {
@@ -1052,10 +1350,37 @@ def _offline_negotiate(user_msg: str, ctx: dict, db: WorldDB) -> dict:
         deal["join_war"] = True
     if any(w in msg for w in ("frieden", "waffenstillstand", "white peace")):
         deal["white_peace"] = True
-    if any(w in msg for w in ("marionette", "protektorat", "vasall", "unterwerf")):
+    if any(w in msg for w in ("garantie", "garantier", "schutzmacht")):
+        deal["guarantee"] = True
+    if any(w in msg for w in ("embargo", "handelssperre")):
+        deal["embargo"] = True
+    if any(w in msg for w in ("bündnis verlassen", "achse verlassen", "alliierten verlassen", "austritt")):
+        deal["leave_faction"] = True
+    if any(w in msg for w in ("entlassen", "unabhängigkeit gewähren")):
+        deal["release_subject"] = True
+    if any(w in msg for w in ("marionette", "protektorat", "vasall", "satellit", "unterwerf")):
         deal["puppet"] = True
+        if "integriert" in msg:
+            deal["puppet_level"] = "autonomy_integrated_puppet"
+        elif "satellit" in msg:
+            deal["puppet_level"] = "autonomy_satellite"
+        else:
+            deal["puppet_level"] = "autonomy_puppet"
+    if any(w in msg for w in ("annektier", "annexion", "anschluss", "einglieder", "vollständig überneh")):
+        deal["annex"] = True
 
     deal = sanitize_deal(deal, db, player, partner)
+
+    ic_ratio = p_ic / max(1, t_ic)
+    div_ratio = p_divs / max(1, t_divs)
+    power_leverage = 0
+    if t_surr > 0.45:
+        power_leverage += 140
+    if ic_ratio >= 3.0 and div_ratio >= 2.5 and not t_major:
+        power_leverage += 95
+    elif ic_ratio >= 2.0:
+        power_leverage += 30
+    ideo_bonus = 20 if p_ideo == q_ideo else (-25 if {p_ideo, q_ideo} in ({"fascism", "communism"}, {"democratic", "fascism"}) else 0)
 
     offer_val = (
         len(deal["give_states"]) * 40
@@ -1066,7 +1391,10 @@ def _offline_negotiate(user_msg: str, ctx: dict, db: WorldDB) -> dict:
         + deal["give_artillery"] * 0.03
         + deal["give_fuel"] * 0.0004
         + deal["give_pp"] * 0.18
+        + (15 if deal["guarantee"] else 0)
         + max(0, int(ctx.get("opinion", 0))) * 0.25
+        + power_leverage
+        + ideo_bonus
     )
     demand_val = (
         10
@@ -1078,31 +1406,59 @@ def _offline_negotiate(user_msg: str, ctx: dict, db: WorldDB) -> dict:
         + (45 if deal["alliance"] else 0)
         + (55 if deal["join_war"] else 0)
         + (25 if deal["white_peace"] else 0)
+        + (35 if deal["leave_faction"] else 0)
         + (140 if deal["puppet"] else 0)
+        + ((480 if t_major else 240) if deal["annex"] else 0)
         + (35 if ctx.get("war", 0) and not deal["white_peace"] else 0)
     )
 
     net = round(offer_val - demand_val)
     if not deal_has_clauses(deal):
+        tone_hint = (
+            "Angesichts unserer ideologischen Verbundenheit höre ich mir Ihre Vorstellungen aufmerksam an."
+            if p_ideo == q_ideo
+            else "Trotz unserer unterschiedlichen Regierungsformen gebietet die Staatsräson ein offenes Wort."
+        )
         return {
             "stance": "discussing",
             "speech": (
-                f"Hier spricht das Außenministerium von {q_name}. Wir begrüßen den diplomatischen Austausch mit {p_name}. "
-                f"Worum geht es Ihnen heute — um Grenzfragen (z. B. 'Podgorica'), Wirtschaftsabkommen, Rüstungslieferungen oder Sicherheitsgarantien?"
+                f"{p_leader}, hier spricht {q_leader} von {q_name}. {tone_hint} "
+                f"Nennen Sie mir klar Ihre Absichten zu Grenzen, Bündnissen, Industrieabkommen oder der künftigen Ordnung."
             ),
-            "summary": "Offene diplomatische Unterredung (kein Vertragsentwurf).",
+            "summary": "Offene Unterredung der Staatsoberhäupter.",
+            "deal": None,
+        }
+
+    if deal["annex"] and t_major and t_surr < 0.55 and ic_ratio < 5.0:
+        return {
+            "stance": "rejected",
+            "speech": (
+                f"{p_leader}, bei allem Respekt — {q_name} verfügt über {t_ic} Fabriken und {t_divs} Divisionen. "
+                f"Solange ich als {db.leader_title(partner)} die Geschicke meines Volkes lenke, kommt eine Auflösung unserer Staatlichkeit nicht infrage!"
+            ),
+            "summary": "Vollständige Annexion entschieden abgelehnt.",
             "deal": None,
         }
 
     if net >= 0:
+        if deal["annex"]:
+            msg_acc = (
+                f"{p_leader}, angesichts der Übermacht von {p_name} ({p_ic} Fabriken) und unserer Lage beugt sich {q_name} dem Unvermeidlichen. "
+                f"Ich unterzeichne den Vertrag zur Eingliederung unseres Landes."
+            )
+        elif deal["puppet"]:
+            msg_acc = (
+                f"{p_leader}, zum Schutz von {q_name} akzeptiere ich die Unterstellung unter Ihre Führung und den ausgehandelten Vertrag."
+            )
+        else:
+            msg_acc = (
+                f"{p_leader}, ich habe Ihren Vorschlag für {q_name} eingehend geprüft. "
+                f"Die Vereinbarung wahrt unsere Interessen — ich gebe mein Wort und bin zur sofortigen Unterzeichnung bereit."
+            )
         return {
             "stance": "accepted",
-            "speech": (
-                f"{q_name} prüft das Gesamtpaket mit {p_name} (EU4-Bilanz: {net:+d} Punkte). "
-                f"Die Gegenleistungen wahren unsere nationalen Interessen. "
-                f"Unsere Bevollmächtigten sind bereit zur sofortigen Unterzeichnung!"
-            ),
-            "summary": f"Angenommen (Bilanz {net:+d}). Bereit zur Live-Vollstreckung.",
+            "speech": msg_acc,
+            "summary": "Angenommen — bereit zur sofortigen Unterzeichnung.",
             "deal": deal,
         }
 
@@ -1112,45 +1468,50 @@ def _offline_negotiate(user_msg: str, ctx: dict, db: WorldDB) -> dict:
     counter["give_civs"] = min(20, deal["give_civs"] + needed_civs)
     if deficit > 30:
         counter["give_infantry"] = min(50000, deal["give_infantry"] + 2000)
-    inf_txt = f" und {counter['give_infantry']} Infanteriewaffen" if counter["give_infantry"] > 0 else ""
+    inf_txt = f" sowie {counter['give_infantry']} Infanteriewaffen" if counter["give_infantry"] > 0 else ""
     return {
         "stance": "counter_offer",
         "speech": (
-            f"Das Außenministerium von {q_name} hält das erste Angebot für unausgewogen (Defizit: {net} Punkte), "
-            f"unterbreitet aber ein verbindliches Gegenvorschlags-Protokoll: Erhöhen Sie die zivile Industrieleistung auf "
-            f"{counter['give_civs']} Zivilfabriken (1 Jahr){inf_txt} — dann unterzeichnen wir noch heute!"
+            f"{p_leader}, als {db.leader_title(partner)} von {q_name} kann ich Ihrem ersten Entwurf in dieser Form noch nicht zustimmen. "
+            f"Leisten Sie jedoch {counter['give_civs']} Zivilfabriken für ein Jahr{inf_txt} als Ausgleich, "
+            f"so unterschreibe ich noch heute!"
         ),
-        "summary": f"Gegenangebot (+{needed_civs} Zivilfabriken, Bilanz ~0).",
+        "summary": f"Gegenangebot (+{needed_civs} Zivilfabriken).",
         "deal": counter,
     }
 
 
-def call_ai_negotiator(user_msg: str, ctx: dict, history: list[dict], cfg: dict, db: WorldDB) -> dict:
-    """Call configured AI API or fall back cleanly to Offline Smart Negotiator."""
+def call_ai_negotiator(
+    user_msg: str,
+    ctx: dict,
+    history: list[dict],
+    cfg: dict,
+    db: WorldDB,
+    world_countries: dict[str, dict] | None = None,
+) -> dict:
+    """Call configured AI API or fall back cleanly to Offline Head-of-State Negotiator."""
     player = ctx.get("player", "GER")
     partner = ctx.get("partner", "ITA")
     p_states = [f"{s.sid}:{s.name_de}" for s in db.states.values() if s.owner == player][:45]
     q_states = [f"{s.sid}:{s.name_de}" for s in db.states.values() if s.owner == partner][:45]
+    rp_brief = build_roleplay_briefing(partner, player, ctx, world_countries or {}, db)
 
     sys_p = (
-        f"Du bist der Außenminister und strategische Unterhändler von {db.country_label(partner)} "
-        f"in Hearts of Iron IV ({ctx.get('date', '1936')}). Du verhandelst direkt mit {db.country_label(player)}.\n"
-        f"Aktuelle Lage: Meinung={ctx.get('opinion', 0)}, Im_Krieg={ctx.get('war', 0)}, Weltspannung={ctx.get('threat', 0)}, "
-        f"Fabriken_Spieler={ctx.get('p_ic', '?')}, Fabriken_Partner={ctx.get('t_ic', '?')}, Divisionen_Partner={ctx.get('t_divs', '?')}.\n"
-        f"Aktueller In-Game-Vertragsentwurf: {json.dumps(ctx, ensure_ascii=False)}\n"
+        f"{rp_brief}\n\n"
+        f"Aktueller Vertragsentwurf: {json.dumps(ctx, ensure_ascii=False)}\n"
         f"Einige Staaten von {player}: {', '.join(p_states)}\n"
         f"Einige Staaten von {partner}: {', '.join(q_states)}\n\n"
-        "WICHTIGE REGELN:\n"
-        "1. Wenn der Spieler nur grüßt, Smalltalk hält oder eine allgemeine Frage stellt (ohne konkreten Vertrags- oder Tauschvorschlag und bei leerem Entwurf), "
-        "antworte natürlich und atmosphärisch im Stil eines Diplomaten der 1930er Jahre mit \"stance\": \"discussing\", \"has_deal\": false und \"deal\": {}.\n"
-        "2. Schlage NUR dann \"accepted\" oder \"counter_offer\" mit \"has_deal\": true vor, wenn wirklich über konkrete Gebiete, Fabriken, Waffen, Rohstoffe oder Pakte verhandelt wird.\n"
-        "3. Schütze stets die Interessen deines Landes; gib Kerngebiete nur bei großem Ausgleich her.\n\n"
-        "Antworte AUSSCHLIESSLICH mit gültigem JSON im Schema:\n"
+        "VERHANDLUNGSREGELN:\n"
+        "1. Bei Begrüßung, Smalltalk oder allgemeiner politischer Frage (ohne konkrete Gebiets-, Wirtschafts- oder Paktklausel) antworte mit \"stance\": \"discussing\", \"has_deal\": false und \"deal\": {}.\n"
+        "2. Schlage NUR dann \"accepted\" oder \"counter_offer\" mit \"has_deal\": true vor, wenn konkrete Klauseln verhandelt werden.\n"
+        "3. Diplomatische Annexion (\"annex\": true) oder Unterwerfung als Marionette (\"puppet\": true, \"puppet_level\": \"autonomy_puppet\"|\"autonomy_integrated_puppet\"|\"autonomy_satellite\") "
+        "sind bei massiv überlegener Wirtschafts-/Militärmacht, akutem Kriegs-/Kapitulationsdruck oder passendem historischem Druck möglich; ebenbürtige Großmächte lehnen dies ab.\n\n"
+        "Antworte AUSSCHLIESSLICH mit gültigem JSON:\n"
         "{\n"
         '  "stance": "discussing" | "accepted" | "counter_offer" | "rejected",\n'
         '  "has_deal": false,\n'
-        '  "speech": "Realistische diplomatische Antwort auf Deutsch in 2-4 Sätzen im Ton der Zeit.",\n'
-        '  "summary": "Kurze Zusammenfassung",\n'
+        '  "speech": "Realistische Antwort in der Ich-Form direkt von Staatsoberhaupt zu Staatsoberhaupt auf Deutsch (2-4 Sätze).",\n'
+        '  "summary": "Kurze in-character Zusammenfassung",\n'
         '  "deal": {\n'
         f'    "player": "{player}", "partner": "{partner}",\n'
         '    "give_states": [], "take_states": [],\n'
@@ -1159,12 +1520,15 @@ def call_ai_negotiator(user_msg: str, ctx: dict, history: list[dict], cfg: dict,
         '    "give_infantry": 0, "give_support": 0, "give_artillery": 0,\n'
         '    "give_fuel": 0, "give_pp": 0, "take_pp": 0,\n'
         '    "non_aggression_pact": false, "military_access": false,\n'
-        '    "alliance": false, "join_war": false, "white_peace": false, "puppet": false\n'
+        '    "alliance": false, "join_war": false, "white_peace": false,\n'
+        '    "guarantee": false, "embargo": false, "leave_faction": false,\n'
+        '    "declare_war": false, "release_subject": false,\n'
+        '    "puppet": false, "puppet_level": "autonomy_puppet", "annex": false\n'
         "  }\n"
         "}"
     )
     hist_txt = "\n".join(f"{h['role']}: {h['text']}" for h in history[-8:])
-    usr_p = f"Bisheriger Verlauf:\n{hist_txt}\n\nNeue Nachricht von {db.country_label(player)}:\n{user_msg}"
+    usr_p = f"Bisheriger Gesprächsverlauf:\n{hist_txt}\n\nNeue Botschaft von {db.leader_label(player)}:\n{user_msg}"
 
     try:
         content = _call_llm_raw(sys_p, usr_p, cfg, json_mode=True)
@@ -1185,7 +1549,7 @@ def call_ai_negotiator(user_msg: str, ctx: dict, history: list[dict], cfg: dict,
             "deal": deal_out,
         }
     except Exception as exc:
-        fb = _offline_negotiate(user_msg, ctx, db)
+        fb = _offline_negotiate(user_msg, ctx, db, world_countries=world_countries)
         if not str(cfg.get("provider", "")).startswith("Offline"):
             fb["speech"] = f"[API-Fallback: {exc}]\n\n" + fb["speech"]
         return fb
@@ -1222,29 +1586,29 @@ def generate_proactive_dispatch(
 
     st = world_countries.get(sender, {"op": 10, "war": 0, "ally": 0, "ic": 25, "divs": 20})
     s_states = [s for s in db.states.values() if s.owner == sender][:25]
+    rp_brief = build_roleplay_briefing(sender, player, world_ctx, world_countries, db)
 
     prov = cfg.get("provider", PROVIDERS[0])
     if not prov.startswith("Offline"):
         try:
             sys_p = (
-                f"Du simulierst für das Diplomatie-System 'Konzert der Mächte' eine proaktive Depesche an den Spieler {db.country_label(player)}.\n"
-                f"Absender ist {db.country_label(sender)} am Datum {date_str}.\n"
-                f"Weltspannung: {threat}, Absender-Status: {json.dumps(st)}, Spieler-Fabriken={world_ctx.get('ic', '?')}.\n"
+                f"{rp_brief}\n\n"
+                f"Du ergreifst von dir aus die diplomatische Initiative und schreibst eine vertrauliche Depesche an {db.leader_label(player)}.\n"
                 "Antworte AUSSCHLIESSLICH mit JSON:\n"
                 "{\n"
                 f'  "sender": "{sender}",\n'
                 '  "subject": "Kurzer prägnanter Depeschen-Betreff (max 6 Wörter)",\n'
-                '  "speech": "Realistische proaktive Nachricht auf Deutsch (2-4 Sätze) mit konkretem diplomatischem Anliegen.",\n'
+                '  "speech": "Realistische persönliche Nachricht in der Ich-Form von Staatsoberhaupt zu Staatsoberhaupt auf Deutsch (2-4 Sätze).",\n'
                 '  "urgent": true,\n'
                 '  "has_deal": true,\n'
-                '  "deal": { "player": "' + player + '", "partner": "' + sender + '", "give_states": [], "take_states": [], "give_civs": 0, "take_civs": 0, "give_infantry": 0, "non_aggression_pact": false, "military_access": false, "alliance": false, "white_peace": false }\n'
+                '  "deal": { "player": "' + player + '", "partner": "' + sender + '", "give_states": [], "take_states": [], "give_civs": 0, "take_civs": 0, "give_infantry": 0, "non_aggression_pact": false, "military_access": false, "alliance": false, "white_peace": false, "guarantee": false, "puppet": false, "annex": false }\n'
                 "}"
             )
-            parsed = _extract_json_obj(_call_llm_raw(sys_p, f"Verfasse eine glaubwürdige Initiative von {sender} an {player}.", cfg, json_mode=True))
+            parsed = _extract_json_obj(_call_llm_raw(sys_p, f"Verfasse eine glaubwürdige persönliche Initiative von {db.leader_label(sender)} an {db.leader_label(player)}.", cfg, json_mode=True))
             deal = sanitize_deal(parsed.get("deal", {}), db, player, sender) if parsed.get("has_deal") else None
             return {
                 "sender": sender,
-                "subject": str(parsed.get("subject", f"Depesche aus {db.country_label(sender)}")),
+                "subject": str(parsed.get("subject", f"Depesche von {db.leader_label(sender)}")),
                 "speech": str(parsed.get("speech", "")),
                 "urgent": bool(parsed.get("urgent", False)),
                 "deal": deal,
@@ -1254,6 +1618,8 @@ def generate_proactive_dispatch(
 
     s_name = db.country_label(sender)
     p_name = db.country_label(player)
+    s_head = f"{db.leader_title(sender)} {db.leader_name(sender)}"
+    p_head = f"{db.leader_title(player)} {db.leader_name(player)}"
     op = int(st.get("op", 0))
     if st.get("war", 0) == 1:
         deal = sanitize_deal({"player": player, "partner": sender, "white_peace": True, "give_civs": 1}, db, player, sender)
@@ -1261,8 +1627,8 @@ def generate_proactive_dispatch(
             "sender": sender,
             "subject": f"Sondierung über Waffenstillstand ({date_str})",
             "speech": (
-                f"An die Regierung von {p_name}: Die Verluste an der Front mahnen zur Vernunft. "
-                f"{s_name} schlägt vertrauliche Sondierungen über einen Weißen Frieden samt bescheidenem Wirtschaftsausgleich vor."
+                f"{p_head}, hier schreibt Ihnen {s_head} von {s_name}. Die Verluste an unseren Fronten mahnen zur Staatsräson. "
+                f"Ich schlage vertrauliche Gespräche über einen sofortigen Weißen Frieden samt bescheidenem Wirtschaftsausgleich vor."
             ),
             "urgent": True,
             "deal": deal,
@@ -1285,7 +1651,7 @@ def generate_proactive_dispatch(
             "sender": sender,
             "subject": "Waffenbrüderschaft & Rüstungsabkommen",
             "speech": (
-                f"Grüße aus {s_name}! Angesichts der Lage ({date_str}) schlagen wir {p_name} ein vertieftes Rüstungsabkommen vor: "
+                f"{p_head}, herzliche Grüße von {s_head} aus {s_name}! Angesichts der Lage ({date_str}) schlage ich Ihnen ein direktes Rüstungsabkommen vor: "
                 f"1.500 Infanteriewaffen und gegenseitiger Durchmarsch zur Sicherung unserer gemeinsamen Grenzen."
             ),
             "urgent": False,
@@ -1297,8 +1663,8 @@ def generate_proactive_dispatch(
             "sender": sender,
             "subject": "Dringende Entspannungsnote",
             "speech": (
-                f"Das Außenamt von {s_name} beobachtet die Spannungen in Europa mit Sorge. "
-                f"Um Fehlkalkulationen zu vermeiden, schlagen wir {p_name} einen verbindlichen Nichtangriffspakt gegen wirtschaftliche Kooperation vor."
+                f"{p_head}, als {db.leader_title(sender)} von {s_name} verfolge ich die Spannungen in Europa mit ernster Sorge. "
+                f"Um ein Abgleiten in einen Konflikt mit {p_name} zu verhindern, biete ich Ihnen einen verbindlichen Nichtangriffspakt gegen wirtschaftliche Zusammenarbeit an."
             ),
             "urgent": True,
             "deal": deal,
@@ -1311,25 +1677,34 @@ def generate_proactive_dispatch(
         "sender": sender,
         "subject": "Handels- & Grenzprotokoll",
         "speech": (
-            f"Botschafter aus {s_name} überbringt eine Note an {p_name}: Wir sind an langfristiger Stabilität interessiert "
-            f"und bieten einen Nichtangriffspakt sowie Kooperation bezüglich {st_lbl} an, sofern Sie unsere Industrie unterstützen."
+            f"{p_head}, hier wendet sich {s_head} aus {s_name} persönlich an Sie: Ich wünsche langfristige Stabilität "
+            f"und schlage einen Nichtangriffspakt sowie ein Abkommen bezüglich {st_lbl} vor, wenn {p_name} unsere Industrie unterstützt."
         ),
         "urgent": False,
         "deal": deal,
     }
 
 
-def call_ai_brainstorm(ctx: dict, history: list[dict], cfg: dict, db: WorldDB) -> list[str]:
-    """Generate 3 actionable diplomatic suggestions for Concert of Powers."""
+def call_ai_brainstorm(
+    ctx: dict,
+    history: list[dict],
+    cfg: dict,
+    db: WorldDB,
+    world_countries: dict[str, dict] | None = None,
+) -> list[str]:
+    """Generate 3 actionable Head-of-State diplomatic suggestions."""
     player = ctx.get("player", "GER")
     partner = ctx.get("partner", "ITA")
     prov = cfg.get("provider", PROVIDERS[0])
 
     if not prov.startswith("Offline"):
         try:
+            rp_brief = build_roleplay_briefing(partner, player, ctx, world_countries or {}, db)
             sys_p = (
-                f"Du bist strategischer Berater in 'Konzert der Mächte' für {db.country_label(player)}. "
-                f"Erstelle 3 kluge, sofort ausführbare deutsche Verhandlungsvorschläge an {db.country_label(partner)}.\n"
+                f"Du bist der engste außenpolitische Berater von {db.leader_label(player)} im Auswärtigen Amt.\n"
+                f"Lagebriefing zum Verhandlungspartner:\n{rp_brief}\n\n"
+                f"Erstelle 3 kluge, sofort umsetzbare, im Stil von Staatsoberhaupt zu Staatsoberhaupt formulierte deutsche Depeschen-Vorschläge "
+                f"an {db.leader_label(partner)} (je nach Machtverhältnis auch Wirtschaftspakt, Gebietsforderung, Marionette oder Annexion).\n"
                 'Antworte mit JSON: {"suggestions": ["Vorschlag 1...", "Vorschlag 2...", "Vorschlag 3..."]}'
             )
             usr_p = f"Kontext: {json.dumps(ctx, ensure_ascii=False)} | Letzte Nachrichten: {json.dumps(history[-4:], ensure_ascii=False)}"
@@ -1340,19 +1715,19 @@ def call_ai_brainstorm(ctx: dict, history: list[dict], cfg: dict, db: WorldDB) -
         except Exception:
             pass
 
-    q_name = db.country_label(partner)
+    q_head = f"{db.leader_title(partner)} {db.leader_name(partner)}"
     p_claims = [s for s in db.states.values() if s.owner == partner][:2]
-    st_hint = f"{p_claims[0].name_de} ({p_claims[0].sid})" if p_claims else "umstrittene Grenzgebiete"
+    st_hint = f"{p_claims[0].name_de} ({p_claims[0].sid})" if p_claims else "die umstrittenen Grenzprovinzen"
     if ctx.get("war", 0):
         return [
-            f"Wir bieten {q_name} sofortigen Weißen Frieden und 2 Zivilfabriken für ein Jahr an.",
-            f"Kapituliert und übergebt {st_hint} sowie 3 Zivilfabriken für einen dauerhaften Frieden.",
-            "Schließen wir sofort Frieden und dazu einen 5-Jahres-Nichtangriffspakt!",
+            f"{q_head}, ich biete Ihnen sofortigen Weißen Frieden und 2 Zivilfabriken für ein Jahr an.",
+            f"{q_head}, stellen Sie die Kampfhandlungen ein und übergeben Sie {st_hint} sowie 3 Zivilfabriken für einen dauerhaften Frieden.",
+            f"{q_head}, beenden wir diesen Krieg sofort und schließen einen 5-Jahres-Nichtangriffspakt.",
         ]
     return [
-        f"Wir liefern 3.000 Infanteriewaffen und 2 Zivilfabriken (1 Jahr) im Tausch für {st_hint} und Rohstoffrechte.",
-        "Tretet unserem Bündnis bei und schließt Militärischen Durchmarsch; wir gewähren 2 Zivilfabriken und 20.000 Treibstoff.",
-        "Schließen wir einen verbindlichen Nichtangriffspakt und tauschen 100 Politische Macht gegen Industrieaufbau!",
+        f"{q_head}, wir liefern 3.000 Infanteriewaffen und 2 Zivilfabriken (1 Jahr) im Tausch gegen {st_hint} und Rohstoffrechte.",
+        f"{q_head}, treten Sie unserem Bündnis bei und gewähren Sie Durchmarsch; dafür stellen wir 2 Zivilfabriken und 20.000 Treibstoff.",
+        f"{q_head}, unterstellen Sie Ihr Land als Marionette unter unseren Schutz oder schließen wir einen verbindlichen Nichtangriffspakt.",
     ]
 
 
@@ -1398,7 +1773,51 @@ def sanitize_summit_treaty(raw: dict, player: str, db: WorldDB) -> dict:
             if fr and to and fr != to and amt > 0:
                 civ_leases.append({"from": fr, "to": to, "amount": amt})
 
-    return {"transfers": transfers, "white_peaces": white_peaces, "factions": factions, "naps": naps, "civ_leases": civ_leases}
+    annexations = []
+    for item in (raw.get("annexations") or [])[:6]:
+        if isinstance(item, dict):
+            ax = _tag_clean(item.get("annexer"), player)
+            tg = _tag_clean(item.get("target"), "")
+            if ax and tg and ax != tg:
+                annexations.append({"annexer": ax, "target": tg})
+
+    puppets = []
+    for item in (raw.get("puppets") or [])[:6]:
+        if isinstance(item, dict):
+            ov = _tag_clean(item.get("overlord"), player)
+            sb = _tag_clean(item.get("subject"), "")
+            lvl = str(item.get("level") or "autonomy_puppet").strip()
+            if lvl not in PUPPET_AUTONOMY_LEVELS:
+                lvl = "autonomy_puppet"
+            if ov and sb and ov != sb:
+                puppets.append({"overlord": ov, "subject": sb, "level": lvl})
+
+    declare_wars = []
+    for pair in (raw.get("declare_wars") or [])[:6]:
+        if isinstance(pair, list) and len(pair) == 2:
+            a, b = _tag_clean(pair[0], ""), _tag_clean(pair[1], "")
+            if a and b and a != b:
+                declare_wars.append([a, b])
+
+    return {
+        "transfers": transfers,
+        "white_peaces": white_peaces,
+        "factions": factions,
+        "naps": naps,
+        "civ_leases": civ_leases,
+        "annexations": annexations,
+        "puppets": puppets,
+        "declare_wars": declare_wars,
+    }
+
+
+def summit_has_clauses(treaty: dict | None) -> bool:
+    if not isinstance(treaty, dict):
+        return False
+    return any(
+        bool(treaty.get(k))
+        for k in ("transfers", "white_peaces", "factions", "naps", "civ_leases", "annexations", "puppets", "declare_wars")
+    )
 
 
 def compile_summit_effect(treaty: dict, player: str, db: WorldDB) -> str:
@@ -1436,6 +1855,24 @@ def compile_summit_effect(treaty: dict, player: str, db: WorldDB) -> str:
             f"add_to_variable = {{ eu_leased_in_civs = {amt} }} "
             f"country_event = {{ id = eu_diplo_events.2 days = 365 }} }}"
         )
+    for pp_item in treaty.get("puppets", []):
+        ov, sb, lvl = pp_item["overlord"], pp_item["subject"], pp_item.get("level", "autonomy_puppet")
+        cmds.append(
+            f"if = {{ limit = {{ {sb} = {{ exists = yes NOT = {{ has_war_with = {ov} }} }} }} "
+            f"{ov} = {{ set_autonomy = {{ target = {sb} autonomy_state = {lvl} }} }} }}"
+        )
+    for ax in treaty.get("annexations", []):
+        annexer, target = ax["annexer"], ax["target"]
+        cmds.append(
+            f"if = {{ limit = {{ {target} = {{ exists = yes }} }} "
+            f"if = {{ limit = {{ {annexer} = {{ has_war_with = {target} }} }} {annexer} = {{ white_peace = {target} }} }} "
+            f"{annexer} = {{ annex_country = {{ target = {target} transfer_troops = no }} }} }}"
+        )
+    for a, b in treaty.get("declare_wars", []):
+        cmds.append(
+            f"if = {{ limit = {{ {b} = {{ exists = yes NOT = {{ has_war_with = {a} }} }} }} "
+            f"{a} = {{ declare_war_on = {{ target = {b} type = annex_everything }} }} }}"
+        )
     cmds.append(f"{p} = {{ pve_refresh_all_endonyms = yes country_event = {{ id = eu_diplo_events.4 hours = 0 }} }}")
     one_line = " ".join(cmds)
     assert one_line.count("{") == one_line.count("}"), "Brace mismatch in summit effect"
@@ -1444,16 +1881,23 @@ def compile_summit_effect(treaty: dict, player: str, db: WorldDB) -> str:
 
 def format_summit_german(treaty: dict, db: WorldDB) -> str:
     lines: list[str] = []
-    for tr in treaty["transfers"]:
+    for tr in treaty.get("transfers", []):
         lines.append(f"• Gebiet: {db.state_label(tr['sid'])} ({tr['from']} → {tr['to']})")
-    for a, b in treaty["white_peaces"]:
+    for ax in treaty.get("annexations", []):
+        lines.append(f"• Annexion: {db.country_label(ax['annexer'])} annektiert {db.country_label(ax['target'])}")
+    for pp_item in treaty.get("puppets", []):
+        lvl_lbl = PUPPET_AUTONOMY_LEVELS.get(pp_item.get("level", "autonomy_puppet"), "Marionette")
+        lines.append(f"• {lvl_lbl}: {db.country_label(pp_item['subject'])} unter {db.country_label(pp_item['overlord'])}")
+    for a, b in treaty.get("white_peaces", []):
         lines.append(f"• Weißer Friede: {a} ↔ {b}")
-    for fc in treaty["factions"]:
+    for fc in treaty.get("factions", []):
         lines.append(f"• Bündnisbeitritt: {fc['member']} tritt Bündnis von {fc['leader']} bei")
-    for a, b in treaty["naps"]:
+    for a, b in treaty.get("naps", []):
         lines.append(f"• Nichtangriffspakt: {a} ↔ {b}")
-    for cl in treaty["civ_leases"]:
+    for cl in treaty.get("civ_leases", []):
         lines.append(f"• Zivilfabriken (1 J.): {cl['from']} zahlt {cl['amount']} an {cl['to']}")
+    for a, b in treaty.get("declare_wars", []):
+        lines.append(f"• Kriegserklärung: {a} → {b}")
     return "\n".join(lines) if lines else "Noch keine konkreten Vertragsklauseln im Konferenzentwurf."
 
 
@@ -1464,20 +1908,38 @@ def call_ai_summit(
     history: list[dict],
     cfg: dict,
     db: WorldDB,
+    world_countries: dict[str, dict] | None = None,
 ) -> dict:
-    """Multi-nation diplomatic conference (Concert of Powers Congress Mode)."""
+    """Multi-nation diplomatic conference (Concert of Powers Group / Congress Mode)."""
     player = world_ctx.get("player", "GER")
-    clean_parts = [_tag_clean(t, "") for t in participants if _tag_clean(t, "") and _tag_clean(t, "") != player][:5]
+    clean_parts = [_tag_clean(t, "") for t in participants if _tag_clean(t, "") and _tag_clean(t, "") != player][:8]
     if not clean_parts:
         clean_parts = ["ITA", "FRA", "ENG"]
 
+    wc = world_countries or {}
     prov = cfg.get("provider", PROVIDERS[0])
     if not prov.startswith("Offline"):
         try:
+            rp_lead = build_roleplay_briefing(
+                clean_parts[0], player, world_ctx, wc, db, extra_participants=clean_parts[1:]
+            )
+            roster_lines = [
+                f"- {db.leader_title(t)} {db.leader_name(t)} ({db.country_label(t)}): "
+                f"Ideologie={IDEOLOGY_DE.get(db.ruling_ideology.get(t, 'neutrality'), 'neutrality')}, "
+                f"Fabriken={wc.get(t, {}).get('ic', '?')}, Divisionen={wc.get(t, {}).get('divs', '?')}, "
+                f"Meinung={wc.get(t, {}).get('op', 0):+d}"
+                for t in clean_parts
+            ]
             sys_p = (
-                f"Du leitest einen multilateralen Großmächte-Kongress ('Konzert der Mächte', {world_ctx.get('date', '1936')}).\n"
-                f"Gastgeber/Spieler: {db.country_label(player)}. Teilnehmer: {', '.join(db.country_label(t) for t in clean_parts)}.\n"
-                "Lass jeden Teilnehmer realistisch in 1-2 Sätzen auf Deutsch antworten und formuliere optional ein gemeinsames Schlussprotokoll.\n"
+                f"Du simulierst einen geschlossenen Gipfelrat der Staatsoberhäupter ({world_ctx.get('date', '1936')}).\n"
+                f"Vorsitzender / Einladender: {db.leader_title(player)} {db.leader_name(player)} von {db.country_label(player)} "
+                f"(Ideologie={IDEOLOGY_DE.get(db.ruling_ideology.get(player, 'neutrality'), 'neutrality')}, Fabriken={world_ctx.get('ic', '?')}).\n"
+                f"Teilnehmende Staatsoberhäupter:\n" + "\n".join(roster_lines) + "\n\n"
+                f"Kontext & RP-Grundlagen:\n{rp_lead}\n\n"
+                "REGELN:\n"
+                "1. JEDES Staatsoberhaupt spricht in 1-2 Sätzen in der Ich-Form direkt zu den anderen Staatsoberhäuptern (insbesondere zu "
+                f"{db.leader_title(player)} {db.leader_name(player)}), passend zu seiner Ideologie, Wirtschaftskraft und Militärstärke.\n"
+                "2. Formuliere nur dann konkrete Vertragsklauseln (auch Annexionen oder Marionetten bei massivem Druck/Unterlegenheit), wenn darüber gesprochen wurde.\n"
                 "Antworte AUSSCHLIESSLICH mit JSON:\n"
                 "{\n"
                 '  "speeches": [{"tag": "ITA", "speech": "..."}],\n'
@@ -1487,11 +1949,14 @@ def call_ai_summit(
                 '    "white_peaces": [["TAG1", "TAG2"]],\n'
                 '    "factions": [{"leader": "' + player + '", "member": "TAG"}],\n'
                 '    "naps": [["' + player + '", "TAG"]],\n'
-                '    "civ_leases": [{"from": "TAG1", "to": "TAG2", "amount": 2}]\n'
+                '    "civ_leases": [{"from": "TAG1", "to": "TAG2", "amount": 2}],\n'
+                '    "puppets": [{"overlord": "' + player + '", "subject": "TAG", "level": "autonomy_puppet"}],\n'
+                '    "annexations": [{"annexer": "' + player + '", "target": "TAG"}],\n'
+                '    "declare_wars": []\n'
                 "  }\n"
                 "}"
             )
-            usr_p = f"Verlauf: {json.dumps(history[-6:], ensure_ascii=False)}\n\nVorschlag von {player}: {user_msg}"
+            usr_p = f"Verlauf: {json.dumps(history[-6:], ensure_ascii=False)}\n\nWortmeldung von {db.leader_label(player)}: {user_msg}"
             parsed = _extract_json_obj(_call_llm_raw(sys_p, usr_p, cfg, json_mode=True))
             treaty = sanitize_summit_treaty(parsed.get("treaty", {}), player, db)
             speeches = []
@@ -1499,7 +1964,10 @@ def call_ai_summit(
                 if isinstance(sp, dict) and _tag_clean(sp.get("tag"), "") in clean_parts:
                     speeches.append({"tag": _tag_clean(sp.get("tag"), ""), "speech": str(sp.get("speech", ""))})
             if not speeches:
-                speeches = [{"tag": t, "speech": f"{db.country_label(t)} nimmt den Vorschlag zur Kenntnis."} for t in clean_parts]
+                speeches = [
+                    {"tag": t, "speech": f"{db.leader_title(player)} {db.leader_name(player)}, ich als {db.leader_title(t)} von {db.country_label(t)} nehme Ihren Vorschlag zur Kenntnis."}
+                    for t in clean_parts
+                ]
             return {"speeches": speeches, "summary": str(parsed.get("summary", "")), "treaty": treaty}
         except Exception as exc:
             err_note = f"[API-Fallback: {exc}] "
@@ -1507,7 +1975,8 @@ def call_ai_summit(
         err_note = ""
 
     low = user_msg.lower()
-    treaty_raw: dict = {"transfers": [], "white_peaces": [], "factions": [], "naps": [], "civ_leases": []}
+    p_head = f"{db.leader_title(player)} {db.leader_name(player)}"
+    treaty_raw: dict = {"transfers": [], "white_peaces": [], "factions": [], "naps": [], "civ_leases": [], "puppets": [], "annexations": [], "declare_wars": []}
     for name_low, sid in db.name_to_sid.items():
         if len(name_low) >= 4 and re.search(rf"\b{re.escape(name_low)}\b", low):
             st = db.states[sid]
@@ -1523,16 +1992,22 @@ def call_ai_summit(
     if any(w in low for w in ("frieden", "waffenstillstand")):
         for t in clean_parts[:2]:
             treaty_raw["white_peaces"].append([player, t])
+    if any(w in low for w in ("marionette", "protektorat", "vasall")):
+        treaty_raw["puppets"].append({"overlord": player, "subject": clean_parts[-1], "level": "autonomy_puppet"})
+    if any(w in low for w in ("annektier", "annexion", "anschluss")):
+        treaty_raw["annexations"].append({"annexer": player, "target": clean_parts[-1]})
 
     speeches = []
     for idx, t in enumerate(clean_parts):
-        lbl = db.country_label(t)
+        t_head = f"{db.leader_title(t)} {db.leader_name(t)}"
+        t_ic = wc.get(t, {}).get("ic", "?")
+        t_divs = wc.get(t, {}).get("divs", "?")
         if idx == 0:
-            s = f"{err_note}{lbl} begrüßt die Initiative von {db.country_label(player)} und unterstützt den Entwurf bei fairer Wirtschaftsbeteiligung."
+            s = f"{err_note}{p_head}, hier spricht {t_head} ({db.country_label(t)}, {t_ic} Fabriken). Ich unterstütze eine Einigung, sofern unsere strategischen Rechte gewahrt bleiben."
         elif idx == 1:
-            s = f"{lbl} mahnt ein Gleichgewicht der Kräfte an, akzeptiert jedoch konkrete Sicherheitsgarantien und Nichtangriffsklauseln."
+            s = f"{p_head}, als {t_head} mit {t_divs} Divisionen im Rücken mahne ich ein Gleichgewicht der Kräfte an, bin jedoch für verbindliche Sicherheiten offen."
         else:
-            s = f"{lbl} prüft die Auswirkungen auf die Grenzordnung und verlangt Klarheit über etwaige Gebietsübergaben."
+            s = f"{p_head}, ich als {t_head} prüfe jede Grenz- und Bündnisregelung genau am Nutzen für mein Land."
         speeches.append({"tag": t, "speech": s})
 
     treaty = sanitize_summit_treaty(treaty_raw, player, db)
@@ -1680,16 +2155,18 @@ def format_directive_german(eff: dict, db: WorldDB) -> str:
 
 
 def call_ai_directive(prompt: str, world_ctx: dict, cfg: dict, db: WorldDB) -> dict:
-    """Concert of Powers free-form national/diplomatic directive compiled by AI Game Master."""
+    """Concert of Powers free-form national/diplomatic directive compiled by Cabinet / High Command."""
     player = world_ctx.get("player", "GER")
+    p_head = f"{db.leader_title(player)} {db.leader_name(player)}"
+    p_ideo = IDEOLOGY_DE.get(db.ruling_ideology.get(player, "neutrality"), "neutrality")
     prov = cfg.get("provider", PROVIDERS[0])
 
     if not prov.startswith("Offline"):
         try:
             sys_p = (
-                f"Du bist der Game Master von 'Konzert der Mächte' für Hearts of Iron IV ({world_ctx.get('date', '1936')}).\n"
-                f"Der Spieler ({db.country_label(player)}, PP={world_ctx.get('pp', '?')}, IC={world_ctx.get('ic', '?')}) "
-                f"gibt einen freien Regierungs- oder Geheimdienstbefehl ein. Bewerte Kosten (z. B. PP abziehen) und Nutzen realistisch & ausgewogen.\n"
+                f"Du bist der Chef der Staatskanzlei und des Generalstabs von {p_head} ({db.country_label(player)}, Datum {world_ctx.get('date', '1936')}).\n"
+                f"Ideologie: {p_ideo} | Fabriken={world_ctx.get('ic', '?')} | Divisionen={world_ctx.get('divs', '?')} | Politische Macht={world_ctx.get('pp', '?')}.\n"
+                f"{p_head} erteilt einen freien Regierungs-, Rüstungs- oder Geheimdienstbefehl. Sprich in deinem Lagebericht direkt zu {p_head} und bleib streng im historischen Rollenspiel.\n"
                 "Antworte AUSSCHLIESSLICH mit JSON:\n"
                 "{\n"
                 '  "title": "Titel des Erlasses",\n'
@@ -2063,6 +2540,8 @@ def format_deal_german(deal: dict | None, db: WorldDB) -> str:
         eq_parts.append(f"{deal['give_pp']} PP")
     if eq_parts:
         lines.append("• Lieferungen an Partner: " + ", ".join(eq_parts))
+    if deal.get("take_pp"):
+        lines.append(f"• Politische Macht vom Partner: {deal['take_pp']} PP")
     clauses = [
         lbl
         for k, lbl in (
@@ -2071,10 +2550,19 @@ def format_deal_german(deal: dict | None, db: WorldDB) -> str:
             ("alliance", "Bündnisbeitritt"),
             ("join_war", "Kriegseintritt"),
             ("white_peace", "Weißer Friede"),
-            ("puppet", "Protektorat / Marionette"),
+            ("guarantee", "Unabhängigkeitsgarantie"),
+            ("embargo", "Handelsembargo"),
+            ("leave_faction", "Bündnisaustritt des Partners"),
+            ("release_subject", "Vasallen in Unabhängigkeit entlassen"),
+            ("declare_war", "Kriegserklärung"),
         )
-        if deal[k]
+        if deal.get(k)
     ]
+    if deal.get("puppet") and not deal.get("annex"):
+        lvl_lbl = PUPPET_AUTONOMY_LEVELS.get(deal.get("puppet_level") or "autonomy_puppet", "Marionette")
+        clauses.append(f"Unterstellung als {lvl_lbl}")
+    if deal.get("annex"):
+        clauses.append("Vollständige Annexion (Vanilla)")
     if clauses:
         lines.append("• Vertragsklauseln: " + ", ".join(clauses))
     return "\n".join(lines)
@@ -2150,17 +2638,53 @@ def run_self_test() -> None:
     compiled = compile_hoi4_effect(deal, db)
     assert "cop_live_bridge_connected" in compiled and "transfer_state_to = ITA" in compiled and "non_aggression_pact" in compiled
 
-    world_ctx = {"player": "GER", "date": "1936.03.14", "threat": 0.12, "war": 0, "ic": 73, "pp": 120}
-    world_countries = {"ITA": {"op": 55, "war": 1, "ally": 0, "ic": 45, "divs": 40}, "YUG": {"op": -25, "war": 0, "ally": 0, "ic": 22, "divs": 28}}
+    annex_deal = sanitize_deal({"player": "GER", "partner": "AUS", "annex": True}, db, "GER", "AUS")
+    annex_eff = compile_hoi4_effect(annex_deal, db)
+    assert "annex_country = { target = AUS transfer_troops = no }" in annex_eff, f"Bad annex effect: {annex_eff}"
+    assert "Vollständige Annexion" in format_deal_german(annex_deal, db)
+
+    pup_deal = sanitize_deal(
+        {"player": "GER", "partner": "HUN", "puppet": True, "puppet_level": "autonomy_puppet", "guarantee": True},
+        db,
+        "GER",
+        "HUN",
+    )
+    pup_eff = compile_hoi4_effect(pup_deal, db)
+    assert "autonomy_state = autonomy_puppet" in pup_eff and "give_guarantee = HUN" in pup_eff
+
+    world_ctx = {"player": "GER", "date": "1936.03.14", "threat": 0.12, "war": 0, "ic": 73, "mil": 40, "civ": 33, "divs": 38, "pp": 120}
+    world_countries = {
+        "ITA": {"op": 55, "war": 1, "ally": 0, "major": 1, "ic": 45, "mil": 20, "civ": 25, "divs": 40, "surr": 0.0},
+        "YUG": {"op": -25, "war": 0, "ally": 0, "major": 0, "ic": 22, "mil": 8, "civ": 14, "divs": 28, "surr": 0.0},
+    }
+    rp_txt = build_roleplay_briefing("ITA", "GER", world_ctx, world_countries, db)
+    assert "Benito Mussolini" in rp_txt and "Adolf Hitler" in rp_txt and "Divisionen" in rp_txt and "Fabriken" in rp_txt
+
     dispatch = generate_proactive_dispatch(world_ctx, world_countries, [], {"provider": PROVIDERS[0]}, db)
     assert dispatch["sender"] in world_countries and dispatch["speech"]
 
-    brain = call_ai_brainstorm(ctx, [], {"provider": PROVIDERS[0]}, db)
+    brain = call_ai_brainstorm(ctx, [], {"provider": PROVIDERS[0]}, db, world_countries=world_countries)
     assert len(brain) == 3
 
-    summit = call_ai_summit(["ITA", "YUG"], "Übergebt Podgorica an uns und schließt einen Nichtangriffspakt!", world_ctx, [], {"provider": PROVIDERS[0]}, db)
+    summit = call_ai_summit(
+        ["ITA", "YUG"],
+        "Übergebt Podgorica an uns und schließt einen Nichtangriffspakt!",
+        world_ctx,
+        [],
+        {"provider": PROVIDERS[0]},
+        db,
+        world_countries=world_countries,
+    )
     s_eff = compile_summit_effect(summit["treaty"], "GER", db)
     assert "eu_diplo_events.4" in s_eff and s_eff.count("{") == s_eff.count("}")
+
+    summit_ax = sanitize_summit_treaty(
+        {"annexations": [{"annexer": "GER", "target": "CZE"}], "puppets": [{"overlord": "GER", "subject": "SLO"}]},
+        "GER",
+        db,
+    )
+    s_ax_eff = compile_summit_effect(summit_ax, "GER", db)
+    assert "annex_country = { target = CZE transfer_troops = no }" in s_ax_eff and "autonomy_state = autonomy_puppet" in s_ax_eff
 
     directive = call_ai_directive("Starte eine geheime Rüstungsoffensive im Ruhrgebiet", world_ctx, {"provider": PROVIDERS[0]}, db)
     d_eff = compile_directive_effect(directive["effects"], "GER", db)
@@ -2169,7 +2693,7 @@ def run_self_test() -> None:
     mode = "full" if game_dir else "ci-no-game"
     print(
         f"SELF_TEST_OK v3.1.0 ({mode}) states={len(db.states)} state_1085={s1085.name_de}{s1085.provinces} "
-        f"dispatch_from={dispatch['sender']} brainstorm=3 summit_ok=True directive_ok=True free_guard_ok=True"
+        f"dispatch_from={dispatch['sender']} brainstorm=3 summit_ok=True annex_ok=True rp_ok=True free_guard_ok=True"
     )
 
 
@@ -2217,6 +2741,8 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
         QApplication,
         QCheckBox,
         QComboBox,
+        QDialog,
+        QDialogButtonBox,
         QFileDialog,
         QFormLayout,
         QFrame,
@@ -2509,6 +3035,117 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self.hide()
             self.open_requested.emit(self.sender_tag)
 
+    class GroupEditorDialog(QDialog):
+        """Clausewitz-styled dialog to create or edit a custom diplomatic group."""
+
+        def __init__(
+            self,
+            db: WorldDB,
+            flags: FlagCache,
+            skin: ClausewitzSkin,
+            player_tag: str,
+            existing: dict | None = None,
+            parent: QWidget | None = None,
+        ) -> None:
+            super().__init__(parent)
+            self.db = db
+            self.flags = flags
+            self.player_tag = player_tag
+            self.setWindowTitle("Diplomatische Gruppe verwalten" if existing else "Neue diplomatische Gruppe")
+            self.resize(470, 560)
+            self.setStyleSheet("QDialog { background-color: #161a1e; border: 1px solid #8f7848; }")
+
+            lay = QVBoxLayout(self)
+            lay.setContentsMargins(14, 14, 14, 14)
+            lay.setSpacing(8)
+
+            hdr = QLabel("GRUPPENNAME & TEILNEHMENDE STAATEN (2–8)")
+            hdr.setObjectName("SectionBanner")
+            lay.addWidget(hdr)
+
+            self.name_ed = QLineEdit(existing["name"] if existing else "Neue Konferenzgruppe")
+            self.name_ed.setPlaceholderText("Name der Gruppe (z. B. Europäischer Sicherheitspakt)...")
+            lay.addWidget(self.name_ed)
+
+            preset_row = QHBoxLayout()
+            for lbl, ptags in (
+                ("Achsenrat", ["ITA", "JAP", "ROM", "HUN"]),
+                ("Viermächte", ["ENG", "FRA", "ITA"]),
+                ("Balkan-Gipfel", ["ITA", "YUG", "HUN", "BUL"]),
+                ("Ost-Pakt", ["SOV", "POL", "FIN"]),
+            ):
+                pb = QPushButton(lbl)
+                pb.clicked.connect(lambda _=False, ts=ptags: self._apply_preset(ts))
+                preset_row.addWidget(pb)
+            lay.addLayout(preset_row)
+
+            self.search_ed = QLineEdit()
+            self.search_ed.setPlaceholderText("Nation suchen (z. B. Italien, SOV, Polen)...")
+            self.search_ed.textChanged.connect(self._filter_list)
+            lay.addWidget(self.search_ed)
+
+            self._selected: set[str] = set(existing["members"]) if existing else {"ITA", "JAP"}
+            self._selected.discard(player_tag)
+
+            self.member_list = QListWidget()
+            self.member_list.setIconSize(QSize(37, 24))
+            self.member_list.itemChanged.connect(self._on_item_changed)
+            lay.addWidget(self.member_list, 1)
+            self._populate_list()
+
+            btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+            btns.accepted.connect(self.accept)
+            btns.rejected.connect(self.reject)
+            lay.addWidget(btns)
+
+        def _populate_list(self) -> None:
+            q = self.search_ed.text().strip().lower()
+            self.member_list.blockSignals(True)
+            self.member_list.clear()
+            priority = {"ITA", "JAP", "SOV", "ENG", "FRA", "USA", "POL", "YUG", "ROM", "HUN", "BUL", "FIN", "SPR", "TUR", "GRE"}
+            tags = [t for t in self.db.countries_de.keys() if t != self.player_tag]
+            tags.sort(key=lambda t: (-(1 if t in self._selected else 0), -(1 if t in priority else 0), self.db.country_label(t)))
+            for t in tags:
+                lbl = f"{self.db.country_label(t)} — {self.db.leader_name(t)}"
+                if q and q not in lbl.lower() and q != t.lower():
+                    continue
+                item = QListWidgetItem(self.flags.get_icon(t), lbl)
+                item.setData(Qt.ItemDataRole.UserRole, t)
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                item.setCheckState(Qt.CheckState.Checked if t in self._selected else Qt.CheckState.Unchecked)
+                self.member_list.addItem(item)
+                if self.member_list.count() >= 100 and not q:
+                    break
+            self.member_list.blockSignals(False)
+
+        def _filter_list(self) -> None:
+            self._populate_list()
+
+        def _on_item_changed(self, item: QListWidgetItem) -> None:
+            t = item.data(Qt.ItemDataRole.UserRole)
+            if not t:
+                return
+            if item.checkState() == Qt.CheckState.Checked:
+                if len(self._selected) < 8:
+                    self._selected.add(t)
+                else:
+                    self.member_list.blockSignals(True)
+                    item.setCheckState(Qt.CheckState.Unchecked)
+                    self.member_list.blockSignals(False)
+            else:
+                self._selected.discard(t)
+
+        def _apply_preset(self, tags: list[str]) -> None:
+            self._selected = {t for t in tags if t != self.player_tag}
+            self._populate_list()
+
+        def result_group(self) -> tuple[str, list[str]]:
+            name = self.name_ed.text().strip() or "Diplomatische Gruppe"
+            members = sorted(self._selected)[:8]
+            if not members:
+                members = [t for t in ("ITA", "FRA") if t != self.player_tag]
+            return name[:60], members
+
     class ChancelleryWindow(QWidget):
         """Main frameless Vanilla-HOI4-skinned Concert of Powers Chancellery overlay."""
 
@@ -2526,15 +3163,28 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
 
             self.player = "GER"
             self.partner = "ITA"
-            self.world_ctx: dict = {"player": "GER", "date": "1936.01.01", "threat": 0.0, "war": 0, "ic": 73, "pp": 50}
+            self.world_ctx: dict = {
+                "player": "GER",
+                "date": "1936.01.01",
+                "threat": 0.0,
+                "war": 0,
+                "ic": 73,
+                "mil": 40,
+                "civ": 33,
+                "divs": 38,
+                "pp": 50,
+            }
             self.world_countries: dict[str, dict] = {}
             self.threads: dict[str, list[dict]] = {}
             self.unread: dict[str, int] = {}
             self.active_deals: dict[str, dict] = {}
             self.recent_proactive: list[str] = []
             self.pending_states: dict[str, list[int]] = {"offer": [], "demand": []}
-            self.summit_history: list[dict] = []
-            self.active_summit_treaty: dict | None = None
+            self.groups: list[dict] = load_groups()
+            self.current_group_id: str = self.groups[0]["id"]
+            self.thinking_partners: dict[str, float] = {}
+            self.thinking_groups: dict[str, float] = {}
+            self._typing_step: int = 0
             self.active_directive: dict | None = None
             self._workers: list[WorkerSignals] = []
             self._drag_pos: QPoint | None = None
@@ -2556,10 +3206,16 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self._apply_cfg_to_tab5()
             self._update_hdr_status()
             self._select_partner(self.partner)
+            self._refresh_group_list()
+            self._load_group_ui(self.current_group_id)
 
             self.poll_timer = QTimer(self)
             self.poll_timer.timeout.connect(self._tick_poll)
             self.poll_timer.start(350)
+
+            self.typing_timer = QTimer(self)
+            self.typing_timer.timeout.connect(self._on_typing_tick)
+            self.typing_timer.start(450)
 
         def _update_hdr_status(self, extra: str | None = None) -> None:
             if extra:
@@ -2735,65 +3391,102 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             row.addLayout(right, 1)
             self.tabs.addTab(w, "AUSWÄRTIGE DIPLOMATIE")
 
-        # ---------------- TAB 2: MULTI-NATION SUMMIT ----------------
+        # ---------------- TAB 2: CUSTOM GROUPS & CONFERENCES ----------------
         def _build_tab2_summit(self) -> None:
             w = QWidget()
-            lay = QVBoxLayout(w)
-            lay.setContentsMargins(10, 10, 10, 10)
-            lay.setSpacing(8)
+            row = QHBoxLayout(w)
+            row.setContentsMargins(8, 8, 8, 8)
+            row.setSpacing(10)
 
-            top = QHBoxLayout()
-            top.addWidget(QLabel("Konferenzmächte (Tags):"))
-            self.summit_tags_ed = QLineEdit("ITA, JAP, ROM, HUN")
-            btn_axis = QPushButton("Achsenrat")
-            btn_axis.clicked.connect(lambda: self.summit_tags_ed.setText("ITA, JAP, ROM, HUN"))
-            btn_munich = QPushButton("Viermächte")
-            btn_munich.clicked.connect(lambda: self.summit_tags_ed.setText("ENG, FRA, ITA"))
-            btn_balkan = QPushButton("Balkan-Gipfel")
-            btn_balkan.clicked.connect(lambda: self.summit_tags_ed.setText("ITA, YUG, HUN, BUL"))
-            btn_sov = QPushButton("Ost-Pakt")
-            btn_sov.clicked.connect(lambda: self.summit_tags_ed.setText("SOV, POL, FIN"))
-            top.addWidget(self.summit_tags_ed, 2)
-            for b in (btn_axis, btn_munich, btn_balkan, btn_sov):
-                top.addWidget(b)
-            lay.addLayout(top)
+            left_frame = NineSliceFrame(self.skin.tiled_small, margin=14, darken_alpha=45, border_color="#4c412d")
+            left_frame.setFixedWidth(284)
+            left = QVBoxLayout(left_frame)
+            left.setContentsMargins(8, 8, 8, 8)
+            left.setSpacing(6)
+
+            banner = NineSliceFrame(self.skin.cat_header, margin=10, darken_alpha=24, border_color="#635235")
+            banner.setFixedHeight(30)
+            blay = QHBoxLayout(banner)
+            blay.setContentsMargins(10, 2, 8, 2)
+            blbl = QLabel("DIPLOMATISCHE GRUPPEN")
+            blbl.setObjectName("SectionBanner")
+            blay.addWidget(blbl)
+            left.addWidget(banner)
+
+            g_btns = QHBoxLayout()
+            g_btns.setSpacing(4)
+            btn_new = QPushButton("+ Neue Gruppe")
+            btn_new.setObjectName("PrimaryGoldBtn")
+            btn_new.clicked.connect(self._create_group)
+            btn_edit = QPushButton("Bearbeiten")
+            btn_edit.clicked.connect(self._edit_group)
+            btn_del = QPushButton("Löschen")
+            btn_del.clicked.connect(self._delete_group)
+            g_btns.addWidget(btn_new, 2)
+            g_btns.addWidget(btn_edit, 1)
+            g_btns.addWidget(btn_del, 1)
+            left.addLayout(g_btns)
+
+            self.group_list = QListWidget()
+            self.group_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            self.group_list.currentItemChanged.connect(self._on_group_selected)
+            left.addWidget(self.group_list, 1)
+            row.addWidget(left_frame)
+
+            right = QVBoxLayout()
+            right.setSpacing(7)
+
+            ghdr_frame = NineSliceFrame(self.skin.cat_header, margin=10, darken_alpha=32, border_color="#655336")
+            ghdr_frame.setFixedHeight(46)
+            ghdr = QHBoxLayout(ghdr_frame)
+            ghdr.setContentsMargins(10, 4, 8, 4)
+            ghdr.setSpacing(8)
+            self.group_hdr_lbl = QLabel("Konferenzgruppe")
+            self.group_hdr_lbl.setObjectName("PartnerHdr")
+            self.group_members_lbl = QLabel("")
+            self.group_members_lbl.setObjectName("SubHint")
+            ghdr.addWidget(self.group_hdr_lbl)
+            ghdr.addWidget(self.group_members_lbl, 1)
+            right.addWidget(ghdr_frame)
 
             self.summit_chat = QTextEdit()
             self.summit_chat.setReadOnly(True)
             self.summit_chat.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            self.summit_chat.setPlaceholderText("Berufe mehrere Groß- oder Regionalmächte an einen Tisch und verhandle Grenzziehungen, Pakte oder Kriegsbeitritte gleichzeitig...")
-            lay.addWidget(self.summit_chat, 3)
+            self.summit_chat.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            self.summit_chat.setPlaceholderText("Sprich gleichzeitig mit allen Staatsoberhäuptern dieser Gruppe...")
+            right.addWidget(self.summit_chat, 3)
 
             box = NineSliceFrame(self.skin.paper_bg, margin=16, darken_alpha=155, border_color="#78633b")
             box.setObjectName("CardBox")
-            blay = QHBoxLayout(box)
-            blay.setContentsMargins(10, 8, 10, 8)
+            tlay = QHBoxLayout(box)
+            tlay.setContentsMargins(10, 8, 10, 8)
             self.summit_deal_ed = QTextEdit()
             self.summit_deal_ed.setObjectName("DealParchment")
             self.summit_deal_ed.setReadOnly(True)
             self.summit_deal_ed.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            self.summit_deal_ed.setMaximumHeight(110)
-            self.summit_exec_btn = QPushButton("Gipfelakte im Spiel\nratifizieren")
+            self.summit_deal_ed.setMaximumHeight(106)
+            self.summit_exec_btn = QPushButton("Gruppenvertrag\nratifizieren")
             self.summit_exec_btn.setObjectName("PrimaryGoldBtn")
             self.summit_exec_btn.setEnabled(False)
-            self.summit_exec_btn.setMinimumHeight(84)
+            self.summit_exec_btn.setMinimumHeight(82)
             self.summit_exec_btn.clicked.connect(self._execute_summit)
-            blay.addWidget(self.summit_deal_ed, 3)
-            blay.addWidget(self.summit_exec_btn, 1)
-            lay.addWidget(box)
+            tlay.addWidget(self.summit_deal_ed, 3)
+            tlay.addWidget(self.summit_exec_btn, 1)
+            right.addWidget(box)
 
             inp = QHBoxLayout()
             self.summit_msg_ed = QLineEdit()
-            self.summit_msg_ed.setPlaceholderText("Vorschlag an alle Konferenzmächte (z. B.: 'Teilen wir den Balkan neu auf: Italien erhält Dalmatien, Bulgarien Edirne, Nichtangriffspakt mit allen')...")
+            self.summit_msg_ed.setPlaceholderText("An alle Staatsoberhäupter der Gruppe sprechen (z. B. Gebietsordnung, Bündnis, Annexion)...")
             self.summit_msg_ed.returnPressed.connect(self._send_summit)
-            self.summit_send_btn = QPushButton("Konferenz ansprechen")
+            self.summit_send_btn = QPushButton("An Gruppe senden")
             self.summit_send_btn.setObjectName("PrimaryGoldBtn")
             self.summit_send_btn.clicked.connect(self._send_summit)
             inp.addWidget(self.summit_msg_ed, 4)
             inp.addWidget(self.summit_send_btn, 1)
-            lay.addLayout(inp)
+            right.addLayout(inp)
 
-            self.tabs.addTab(w, "GROSSMÄCHTE-KONGRESS")
+            row.addLayout(right, 1)
+            self.tabs.addTab(w, "GRUPPEN & KONFERENZEN")
 
         # ---------------- TAB 3: FREE EXECUTIVE DIRECTIVE ----------------
         def _build_tab3_directive(self) -> None:
@@ -2840,7 +3533,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
 
             self.tabs.addTab(w, "STAATSDIREKTIVEN")
 
-        # ---------------- TAB 4: EU4 DEAL BUILDER ----------------
+        # ---------------- TAB 4: VERTRAGSWERK (STAATSVERTRAG) ----------------
         def _build_tab4_eu4_builder(self) -> None:
             w = QWidget()
             lay = QVBoxLayout(w)
@@ -2908,10 +3601,26 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self.cb_fac = QCheckBox("Bündnisbeitritt")
             self.cb_war = QCheckBox("Kriegseintritt")
             self.cb_wp = QCheckBox("Weißer Friede")
-            self.cb_pup = QCheckBox("Protektorat")
-            for cb in (self.cb_nap, self.cb_acc, self.cb_fac, self.cb_war, self.cb_wp, self.cb_pup):
+            self.cb_guar = QCheckBox("Garantie")
+            for cb in (self.cb_nap, self.cb_acc, self.cb_fac, self.cb_war, self.cb_wp, self.cb_guar):
                 crow.addWidget(cb)
             lay.addLayout(crow)
+
+            crow2 = QHBoxLayout()
+            self.cb_pup = QCheckBox("Marionette / Vasall:")
+            self.cb_pup_lvl = QComboBox()
+            for lvl_id, lvl_lbl in PUPPET_AUTONOMY_LEVELS.items():
+                self.cb_pup_lvl.addItem(lvl_lbl, lvl_id)
+            self.cb_annex = QCheckBox("Vollst. Annexion (Vanilla)")
+            self.cb_embargo = QCheckBox("Embargo")
+            self.cb_leave_fac = QCheckBox("Bündnisaustritt")
+            self.cb_declare_war = QCheckBox("Kriegserklärung")
+            self.cb_release_subj = QCheckBox("Vasall entlassen")
+            crow2.addWidget(self.cb_pup)
+            crow2.addWidget(self.cb_pup_lvl)
+            for cb in (self.cb_annex, self.cb_embargo, self.cb_leave_fac, self.cb_declare_war, self.cb_release_subj):
+                crow2.addWidget(cb)
+            lay.addLayout(crow2)
 
             self.builder_states_lbl = QLabel("Gewählte Gebiete: Angebot (0) | Forderung (0)")
             lay.addWidget(self.builder_states_lbl)
@@ -3055,6 +3764,28 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self.activateWindow()
 
         # ---------------- TAB 1 LOGIC ----------------
+        def _typing_status_html(self, names: list[str], started_at: float) -> str:
+            dots = "." * ((self._typing_step % 3) + 1)
+            elapsed = time.monotonic() - started_at
+            who = ", ".join(html.escape(n) for n in names[:4])
+            if len(names) > 4:
+                who += f" (+{len(names) - 4})"
+            if len(names) > 1:
+                action = f"tippen ihre Depeschen{dots}" if elapsed >= 2.2 else f"beraten sich{dots}"
+            else:
+                action = f"tippt eine Depesche{dots}" if elapsed >= 2.2 else f"denkt nach{dots}"
+            icon = "✍" if elapsed >= 2.2 else "⏳"
+            return f"<div style='color:#d4b465; margin-top:4px;'><i>{icon} {who} {action}</i></div>"
+
+        def _on_typing_tick(self) -> None:
+            if not self.thinking_partners and not self.thinking_groups:
+                return
+            self._typing_step = (self._typing_step + 1) % 3
+            if self.partner in self.thinking_partners:
+                self._load_thread_ui(self.partner)
+            if self.current_group_id in self.thinking_groups:
+                self._load_group_ui(self.current_group_id)
+
         def _select_partner(self, tag: str) -> None:
             t = _tag_clean(tag, "ITA")
             if t == self.player:
@@ -3062,7 +3793,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self.partner = t
             self.unread[t] = 0
             self.partner_flag_lbl.setPixmap(self.flags.get_pixmap(t, 45, 29))
-            self.partner_hdr_lbl.setText(self.db.country_label(t))
+            self.partner_hdr_lbl.setText(self.db.leader_label(t))
             st = self.world_countries.get(t)
             if st:
                 self.partner_stats_lbl.setText(f"Beziehung: {st['op']:+d}  •  Fabriken: {st['ic']}  •  Divs: {st['divs']}")
@@ -3093,11 +3824,18 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             selected_row = -1
             for t in all_tags:
                 lbl = self.db.country_label(t)
-                if q and q not in lbl.lower() and q != t.lower():
+                if q and q not in lbl.lower() and q != t.lower() and q not in self.db.leader_name(t).lower():
                     continue
                 u = self.unread.get(t, 0)
                 cnt = len(self.threads.get(t, []))
-                badge = f" [{u} NEU]" if u > 0 else (f" [{cnt}]" if cnt > 0 else "")
+                if t in self.thinking_partners:
+                    badge = " [Tippt...]"
+                elif u > 0:
+                    badge = f" [{u} NEU]"
+                elif cnt > 0:
+                    badge = f" [{cnt}]"
+                else:
+                    badge = ""
                 item = QListWidgetItem(self.flags.get_icon(t), f"{lbl}{badge}")
                 item.setData(Qt.ItemDataRole.UserRole, t)
                 self.inbox_list.addItem(item)
@@ -3119,16 +3857,22 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
         def _load_thread_ui(self, tag: str) -> None:
             self.chat_view.clear()
             hist = self.threads.get(tag, [])
-            if not hist:
+            if not hist and tag not in self.thinking_partners:
                 self.chat_view.append(
-                    f"<span style='color:#b8b09c'><i>Diplomatischer Kanal mit <b>{self.db.country_label(tag)}</b> bereit. "
-                    f"Verfassen Sie eine Depesche auf Deutsch oder nutzen Sie 'Vorschläge des Außenamts'.</i></span>"
+                    f"<span style='color:#b8b09c'><i>Direkte Leitung zu <b>{html.escape(self.db.leader_label(tag))}</b> bereit. "
+                    f"Verfassen Sie eine Depesche von Staatsoberhaupt zu Staatsoberhaupt oder nutzen Sie 'Vorschläge des Außenamts'.</i></span>"
                 )
             for h in hist:
                 self._append_msg_html(h["role"], tag, h["text"], h.get("tag_badge", ""))
+            if tag in self.thinking_partners:
+                self.chat_view.append(
+                    self._typing_status_html([self.db.leader_label(tag)], self.thinking_partners[tag])
+                )
             cur = self.chat_view.textCursor()
             cur.clearSelection()
             self.chat_view.setTextCursor(cur)
+            sb = self.chat_view.verticalScrollBar()
+            sb.setValue(sb.maximum())
 
             deal = self.active_deals.get(tag)
             if deal and deal_has_clauses(deal):
@@ -3140,14 +3884,14 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
 
         def _append_msg_html(self, role: str, partner: str, text: str, badge: str = "") -> None:
             if role == "player":
-                self.chat_view.append(f"<b style='color:#93bad6'>Du ({self.player}):</b> {text}")
+                self.chat_view.append(f"<b style='color:#93bad6'>{html.escape(self.db.leader_name(self.player))} ({self.player}):</b> {text}")
             elif role == "system":
                 self.chat_view.append(f"<b style='color:#e6c465'>[Staatskanzlei]</b> {text}")
             else:
                 col = "#90c97e" if badge == "accepted" else "#e6c465" if badge == "counter_offer" else "#d9b48f"
                 disp_badge = STANCE_LABELS_DE.get(badge, badge)
                 b_txt = f" [{disp_badge}]" if disp_badge else ""
-                self.chat_view.append(f"<b style='color:{col}'>{self.db.country_label(partner)}{b_txt}:</b> {text}")
+                self.chat_view.append(f"<b style='color:{col}'>{html.escape(self.db.leader_label(partner))}{b_txt}:</b> {text}")
             cur = self.chat_view.textCursor()
             cur.clearSelection()
             self.chat_view.setTextCursor(cur)
@@ -3160,9 +3904,10 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             p, q = self.player, self.partner
             hist = self.threads.setdefault(q, [])
             hist.append({"role": "player", "text": txt})
-            self._append_msg_html("player", q, txt)
-            self.send_btn.setEnabled(False)
-            self._update_hdr_status(f"Verhandle mit {q}...")
+            self.thinking_partners[q] = time.monotonic()
+            self._load_thread_ui(q)
+            self._refresh_inbox_list()
+            self._update_hdr_status(f"{self.db.leader_name(q)} denkt nach...")
 
             st = self.world_countries.get(q, {})
             ctx = {
@@ -3173,14 +3918,16 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                 "opinion": st.get("op", 0),
                 "war": st.get("war", 0),
                 "p_ic": self.world_ctx.get("ic", 70),
+                "p_divs": self.world_ctx.get("divs", 38),
                 "t_ic": st.get("ic", 30),
                 "t_divs": st.get("divs", 25),
+                "surr": st.get("surr", 0.0),
                 "offer_states": list(self.pending_states["offer"]),
                 "demand_states": list(self.pending_states["demand"]),
             }
 
             def _on_ok(res: dict) -> None:
-                self.send_btn.setEnabled(True)
+                self.thinking_partners.pop(q, None)
                 self._update_hdr_status()
                 stance = res["stance"]
                 speech = res["speech"]
@@ -3190,25 +3937,42 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                 else:
                     self.active_deals.pop(q, None)
                 if self.partner == q:
-                    self._append_msg_html("partner", q, speech, stance)
+                    self._load_thread_ui(q)
                     if res.get("deal") and deal_has_clauses(res["deal"]):
                         self.deal_preview.setPlainText(format_deal_german(res["deal"], self.db))
                         self.sign_btn.setEnabled(stance in ("accepted", "counter_offer"))
-                    else:
-                        self.deal_preview.setPlainText("Kein aktiver Vertragsentwurf — offene diplomatische Unterredung.")
-                        self.sign_btn.setEnabled(False)
+                else:
+                    self.unread[q] = self.unread.get(q, 0) + 1
+                self._refresh_inbox_list()
 
+            def _on_err(err: str) -> None:
+                self.thinking_partners.pop(q, None)
+                self._update_hdr_status(f"Fehler: {err}")
+                if self.partner == q:
+                    self._load_thread_ui(q)
+                self._refresh_inbox_list()
+
+            wc_snap = dict(self.world_countries)
             sig = run_async(
-                lambda: call_ai_negotiator(txt, ctx, list(hist), self.cfg, self.db),
+                lambda: call_ai_negotiator(txt, ctx, list(hist), self.cfg, self.db, world_countries=wc_snap),
                 _on_ok,
-                lambda err: (self.send_btn.setEnabled(True), self._update_hdr_status(f"Fehler: {err}")),
+                _on_err,
             )
             self._workers.append(sig)
 
         def _run_brainstorm(self) -> None:
             p, q = self.player, self.partner
             st = self.world_countries.get(q, {})
-            ctx = {"player": p, "partner": q, "war": st.get("war", 0), "opinion": st.get("op", 0)}
+            ctx = {
+                "player": p,
+                "partner": q,
+                "war": st.get("war", 0),
+                "opinion": st.get("op", 0),
+                "ic": self.world_ctx.get("ic", 70),
+                "p_ic": self.world_ctx.get("ic", 70),
+                "t_ic": st.get("ic", 30),
+                "t_divs": st.get("divs", 25),
+            }
             self.brain_btn.setEnabled(False)
 
             def _on_ok(sugs: list[str]) -> None:
@@ -3222,8 +3986,9 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                     else:
                         sb.setVisible(False)
 
+            wc_snap = dict(self.world_countries)
             sig = run_async(
-                lambda: call_ai_brainstorm(ctx, self.threads.get(q, []), self.cfg, self.db),
+                lambda: call_ai_brainstorm(ctx, self.threads.get(q, []), self.cfg, self.db, world_countries=wc_snap),
                 _on_ok,
                 lambda _e: self.brain_btn.setEnabled(True),
             )
@@ -3243,47 +4008,167 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                 script = compile_hoi4_effect(deal, self.db)
                 status = inject_hoi4_run_file(script, self.docs_dir, cfg=self.cfg, hide_overlay_cb=self._hide_for_exec)
                 self.threads.setdefault(self.partner, []).append({"role": "system", "text": status})
-                self._append_msg_html("system", self.partner, status)
+                self._load_thread_ui(self.partner)
                 self.sign_btn.setEnabled(False)
                 self.show_docked(0)
             except Exception as exc:
                 self._append_msg_html("system", self.partner, f"Fehler: {exc}")
 
-        # ---------------- TAB 2 LOGIC (SUMMIT) ----------------
+        # ---------------- TAB 2 LOGIC (CUSTOM GROUPS & CONFERENCES) ----------------
+        def _current_group(self) -> dict:
+            for g in self.groups:
+                if g["id"] == self.current_group_id:
+                    return g
+            if not self.groups:
+                self.groups = default_groups()
+            self.current_group_id = self.groups[0]["id"]
+            return self.groups[0]
+
+        def _refresh_group_list(self) -> None:
+            self.group_list.blockSignals(True)
+            self.group_list.clear()
+            selected_row = 0
+            for idx, g in enumerate(self.groups):
+                members_txt = ", ".join(g["members"])
+                cnt = len(g.get("history", []))
+                badge = " [Tippt...]" if g["id"] in self.thinking_groups else (f" [{cnt}]" if cnt > 0 else "")
+                item = QListWidgetItem(f"{g['name']}{badge}\n({members_txt})")
+                item.setData(Qt.ItemDataRole.UserRole, g["id"])
+                self.group_list.addItem(item)
+                if g["id"] == self.current_group_id:
+                    selected_row = idx
+            if self.group_list.count() > 0:
+                self.group_list.setCurrentRow(selected_row)
+            self.group_list.blockSignals(False)
+
+        def _on_group_selected(self, cur, _prev) -> None:
+            if cur is None:
+                return
+            gid = cur.data(Qt.ItemDataRole.UserRole)
+            if gid and gid != self.current_group_id:
+                self.current_group_id = gid
+                self._load_group_ui(gid)
+
+        def _load_group_ui(self, gid: str) -> None:
+            g = self._current_group()
+            self.group_hdr_lbl.setText(g["name"])
+            m_lbls = [f"{self.db.leader_name(t)} ({t})" for t in g["members"] if t != self.player]
+            self.group_members_lbl.setText(" • ".join(m_lbls))
+            self.summit_chat.clear()
+            hist = g.get("history", [])
+            if not hist and gid not in self.thinking_groups:
+                self.summit_chat.append(
+                    f"<span style='color:#b8b09c'><i>Konferenzgruppe <b>{html.escape(g['name'])}</b> bereit. "
+                    f"Teilnehmer: {html.escape(', '.join(self.db.leader_label(t) for t in g['members']))}.</i></span>"
+                )
+            for h in hist:
+                role = h["role"]
+                if role == "player":
+                    self.summit_chat.append(f"<b style='color:#93bad6'>Vorsitz {html.escape(self.db.leader_name(self.player))} ({self.player}):</b> {h['text']}")
+                elif role == "system":
+                    self.summit_chat.append(f"<b style='color:#90c97e'>[Ratifizierung]</b> {h['text']}")
+                else:
+                    self.summit_chat.append(f"<b style='color:#e6c465'>{html.escape(self.db.leader_label(role))}:</b> {h['text']}")
+            if gid in self.thinking_groups:
+                names = [self.db.leader_name(t) for t in g["members"] if t != self.player]
+                self.summit_chat.append(self._typing_status_html(names, self.thinking_groups[gid]))
+            cur = self.summit_chat.textCursor()
+            cur.clearSelection()
+            self.summit_chat.setTextCursor(cur)
+            sb = self.summit_chat.verticalScrollBar()
+            sb.setValue(sb.maximum())
+
+            tr = g.get("treaty")
+            if tr and summit_has_clauses(tr):
+                self.summit_deal_ed.setPlainText(format_summit_german(tr, self.db))
+                self.summit_exec_btn.setEnabled(True)
+            else:
+                self.summit_deal_ed.setPlainText("Noch keine konkreten Vertragsklauseln im Konferenzentwurf.")
+                self.summit_exec_btn.setEnabled(False)
+
+        def _create_group(self) -> None:
+            dlg = GroupEditorDialog(self.db, self.flags, self.skin, self.player, existing=None, parent=self)
+            if dlg.exec() == QDialog.DialogCode.Accepted:
+                name, members = dlg.result_group()
+                new_g = {"id": uuid.uuid4().hex[:8], "name": name, "members": members, "history": [], "treaty": None}
+                self.groups.append(new_g)
+                self.current_group_id = new_g["id"]
+                save_groups(self.groups)
+                self._refresh_group_list()
+                self._load_group_ui(new_g["id"])
+
+        def _edit_group(self) -> None:
+            g = self._current_group()
+            dlg = GroupEditorDialog(self.db, self.flags, self.skin, self.player, existing=g, parent=self)
+            if dlg.exec() == QDialog.DialogCode.Accepted:
+                name, members = dlg.result_group()
+                g["name"] = name
+                g["members"] = members
+                save_groups(self.groups)
+                self._refresh_group_list()
+                self._load_group_ui(g["id"])
+
+        def _delete_group(self) -> None:
+            if len(self.groups) <= 1:
+                return
+            g = self._current_group()
+            self.groups = [x for x in self.groups if x["id"] != g["id"]]
+            self.current_group_id = self.groups[0]["id"]
+            save_groups(self.groups)
+            self._refresh_group_list()
+            self._load_group_ui(self.current_group_id)
+
         def _send_summit(self) -> None:
             txt = self.summit_msg_ed.text().strip()
             if not txt:
                 return
             self.summit_msg_ed.clear()
-            parts = [t.strip().upper() for t in re.split(r"[,;\s]+", self.summit_tags_ed.text()) if t.strip()]
-            self.summit_chat.append(f"<b style='color:#93bad6'>Vorsitz ({self.player}):</b> {txt}")
-            self.summit_history.append({"role": self.player, "text": txt})
-            self.summit_send_btn.setEnabled(False)
+            g = self._current_group()
+            gid = g["id"]
+            parts = [t for t in g["members"] if t != self.player]
+            g.setdefault("history", []).append({"role": "player", "text": txt})
+            self.thinking_groups[gid] = time.monotonic()
+            self._load_group_ui(gid)
+            self._refresh_group_list()
 
             def _on_ok(res: dict) -> None:
-                self.summit_send_btn.setEnabled(True)
+                self.thinking_groups.pop(gid, None)
                 for sp in res["speeches"]:
-                    self.summit_chat.append(f"<b style='color:#e6c465'>{self.db.country_label(sp['tag'])}:</b> {sp['speech']}")
-                    self.summit_history.append({"role": sp["tag"], "text": sp["speech"]})
-                self.active_summit_treaty = res["treaty"]
-                self.summit_deal_ed.setPlainText(format_summit_german(res["treaty"], self.db))
-                tr = res["treaty"]
-                self.summit_exec_btn.setEnabled(any(tr[k] for k in ("transfers", "white_peaces", "factions", "naps", "civ_leases")))
+                    g.setdefault("history", []).append({"role": sp["tag"], "text": sp["speech"]})
+                g["treaty"] = res["treaty"]
+                save_groups(self.groups)
+                if self.current_group_id == gid:
+                    self._load_group_ui(gid)
+                self._refresh_group_list()
 
+            def _on_err(err: str) -> None:
+                self.thinking_groups.pop(gid, None)
+                g.setdefault("history", []).append({"role": "system", "text": f"Fehler: {err}"})
+                if self.current_group_id == gid:
+                    self._load_group_ui(gid)
+                self._refresh_group_list()
+
+            wc_snap = dict(self.world_countries)
+            wctx_snap = dict(self.world_ctx)
+            hist_snap = list(g["history"])
             sig = run_async(
-                lambda: call_ai_summit(parts, txt, self.world_ctx, list(self.summit_history), self.cfg, self.db),
+                lambda: call_ai_summit(parts, txt, wctx_snap, hist_snap, self.cfg, self.db, world_countries=wc_snap),
                 _on_ok,
-                lambda err: (self.summit_send_btn.setEnabled(True), self.summit_chat.append(f"<b>[Fehler]</b> {err}")),
+                _on_err,
             )
             self._workers.append(sig)
 
         def _execute_summit(self) -> None:
-            if not self.active_summit_treaty:
+            g = self._current_group()
+            tr = g.get("treaty")
+            if not tr or not summit_has_clauses(tr):
                 return
-            script = compile_summit_effect(self.active_summit_treaty, self.player, self.db)
+            script = compile_summit_effect(tr, self.player, self.db)
             status = inject_hoi4_run_file(script, self.docs_dir, cfg=self.cfg, hide_overlay_cb=self._hide_for_exec)
-            self.summit_chat.append(f"<b style='color:#90c97e'>[Ratifizierung]</b> {status}")
-            self.summit_exec_btn.setEnabled(False)
+            g.setdefault("history", []).append({"role": "system", "text": status})
+            g["treaty"] = None
+            save_groups(self.groups)
+            self._load_group_ui(g["id"])
             self.show_docked(1)
 
         # ---------------- TAB 3 LOGIC (FREE DIRECTIVE) ----------------
@@ -3321,7 +4206,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self.dir_exec_btn.setEnabled(False)
             self.show_docked(2)
 
-        # ---------------- TAB 4 LOGIC (EU4 BUILDER) ----------------
+        # ---------------- TAB 4 LOGIC (VERTRAGSWERK) ----------------
         def _search_builder_states(self, txt: str) -> None:
             self.st_combo.clear()
             for h in self.db.search_states(txt, limit=18):
@@ -3364,7 +4249,14 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                     "alliance": self.cb_fac.isChecked(),
                     "join_war": self.cb_war.isChecked(),
                     "white_peace": self.cb_wp.isChecked(),
+                    "guarantee": self.cb_guar.isChecked(),
+                    "embargo": self.cb_embargo.isChecked(),
+                    "leave_faction": self.cb_leave_fac.isChecked(),
+                    "declare_war": self.cb_declare_war.isChecked(),
+                    "release_subject": self.cb_release_subj.isChecked(),
                     "puppet": self.cb_pup.isChecked(),
+                    "puppet_level": self.cb_pup_lvl.currentData(),
+                    "annex": self.cb_annex.isChecked(),
                 },
                 self.db,
                 self.player,
@@ -3375,7 +4267,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                 self.active_deals[self.partner] = deal
                 self.deal_preview.setPlainText(format_deal_german(deal, self.db))
                 self.sign_btn.setEnabled(True)
-            self.msg_ed.setText("Wir schlagen diesen Vertragsentwurf vor. Nehmt ihr ihn an?")
+            self.msg_ed.setText("Ich unterbreite Ihnen diesen Vertragsentwurf. Stimmen Sie den Bedingungen zu?")
             self._send_chat()
 
         # ---------------- TAB 5 LOGIC (SETTINGS & PATHS) ----------------
@@ -3547,6 +4439,8 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     tg = _tag_clean(kv.get("tag"), "")
                     if tg:
+                        if kv.get("leader"):
+                            self.db.set_country_leader(tg, kv["leader"])
                         gov_code = int(float(kv.get("gov", 0)))
                         if gov_code in GOV_ID_MAP:
                             if self.db.set_country_ideology(tg, GOV_ID_MAP[gov_code]):
@@ -3557,26 +4451,39 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                             "war": int(float(kv.get("war", 0))),
                             "ally": int(float(kv.get("ally", 0))),
                             "subj": int(float(kv.get("subj", 0))),
+                            "major": int(float(kv.get("major", 0))),
                             "ic": int(float(kv.get("ic", 0))),
+                            "mil": int(float(kv.get("mil", 0))),
+                            "civ": int(float(kv.get("civ", 0))),
                             "divs": int(float(kv.get("divs", 0))),
+                            "surr": float(kv.get("surr", 0.0) or 0.0),
                         }
                         if tg == self.partner:
                             st_c = self.world_countries[tg]
                             self.partner_flag_lbl.setPixmap(self.flags.get_pixmap(tg, 45, 29))
-                            self.partner_hdr_lbl.setText(self.db.country_label(tg))
+                            self.partner_hdr_lbl.setText(self.db.leader_label(tg))
                             self.partner_stats_lbl.setText(
                                 f"Beziehung: {st_c['op']:+d}  •  Fabriken: {st_c['ic']}  •  Divs: {st_c['divs']}"
                             )
                 elif "<<COP_WORLD_TICK>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     self.player = _tag_clean(kv.get("player"), self.player)
+                    if kv.get("leader"):
+                        self.db.set_country_leader(self.player, kv["leader"])
+                    p_gov = int(float(kv.get("gov", 0)))
+                    if p_gov in GOV_ID_MAP:
+                        self.db.set_country_ideology(self.player, GOV_ID_MAP[p_gov])
                     self.world_ctx = {
                         "player": self.player,
                         "date": kv.get("date", "1936"),
                         "threat": float(kv.get("threat", 0.0) or 0.0),
                         "war": int(float(kv.get("war", 0))),
                         "ic": int(float(kv.get("ic", 0))),
+                        "mil": int(float(kv.get("mil", 0))),
+                        "civ": int(float(kv.get("civ", 0))),
+                        "divs": int(float(kv.get("divs", 0))),
                         "pp": int(float(kv.get("pp", 0))),
+                        "surr": float(kv.get("surr", 0.0) or 0.0),
                     }
                     self._update_hdr_status()
                     self.tick_count += 1
@@ -3626,6 +4533,8 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                         self.hide()
                     else:
                         self.show_docked(0)
+                elif "<<COP_OPEN_GROUPS>>|" in line:
+                    self.show_docked(1)
                 elif "<<COP_OPEN_SETTINGS>>|" in line:
                     self.show_docked(4)
 

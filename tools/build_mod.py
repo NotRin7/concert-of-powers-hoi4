@@ -355,7 +355,7 @@ def write_on_actions(consolidated: list[tuple[int, str]]) -> None:
         "\t\teffect = {\n"
         "\t\t\taxis_update_country_div_cap = yes\n"
         "\t\t\tif = { limit = { is_ai = no } cop_monthly_standalone_ai_pulse = yes }\n"
-        "\t\t\tGER = { pve_refresh_all_endonyms = yes }\n"
+        "\t\t\tif = { limit = { original_tag = GER } pve_refresh_all_endonyms = yes }\n"
         "\t\t}\n"
         "\t}\n"
         "\ton_declare_war = {\n"
@@ -443,7 +443,7 @@ def main() -> None:
     write_ger_events(MOD_DIR)
     write_ita_events(MOD_DIR)
     write_cosmetic_tags_and_flags(game_dir, MOD_DIR)
-    write_eu_diplomacy_system(MOD_DIR)
+    write_eu_diplomacy_system(MOD_DIR, game_dir=game_dir)
     write_endonym_scripted_effects(MOD_DIR)
     write_on_actions(CONSOLIDATED_STATE_OWNERS)
     mio_count = write_patched_mio_organizations(game_dir, MOD_DIR, merged_mios)
