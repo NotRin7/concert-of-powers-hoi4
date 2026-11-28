@@ -46,17 +46,32 @@ def _write_bgra_dds(dst_path: Path, img: Image.Image, width: int, height: int) -
 
 def _write_eu_gfx(mod_dir: Path) -> None:
     cover_src = ASSETS_SRC / "cover_tripartite.png"
+    ita_src = ASSETS_SRC / "evt_decima_mas.png"
     assert cover_src.exists(), f"Missing artwork {cover_src}"
+    assert ita_src.exists(), f"Missing artwork {ita_src}"
     cover = Image.open(cover_src).convert("RGBA")
+    ita_art = Image.open(ita_src).convert("RGBA")
 
-    # Category banner (114x101 DDS; dec_cat_ita_mare_nostrum + thumbnail come from gfx_assets)
+    # 1. Root thumbnail (512x512 PNG)
+    thumb = ImageOps.fit(cover, (512, 512), method=Image.Resampling.LANCZOS)
+    td = ImageDraw.Draw(thumb)
+    td.rectangle((0, 0, 511, 511), outline=(185, 148, 68, 255), width=6)
+    td.rectangle((6, 6, 505, 505), outline=(28, 24, 20, 255), width=3)
+    thumb.save(mod_dir / "thumbnail.png", format="PNG")
+
+    # 2. Decision Category banners (114x101 DDS)
     dec_dir = mod_dir / "gfx" / "interface" / "decisions"
     cat_banner = ImageOps.fit(cover, (114, 101), method=Image.Resampling.LANCZOS)
     cd = ImageDraw.Draw(cat_banner)
     cd.rectangle((0, 0, 113, 100), outline=(42, 36, 28, 255), width=2)
     _write_bgra_dds(dec_dir / "dec_cat_eu_diplo.dds", cat_banner, 114, 101)
 
-    # 38x38 Diplomatic Seal Medallion + 28x28 Topbar Seal (supersampled)
+    ita_banner = ImageOps.fit(ita_art, (114, 101), method=Image.Resampling.LANCZOS)
+    idraw = ImageDraw.Draw(ita_banner)
+    idraw.rectangle((0, 0, 113, 100), outline=(42, 36, 28, 255), width=2)
+    _write_bgra_dds(dec_dir / "dec_cat_ita_mare_nostrum.dds", ita_banner, 114, 101)
+
+    # 3. 38x38 Diplomatic Seal Medallion + 28x28 Topbar Seal (supersampled)
     s = 152
     seal = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     sd = ImageDraw.Draw(seal)
@@ -77,6 +92,10 @@ def _write_eu_gfx(mod_dir: Path) -> None:
 \tspriteType = {
 \t\tname = "GFX_dec_cat_eu_diplo"
 \t\ttexturefile = "gfx/interface/decisions/dec_cat_eu_diplo.dds"
+\t}
+\tspriteType = {
+\t\tname = "GFX_dec_cat_ita_mare_nostrum"
+\t\ttexturefile = "gfx/interface/decisions/dec_cat_ita_mare_nostrum.dds"
 \t}
 \tspriteType = {
 \t\tname = "GFX_eu_diplo_icon"
@@ -173,6 +192,72 @@ country_event = {
 }
 
 # === STANDALONE PURE-CLAUSEWITZ AI DISPATCHES (works with zero Python bridge!) ===
+# Hidden bounce events .110-.114 run on the foreign AI sender so FROM in .10-.14 is always the AI nation.
+
+country_event = {
+\tid = eu_diplo_events.110
+\thidden = yes
+\tis_triggered_only = yes
+
+\timmediate = {
+\t\tif = {
+\t\t\tlimit = { event_target:cop_human_target = { NOT = { tag = ROOT } } }
+\t\t\tevent_target:cop_human_target = { country_event = { id = eu_diplo_events.10 hours = 2 } }
+\t\t}
+\t}
+}
+
+country_event = {
+\tid = eu_diplo_events.111
+\thidden = yes
+\tis_triggered_only = yes
+
+\timmediate = {
+\t\tif = {
+\t\t\tlimit = { event_target:cop_human_target = { NOT = { tag = ROOT } } }
+\t\t\tevent_target:cop_human_target = { country_event = { id = eu_diplo_events.11 hours = 2 } }
+\t\t}
+\t}
+}
+
+country_event = {
+\tid = eu_diplo_events.112
+\thidden = yes
+\tis_triggered_only = yes
+
+\timmediate = {
+\t\tif = {
+\t\t\tlimit = { event_target:cop_human_target = { NOT = { tag = ROOT } } }
+\t\t\tevent_target:cop_human_target = { country_event = { id = eu_diplo_events.12 hours = 2 } }
+\t\t}
+\t}
+}
+
+country_event = {
+\tid = eu_diplo_events.113
+\thidden = yes
+\tis_triggered_only = yes
+
+\timmediate = {
+\t\tif = {
+\t\t\tlimit = { event_target:cop_human_target = { NOT = { tag = ROOT } } }
+\t\t\tevent_target:cop_human_target = { country_event = { id = eu_diplo_events.13 hours = 2 } }
+\t\t}
+\t}
+}
+
+country_event = {
+\tid = eu_diplo_events.114
+\thidden = yes
+\tis_triggered_only = yes
+
+\timmediate = {
+\t\tif = {
+\t\t\tlimit = { event_target:cop_human_target = { NOT = { tag = ROOT } } }
+\t\t\tevent_target:cop_human_target = { country_event = { id = eu_diplo_events.14 hours = 2 } }
+\t\t}
+\t}
+}
 
 country_event = {
 \tid = eu_diplo_events.10
@@ -187,10 +272,13 @@ country_event = {
 \t\tadd_political_power = -25
 \t\tadd_fuel = 18000
 \t\tFROM = {
-\t\t\tdiplomatic_relation = { country = ROOT relation = military_access active = yes }
-\t\t\tadd_offsite_building = { type = industrial_complex level = 1 }
-\t\t\tadd_to_variable = { eu_leased_in_civs = 1 }
-\t\t\tcountry_event = { id = eu_diplo_events.2 days = 365 }
+\t\t\tif = {
+\t\t\t\tlimit = { NOT = { tag = ROOT } }
+\t\t\t\tdiplomatic_relation = { country = ROOT relation = military_access active = yes }
+\t\t\t\tadd_offsite_building = { type = industrial_complex level = 1 }
+\t\t\t\tadd_to_variable = { eu_leased_in_civs = 1 }
+\t\t\t\tcountry_event = { id = eu_diplo_events.2 days = 365 }
+\t\t\t}
 \t\t}
 \t}
 
@@ -210,7 +298,7 @@ country_event = {
 \t\tname = eu_diplo_events.11.a
 \t\tFROM = {
 \t\t\tif = {
-\t\t\t\tlimit = { NOT = { has_war_with = ROOT } }
+\t\t\t\tlimit = { NOT = { tag = ROOT } NOT = { has_war_with = ROOT } }
 \t\t\t\tdiplomatic_relation = { country = ROOT relation = non_aggression_pact active = yes }
 \t\t\t}
 \t\t}
@@ -533,14 +621,14 @@ eu_log_ai_snapshot = {
 \teu_recalc_deal_score = yes
 \tfor_each_scope_loop = {
 \t\tarray = eu_offer_states
-\t\tlog = "[AI_DIPLO_STATE]|side=offer|id=[THIS.GetID]|name=[THIS.GetName]"
+\t\tlog = "<<AI_DIPLO_STATE>>|side=offer|id=[THIS.GetID]|name=[THIS.GetName]"
 \t}
 \tfor_each_scope_loop = {
 \t\tarray = eu_demand_states
-\t\tlog = "[AI_DIPLO_STATE]|side=demand|id=[THIS.GetID]|name=[THIS.GetName]"
+\t\tlog = "<<AI_DIPLO_STATE>>|side=demand|id=[THIS.GetID]|name=[THIS.GetName]"
 \t}
-\tlog = "[AI_DIPLO_OPEN]|date=[GetDateText]|player=[ROOT.GetTag]|partner=[?eu_diplo_partner.GetTag]|opinion=[?eu_partner_opinion|0]|war=[?eu_at_war|0]|p_ic=[?ROOT.num_of_factories|0]|t_ic=[?eu_diplo_partner.num_of_factories|0]|t_divs=[?eu_diplo_partner.num_divisions|0]|score=[?eu_net_score|0]|o_civ=[?eu_offer_civs|0]|o_res=[?eu_offer_res_flag|0]|o_inf=[?eu_offer_inf_amt|0]|o_sup=[?eu_offer_sup_amt|0]|o_fuel=[?eu_offer_fuel_amt|0]|o_pp=[?eu_offer_pp_amt|0]|d_civ=[?eu_demand_civs|0]|d_res=[?eu_demand_res_flag|0]|nap=[?eu_c_nap|0]|acc=[?eu_c_acc|0]|fac=[?eu_c_fac|0]|w=[?eu_c_war|0]|wp=[?eu_c_wp|0]|pup=[?eu_c_pup|0]"
-\tlog = "[COP_OPEN_CHAT]|player=[ROOT.GetTag]|partner=[?eu_diplo_partner.GetTag]|date=[GetDateText]"
+\tlog = "<<AI_DIPLO_OPEN>>|date=[GetDateText]|player=[ROOT.GetTag]|partner=[?eu_diplo_partner.GetTag]|opinion=[?eu_partner_opinion|0]|war=[?eu_at_war|0]|p_ic=[?ROOT.num_of_factories|0]|t_ic=[?eu_diplo_partner.num_of_factories|0]|t_divs=[?eu_diplo_partner.num_divisions|0]|score=[?eu_net_score|0]|o_civ=[?eu_offer_civs|0]|o_res=[?eu_offer_res_flag|0]|o_inf=[?eu_offer_inf_amt|0]|o_sup=[?eu_offer_sup_amt|0]|o_fuel=[?eu_offer_fuel_amt|0]|o_pp=[?eu_offer_pp_amt|0]|d_civ=[?eu_demand_civs|0]|d_res=[?eu_demand_res_flag|0]|nap=[?eu_c_nap|0]|acc=[?eu_c_acc|0]|fac=[?eu_c_fac|0]|w=[?eu_c_war|0]|wp=[?eu_c_wp|0]|pup=[?eu_c_pup|0]"
+\tlog = "<<COP_OPEN_CHAT>>|player=[ROOT.GetTag]|partner=[?eu_diplo_partner.GetTag]|date=[GetDateText]"
 }
 
 cop_log_world_tick = {
@@ -549,38 +637,39 @@ cop_log_world_tick = {
 \t\tlimit = { has_war = yes }
 \t\tset_temp_variable = { t_player_war = 1 }
 \t}
-\tlog = "[COP_WORLD_TICK]|date=[GetDateText]|player=[ROOT.GetTag]|threat=[?global.threat]|war=[?t_player_war|0]|ic=[?ROOT.num_of_factories|0]|pp=[?ROOT.political_power|0]|stab=[?ROOT.stability]|ws=[?ROOT.has_war_support]"
+\tlog = "<<COP_WORLD_TICK>>|date=[GetDateText]|player=[THIS.GetTag]|threat=[?global.threat]|war=[?t_player_war|0]|ic=[?THIS.num_of_factories|0]|pp=[?THIS.political_power|0]|stab=[?THIS.stability]|ws=[?THIS.has_war_support]"
 \tevery_other_country = {
 \t\tlimit = {
 \t\t\texists = yes
 \t\t\tOR = {
-\t\t\t\tis_neighbor_of = ROOT
+\t\t\t\tis_neighbor_of = PREV
 \t\t\t\tis_major = yes
-\t\t\t\tis_in_faction_with = ROOT
-\t\t\t\thas_war_with = ROOT
+\t\t\t\tis_in_faction_with = PREV
+\t\t\t\thas_war_with = PREV
 \t\t\t}
 \t\t}
-\t\tset_temp_variable = { t_op = opinion@ROOT }
+\t\tset_temp_variable = { t_op = opinion@PREV }
 \t\tset_temp_variable = { t_war = 0 }
 \t\tif = {
-\t\t\tlimit = { has_war_with = ROOT }
+\t\t\tlimit = { has_war_with = PREV }
 \t\t\tset_temp_variable = { t_war = 1 }
 \t\t}
 \t\tset_temp_variable = { t_ally = 0 }
 \t\tif = {
-\t\t\tlimit = { is_in_faction_with = ROOT }
+\t\t\tlimit = { is_in_faction_with = PREV }
 \t\t\tset_temp_variable = { t_ally = 1 }
 \t\t}
 \t\tset_temp_variable = { t_subj = 0 }
 \t\tif = {
-\t\t\tlimit = { is_subject_of = ROOT }
+\t\t\tlimit = { is_subject_of = PREV }
 \t\t\tset_temp_variable = { t_subj = 1 }
 \t\t}
-\t\tlog = "[COP_COUNTRY_STATUS]|player=[ROOT.GetTag]|tag=[THIS.GetTag]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|ic=[?THIS.num_of_factories|0]|divs=[?THIS.num_divisions|0]"
+\t\tlog = "<<COP_COUNTRY_STATUS>>|player=[PREV.GetTag]|tag=[THIS.GetTag]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|ic=[?THIS.num_of_factories|0]|divs=[?THIS.num_divisions|0]"
 \t}
 }
 
 cop_trigger_standalone_offer = {
+\tsave_global_event_target_as = cop_human_target
 \tif = {
 \t\tlimit = {
 \t\t\tany_other_country = {
@@ -592,7 +681,7 @@ cop_trigger_standalone_offer = {
 \t\t}
 \t\trandom_other_country = {
 \t\t\tlimit = { exists = yes has_war_with = ROOT surrender_progress > 0.35 is_major = no }
-\t\t\tROOT = { country_event = { id = eu_diplo_events.14 hours = 2 } }
+\t\t\tcountry_event = { id = eu_diplo_events.114 }
 \t\t}
 \t}
 \telse_if = {
@@ -626,7 +715,7 @@ cop_trigger_standalone_offer = {
 \t\t\t\t\tAND = { has_government = communism ROOT = { has_government = communism } }
 \t\t\t\t}
 \t\t\t}
-\t\t\tROOT = { country_event = { id = eu_diplo_events.13 hours = 2 } }
+\t\t\tcountry_event = { id = eu_diplo_events.113 }
 \t\t}
 \t}
 \telse_if = {
@@ -641,7 +730,7 @@ cop_trigger_standalone_offer = {
 \t\t}
 \t\trandom_other_country = {
 \t\t\tlimit = { exists = yes NOT = { has_war_with = ROOT } has_opinion = { target = ROOT value > 10 } NOT = { has_idea = pve_disabled_country_spirit } }
-\t\t\tROOT = { country_event = { id = eu_diplo_events.12 hours = 2 } }
+\t\t\tcountry_event = { id = eu_diplo_events.112 }
 \t\t}
 \t}
 \telse_if = {
@@ -656,13 +745,13 @@ cop_trigger_standalone_offer = {
 \t\t}
 \t\trandom_other_country = {
 \t\t\tlimit = { exists = yes is_neighbor_of = ROOT NOT = { has_war_with = ROOT } NOT = { has_non_aggression_pact_with = ROOT } NOT = { has_idea = pve_disabled_country_spirit } }
-\t\t\tROOT = { country_event = { id = eu_diplo_events.11 hours = 2 } }
+\t\t\tcountry_event = { id = eu_diplo_events.111 }
 \t\t}
 \t}
 \telse = {
 \t\trandom_other_country = {
 \t\t\tlimit = { exists = yes NOT = { has_war_with = ROOT } NOT = { has_idea = pve_disabled_country_spirit } }
-\t\t\tROOT = { country_event = { id = eu_diplo_events.10 hours = 2 } }
+\t\t\tcountry_event = { id = eu_diplo_events.110 }
 \t\t}
 \t}
 }
@@ -847,12 +936,14 @@ eu_execute_current_deal = {
 \t# 8. Treaty clauses (NAP, Military Access, Alliance, War Entry, Protectorate)
 \tif = {
 \t\tlimit = { check_variable = { eu_c_nap = 1 } NOT = { has_war_with = var:eu_diplo_partner } }
-\t\tdiplomatic_relation = { country = var:eu_diplo_partner relation = non_aggression_pact active = yes }
+\t\tvar:eu_diplo_partner = { diplomatic_relation = { country = ROOT relation = non_aggression_pact active = yes } }
 \t}
 \tif = {
 \t\tlimit = { check_variable = { eu_c_acc = 1 } NOT = { has_war_with = var:eu_diplo_partner } }
-\t\tvar:eu_diplo_partner = { diplomatic_relation = { country = ROOT relation = military_access active = yes } }
-\t\tdiplomatic_relation = { country = var:eu_diplo_partner relation = military_access active = yes }
+\t\tvar:eu_diplo_partner = {
+\t\t\tdiplomatic_relation = { country = ROOT relation = military_access active = yes }
+\t\t\tROOT = { diplomatic_relation = { country = PREV relation = military_access active = yes } }
+\t\t}
 \t}
 \tif = {
 \t\tlimit = { check_variable = { eu_c_fac = 1 } is_faction_leader = yes NOT = { has_war_with = var:eu_diplo_partner } }
@@ -1316,7 +1407,7 @@ def _write_eu_gui_and_scripted_gui(mod_dir: Path) -> None:
 \t\t\tcop_topbar_btn_click = {
 \t\t\t\tset_variable = { cop_unread_count = 0 }
 \t\t\t\tcop_log_world_tick = yes
-\t\t\t\tlog = "[COP_UI_TOGGLE]|player=[ROOT.GetTag]|date=[GetDateText]"
+\t\t\t\tlog = "<<COP_UI_TOGGLE>>|player=[ROOT.GetTag]|date=[GetDateText]"
 \t\t\t}
 \t\t\tcop_topbar_btn_right_click = {
 \t\t\t\tif = {
@@ -1398,11 +1489,11 @@ def _write_eu_gui_and_scripted_gui(mod_dir: Path) -> None:
 \t\t\t\tif = {
 \t\t\t\t\tlimit = { is_in_array = { array = ROOT.eu_offer_states value = THIS } }
 \t\t\t\t\tremove_from_array = { array = ROOT.eu_offer_states value = THIS }
-\t\t\t\t\tlog = "[COP_MAP_STATE]|side=offer|mode=rem|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
+\t\t\t\t\tlog = "<<COP_MAP_STATE>>|side=offer|mode=rem|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
 \t\t\t\t}
 \t\t\t\telse = {
 \t\t\t\t\tadd_to_array = { ROOT.eu_offer_states = THIS }
-\t\t\t\t\tlog = "[COP_MAP_STATE]|side=offer|mode=add|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
+\t\t\t\t\tlog = "<<COP_MAP_STATE>>|side=offer|mode=add|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
 \t\t\t\t}
 \t\t\t\tROOT = { eu_recalc_deal_score = yes }
 \t\t\t}
@@ -1411,11 +1502,11 @@ def _write_eu_gui_and_scripted_gui(mod_dir: Path) -> None:
 \t\t\t\tif = {
 \t\t\t\t\tlimit = { is_in_array = { array = ROOT.eu_demand_states value = THIS } }
 \t\t\t\t\tremove_from_array = { array = ROOT.eu_demand_states value = THIS }
-\t\t\t\t\tlog = "[COP_MAP_STATE]|side=demand|mode=rem|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
+\t\t\t\t\tlog = "<<COP_MAP_STATE>>|side=demand|mode=rem|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
 \t\t\t\t}
 \t\t\t\telse = {
 \t\t\t\t\tadd_to_array = { ROOT.eu_demand_states = THIS }
-\t\t\t\t\tlog = "[COP_MAP_STATE]|side=demand|mode=add|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
+\t\t\t\t\tlog = "<<COP_MAP_STATE>>|side=demand|mode=add|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
 \t\t\t\t}
 \t\t\t\tROOT = { eu_recalc_deal_score = yes }
 \t\t\t}
@@ -1527,6 +1618,7 @@ def _write_eu_gui_and_scripted_gui(mod_dir: Path) -> None:
 \t\t\teu_reset_all_btn_click = { eu_init_or_reset_deal = yes }
 \t\t\teu_sign_treaty_btn_click = { eu_execute_current_deal = yes }
 \t\t\teu_open_ai_chat_btn_click = {
+\t\t\t\tclr_country_flag = eu_diplo_window_open
 \t\t\t\tcop_log_world_tick = yes
 \t\t\t\teu_log_ai_snapshot = yes
 \t\t\t}
@@ -1569,7 +1661,7 @@ def _write_eu_decisions_and_loc(mod_dir: Path) -> None:
 \t\tcomplete_effect = {
 \t\t\tset_variable = { cop_unread_count = 0 }
 \t\t\tcop_log_world_tick = yes
-\t\t\tlog = "[COP_UI_TOGGLE]|player=[ROOT.GetTag]|date=[GetDateText]"
+\t\t\tlog = "<<COP_UI_TOGGLE>>|player=[ROOT.GetTag]|date=[GetDateText]"
 \t\t}
 
 \t\tai_will_do = { factor = 0 }
@@ -1583,7 +1675,7 @@ def _write_eu_decisions_and_loc(mod_dir: Path) -> None:
 
 \t\tcomplete_effect = {
 \t\t\tcop_log_world_tick = yes
-\t\t\tlog = "[COP_OPEN_SETTINGS]|player=[ROOT.GetTag]|date=[GetDateText]"
+\t\t\tlog = "<<COP_OPEN_SETTINGS>>|player=[ROOT.GetTag]|date=[GetDateText]"
 \t\t}
 
 \t\tai_will_do = { factor = 0 }
@@ -1642,8 +1734,8 @@ def _write_eu_decisions_and_loc(mod_dir: Path) -> None:
 \t\t\t\teu_log_ai_snapshot = yes
 \t\t\t}
 \t\t\telse = {
-\t\t\t\tlog = "[AI_DIPLO_OPEN]|date=[GetDateText]|player=[ROOT.GetTag]|partner=ITA|opinion=0|war=0|p_ic=[?ROOT.num_of_factories|0]|t_ic=[?ITA.num_of_factories|0]|t_divs=[?ITA.num_divisions|0]|score=0"
-\t\t\t\tlog = "[COP_OPEN_CHAT]|player=[ROOT.GetTag]|partner=ITA|date=[GetDateText]"
+\t\t\t\tlog = "<<AI_DIPLO_OPEN>>|date=[GetDateText]|player=[ROOT.GetTag]|partner=ITA|opinion=0|war=0|p_ic=[?ROOT.num_of_factories|0]|t_ic=[?ITA.num_of_factories|0]|t_divs=[?ITA.num_divisions|0]|score=0"
+\t\t\t\tlog = "<<COP_OPEN_CHAT>>|player=[ROOT.GetTag]|partner=ITA|date=[GetDateText]"
 \t\t\t}
 \t\t}
 

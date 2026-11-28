@@ -1,4 +1,4 @@
-version="3.0.0"
+version="3.0.1"
 picture="thumbnail.png"
 tags={
 	"Gameplay"
@@ -7,5 +7,5 @@ tags={
 	"Map"
 	"Utilities"
 }
-name="Konzert der Mächte: Total Overhaul & KI-Diplomatie"
+name="Konzert der Mächte: KI-Diplomatie, Staatsverträge & Neue Grenzen"
 supported_version="1.20.*"

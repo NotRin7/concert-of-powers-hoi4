@@ -1,8 +1,8 @@
-# Konzert der Mächte: Total Overhaul & KI-Diplomatie (HOI4 v1.20.*)
+# Konzert der Mächte: KI-Diplomatie, Staatsverträge & Neue Grenzen (HOI4 v1.20.*)
 ### Concert of Powers — All-in-One Standalone Mod & Cross-Platform AI Chancellery
 
-> **All-in-One Standalone Mod** — Du brauchst ab Version **3.0.0** **nur noch diese eine Mod**!
-> Combines a full Axis/Europe Total Overhaul, 194+ unlocked division templates, custom Balkans/Western Europe provinces (`1085 Podgorica` incl. `6913`), EU4 bilateral treaty mechanics, and an **AI Diplomacy & Chancellery System** (both 100% in-game via Clausewitz events *and* via an optional cross-platform LLM API Overlay).
+> **All-in-One Standalone Mod (`v3.0.1`)** — Du brauchst **nur noch diese eine Mod**!
+> Combines custom Balkans/Western Europe borders & claims (`1082`–`1090`, `1085 Podgorica` incl. `6913`), 194+ unlocked division templates, smooth camera defines, EU4 bilateral treaty mechanics, and a seamless **AI Diplomacy & Chancellery System** (100% in-game via Clausewitz events *plus* Live LLM API Overlay).
 
 ---
 
@@ -24,11 +24,10 @@
 * **Historische Partei-, Länder- & Bündnisnamen** für **36+ Nationen** in Deutsch & Englisch (`NSDAP`, `PNF`, `Taisei Yokusankai`, `Dreimächtepakt (Achse)`, `Novus Imperium Romanum`, usw.).
 * **Dynamisches KI-Truppenlimit nach Fabriken** + optionale *Clean Map*-Konsolidierung über **5 benutzerdefinierte Spielregeln** im Startmenü.
 
-### 3. Karten-, Grenz- & Achsen-Overhaul
+### 3. Karten-, Grenz- & Kampagnen-Features
 * **Provinz `6913` gehört zu Staat `1085 Podgorica` (`[6913, 9809]`)**, sauber getrennt von `105 Montenegro` (`[937, 9821, 11858]`) mit neu generierter `map/buildings.txt`.
 * **9 neue strategische Staaten (`1082`–`1090`)** inkl. Basel, Korfu, Ioannina, Podgorica, Skopje, Maastricht, Ostholland, Eupen-Malmedy & Nancy plus dynamische Endonyme (umbenennbare Regionen nach Besitzer).
-* **Deutsches Reich**: Polykratie-Machtsystem zwischen *OKW/Wehrmacht, SS & RSHA, NSDAP, SA & Speers Rüstungsrat*, *SS-Ordensstaat Burgund*, *Danzig-Core-Fix*, *Rumänische Wirtschaft als Marionette*, *Großnordgermanisches Reich*, Vichy-Übergaben & vorgeplante **72 MIO-Prioritäten**.
-* **Italien, Balkan & Japan**: *Regia Riforma*, *Decima MAS*, *Vizekönigreich Ägypten*, *Bashkimi Kombëtar (802/970/1085)*, *Exil-König Zog*, *Gozen Kaigi*, *Protektorat Kyokutō*, *Azad Hind*, *Operation Yanagi* & *70. Längengrad*.
+* **Grenz- & Kerngebietsentscheidungen (`GER`, `ITA`, `BUL`)**: Danzig-Core-Fix, Katowice/Łódź/Płock/Białystok/Sūduva, Teschen/Böhmen-Mähren, Nord-Slowenien/Ljubljana/Triest, Schweiz-Aufteilung, Vichy-Übergaben, Franco-/Finnmark-/Leningrad-Entscheidungen, Edirne-Anspruch (`341`), SS-Ordensstaat Krim (`137`), *Bashkimi Kombëtar*, *König Zog* & vorgeplante **72 MIO-Prioritäten** (ohne überladene Polykratie-Minispiele).
 
 ---
 
@@ -40,7 +39,7 @@
    * **Linux (Steam/Proton):** `~/.local/share/Steam/steamapps/compatdata/394360/pfx/drive_c/users/steamuser/Documents/Paradox Interactive/Hearts of Iron IV/mod/`
    * **macOS:** `~/Documents/Paradox Interactive/Hearts of Iron IV/mod/`
 2. Starte einmal **`Start_Concert_Windows.bat`** (bzw. **`Start_Concert_Linux_Mac.sh`**) – dadurch wird automatisch die `.mod`-Datei für den Paradox Launcher eingerichtet und optional die Live-KI-Staatskanzlei gestartet.
-3. Aktiviere im HOI4-Launcher nur diese eine Mod: **`Konzert der Mächte: Total Overhaul & KI-Diplomatie`**.
+3. Aktiviere im HOI4-Launcher nur diese eine Mod: **`Konzert der Mächte: KI-Diplomatie, Staatsverträge & Neue Grenzen`**.
 
 ### Option B: Per `git clone`
 ```bash
@@ -56,7 +55,7 @@ Wenn du (optional) die **Live KI-API Staatskanzlei** nutzen möchtest:
 
 ## 🇬🇧 English Summary (`Concert of Powers`)
 
-**Concert of Powers (`v3.0.0`)** is an all-in-one *Hearts of Iron IV (v1.20.\*)* overhaul, map expansion (`1082`–`1090`, incl. province `6913` in `1085 Podgorica`), EU4-style bilateral treaty system, and **AI Diplomacy Chancellery**:
+**Concert of Powers (`v3.0.1`)** is an all-in-one *Hearts of Iron IV (v1.20.\*)* map/border expansion (`1082`–`1090`, incl. province `6913` in `1085 Podgorica`), EU4-style bilateral treaty system, and **AI Diplomacy Chancellery**:
 * **Single-Mod Ready:** Unlocks 194+ vanilla & custom locked division templates, applies smooth camera defines, enables overlord-colored puppets, cleans up historical party/faction localization in German & English across 36+ countries, and caps AI division spam dynamically by factory count via Game Rules.
 * **Standalone In-Game AI Dispatches:** Works out-of-the-box without external tools (`eu_diplo_events.10`–`14`).
 * **Optional Cross-Platform Live LLM Bridge (`bridge/concert_bridge.py`):** Connect OpenRouter, OpenAI, Google Gemini, Anthropic Claude, Ollama, or use the built-in Offline Negotiator directly over your game on Windows, Linux, or macOS.

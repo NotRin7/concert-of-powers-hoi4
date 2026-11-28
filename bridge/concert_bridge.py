@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Konzert der Mächte (Concert of Powers) v3.0.0 — Cross-Platform In-Game AI Diplomacy Bridge (Win/Linux/macOS)."""
+"""Konzert der Mächte (Concert of Powers) v3.0.1 — Cross-Platform In-Game AI Diplomacy Bridge (Win/Linux/macOS)."""
 
 from __future__ import annotations
 
@@ -1849,10 +1849,19 @@ def run_self_test() -> None:
     assert set(s1085.provinces) == {6913, 9809}, f"1085 provs={s1085.provinces}"
     assert set(s105.provinces) == {937, 9821, 11858}, f"105 provs={s105.provinces}"
 
-    proc_flag = find_flag_file("OCC_SS_ORDENSSTAAT_BURGUND", game_dir=game_dir, mod_dir=MOD_DIR)
-    assert proc_flag is not None and proc_flag.exists(), "Procedural flag OCC_SS_ORDENSSTAAT_BURGUND missing"
+    proc_flag = find_flag_file("ALB_KINGDOM_HASHANI", game_dir=game_dir, mod_dir=MOD_DIR)
+    assert proc_flag is not None and proc_flag.exists(), "Procedural flag ALB_KINGDOM_HASHANI missing"
     with Image.open(proc_flag) as im:
         assert im.size == (82, 52), f"Unexpected flag size {im.size}"
+
+    for sub_name in ("common", "events"):
+        sub_dir = MOD_DIR / sub_name
+        if sub_dir.exists():
+            for txt_fp in sub_dir.rglob("*.txt"):
+                txt_body = txt_fp.read_text(encoding="utf-8", errors="ignore")
+                assert 'log = "[COP_' not in txt_body and 'log = "[AI_DIPLO_' not in txt_body, (
+                    f"Bracketed Clausewitz log marker found in {txt_fp}"
+                )
 
     ctx = {"player": "ITA", "partner": "YUG", "opinion": 15, "war": 0, "p_ic": 56, "t_ic": 24, "t_divs": 28}
     res = call_ai_negotiator(
@@ -1886,7 +1895,7 @@ def run_self_test() -> None:
 
     mode = "full" if game_dir else "ci-no-game"
     print(
-        f"SELF_TEST_OK v3.0.0 ({mode}) states={len(db.states)} state_1085={s1085.name_de}{s1085.provinces} "
+        f"SELF_TEST_OK v3.0.1 ({mode}) states={len(db.states)} state_1085={s1085.name_de}{s1085.provinces} "
         f"dispatch_from={dispatch['sender']} brainstorm=3 summit_ok=True directive_ok=True"
     )
 
@@ -2108,7 +2117,13 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
 
             self.tick_count = 0
             self.last_proactive_ts = 0.0
-            self.log_pos = self.game_log.stat().st_size if (self.game_log and self.game_log.exists()) else 0
+            if self.game_log and self.game_log.exists():
+                st = self.game_log.stat()
+                self.log_inode = st.st_ino
+                self.log_pos = st.st_size
+            else:
+                self.log_inode = 0
+                self.log_pos = 0
 
             self.toast = DispatchToastWindow(self.flags)
             self.toast.open_requested.connect(self._open_from_toast)
@@ -2988,11 +3003,20 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                     pass
 
             if not self.game_log or not self.game_log.exists():
+                self.game_dir, self.docs_dir = resolve_hoi4_paths(self.cfg)
+                if self.docs_dir:
+                    cand = self.docs_dir / "logs" / "game.log"
+                    if cand.exists():
+                        self.game_log = cand
+                        self.log_inode = 0
+                        self.log_pos = 0
+            if not self.game_log or not self.game_log.exists():
                 return
-            size = self.game_log.stat().st_size
-            if size < self.log_pos:
+            st = self.game_log.stat()
+            if st.st_ino != self.log_inode or st.st_size < self.log_pos:
+                self.log_inode = st.st_ino
                 self.log_pos = 0
-            if size == self.log_pos:
+            if st.st_size == self.log_pos:
                 return
             with self.game_log.open("r", encoding="utf-8", errors="ignore") as f:
                 f.seek(self.log_pos)
@@ -3000,12 +3024,12 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                 self.log_pos = f.tell()
 
             for line in chunk.splitlines():
-                if "[COP_SESSION_START]|" in line:
+                if "<<COP_SESSION_START>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     self.player = _tag_clean(kv.get("player"), "GER")
                     self.hdr_flag.setPixmap(self.flags.get_pixmap(self.player, 36, 23))
                     self.tick_count = 0
-                elif "[COP_COUNTRY_STATUS]|" in line:
+                elif "<<COP_COUNTRY_STATUS>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     tg = _tag_clean(kv.get("tag"), "")
                     if tg:
@@ -3017,7 +3041,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                             "ic": int(float(kv.get("ic", 0))),
                             "divs": int(float(kv.get("divs", 0))),
                         }
-                elif "[COP_WORLD_TICK]|" in line:
+                elif "<<COP_WORLD_TICK>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     self.player = _tag_clean(kv.get("player"), self.player)
                     self.world_ctx = {
@@ -3033,12 +3057,12 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                     freq_n = PROACTIVE_FREQS.get(self.cfg.get("proactive_freq", "Normal (alle 4 Wochen)"), 4)
                     if freq_n > 0 and self.tick_count % freq_n == 0 and (time.monotonic() - self.last_proactive_ts) > 45:
                         self._spawn_proactive_dispatch(forced_sender=None)
-                elif "[COP_WORLD_EVENT]|" in line:
+                elif "<<COP_WORLD_EVENT>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     actor = _tag_clean(kv.get("actor") or kv.get("winner"), "")
                     if actor and actor != self.player and (time.monotonic() - self.last_proactive_ts) > 25:
                         self._spawn_proactive_dispatch(forced_sender=actor)
-                elif "[COP_MAP_STATE]|" in line:
+                elif "<<COP_MAP_STATE>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     side = kv.get("side")
                     mode = kv.get("mode")
@@ -3053,7 +3077,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                         elif mode == "rem" and sid in arr:
                             arr.remove(sid)
                         self._update_builder_states_lbl()
-                elif "[AI_DIPLO_STATE]|" in line:
+                elif "<<AI_DIPLO_STATE>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     side = kv.get("side")
                     try:
@@ -3064,19 +3088,19 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                         sid = self.db.name_to_sid.get(kv["name"].strip().lower(), 0)
                     if side in ("offer", "demand") and sid in self.db.states and sid not in self.pending_states[side]:
                         self.pending_states[side].append(sid)
-                elif "[AI_DIPLO_OPEN]|" in line:
+                elif "<<AI_DIPLO_OPEN>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     self.player = _tag_clean(kv.get("player"), self.player)
                     q = _tag_clean(kv.get("partner"), "ITA")
                     self._update_builder_states_lbl()
                     self._select_partner(q)
                     self.show_docked(0)
-                elif "[COP_UI_TOGGLE]|" in line:
+                elif "<<COP_UI_TOGGLE>>|" in line:
                     if self.isVisible():
                         self.hide()
                     else:
                         self.show_docked(0)
-                elif "[COP_OPEN_SETTINGS]|" in line:
+                elif "<<COP_OPEN_SETTINGS>>|" in line:
                     self.show_docked(4)
 
     app = QApplication(sys.argv)

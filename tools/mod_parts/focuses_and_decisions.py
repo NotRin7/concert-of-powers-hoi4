@@ -3,11 +3,33 @@
 from __future__ import annotations
 
 import re
+import struct
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
-from .gfx_assets import write_tga_flag
+TGA_FLAG_SPECS: dict[str, tuple[int, int, int]] = {
+    "": (82, 52, 8),
+    "medium": (41, 26, 8),
+    "small": (10, 7, 0),
+}
+
+
+def write_tga_flag(img: Image.Image, dst_path: Path, size_key: str) -> None:
+    """Save uncompressed 32-bit BGRA TGA matching HOI4 large/medium/small flag specs."""
+    width, height, desc = TGA_FLAG_SPECS[size_key]
+    hdr = bytes([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]) + struct.pack("<HHBB", width, height, 32, desc)
+    resized = img.convert("RGBA").resize((width, height), Image.Resampling.LANCZOS)
+    if (desc & 0x20) == 0:
+        resized = ImageOps.flip(resized)
+    raw = resized.tobytes()
+    out_px = bytearray(len(raw))
+    out_px[0::4] = raw[2::4]
+    out_px[1::4] = raw[1::4]
+    out_px[2::4] = raw[0::4]
+    out_px[3::4] = raw[3::4]
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    dst_path.write_bytes(hdr + bytes(out_px))
 
 SWISS_CORES_GER = [3, 151, 847, 1082]
 

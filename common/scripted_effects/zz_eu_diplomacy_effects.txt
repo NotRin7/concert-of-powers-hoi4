@@ -221,14 +221,14 @@ eu_log_ai_snapshot = {
 	eu_recalc_deal_score = yes
 	for_each_scope_loop = {
 		array = eu_offer_states
-		log = "[AI_DIPLO_STATE]|side=offer|id=[THIS.GetID]|name=[THIS.GetName]"
+		log = "<<AI_DIPLO_STATE>>|side=offer|id=[THIS.GetID]|name=[THIS.GetName]"
 	}
 	for_each_scope_loop = {
 		array = eu_demand_states
-		log = "[AI_DIPLO_STATE]|side=demand|id=[THIS.GetID]|name=[THIS.GetName]"
+		log = "<<AI_DIPLO_STATE>>|side=demand|id=[THIS.GetID]|name=[THIS.GetName]"
 	}
-	log = "[AI_DIPLO_OPEN]|date=[GetDateText]|player=[ROOT.GetTag]|partner=[?eu_diplo_partner.GetTag]|opinion=[?eu_partner_opinion|0]|war=[?eu_at_war|0]|p_ic=[?ROOT.num_of_factories|0]|t_ic=[?eu_diplo_partner.num_of_factories|0]|t_divs=[?eu_diplo_partner.num_divisions|0]|score=[?eu_net_score|0]|o_civ=[?eu_offer_civs|0]|o_res=[?eu_offer_res_flag|0]|o_inf=[?eu_offer_inf_amt|0]|o_sup=[?eu_offer_sup_amt|0]|o_fuel=[?eu_offer_fuel_amt|0]|o_pp=[?eu_offer_pp_amt|0]|d_civ=[?eu_demand_civs|0]|d_res=[?eu_demand_res_flag|0]|nap=[?eu_c_nap|0]|acc=[?eu_c_acc|0]|fac=[?eu_c_fac|0]|w=[?eu_c_war|0]|wp=[?eu_c_wp|0]|pup=[?eu_c_pup|0]"
-	log = "[COP_OPEN_CHAT]|player=[ROOT.GetTag]|partner=[?eu_diplo_partner.GetTag]|date=[GetDateText]"
+	log = "<<AI_DIPLO_OPEN>>|date=[GetDateText]|player=[ROOT.GetTag]|partner=[?eu_diplo_partner.GetTag]|opinion=[?eu_partner_opinion|0]|war=[?eu_at_war|0]|p_ic=[?ROOT.num_of_factories|0]|t_ic=[?eu_diplo_partner.num_of_factories|0]|t_divs=[?eu_diplo_partner.num_divisions|0]|score=[?eu_net_score|0]|o_civ=[?eu_offer_civs|0]|o_res=[?eu_offer_res_flag|0]|o_inf=[?eu_offer_inf_amt|0]|o_sup=[?eu_offer_sup_amt|0]|o_fuel=[?eu_offer_fuel_amt|0]|o_pp=[?eu_offer_pp_amt|0]|d_civ=[?eu_demand_civs|0]|d_res=[?eu_demand_res_flag|0]|nap=[?eu_c_nap|0]|acc=[?eu_c_acc|0]|fac=[?eu_c_fac|0]|w=[?eu_c_war|0]|wp=[?eu_c_wp|0]|pup=[?eu_c_pup|0]"
+	log = "<<COP_OPEN_CHAT>>|player=[ROOT.GetTag]|partner=[?eu_diplo_partner.GetTag]|date=[GetDateText]"
 }
 
 cop_log_world_tick = {
@@ -237,38 +237,39 @@ cop_log_world_tick = {
 		limit = { has_war = yes }
 		set_temp_variable = { t_player_war = 1 }
 	}
-	log = "[COP_WORLD_TICK]|date=[GetDateText]|player=[ROOT.GetTag]|threat=[?global.threat]|war=[?t_player_war|0]|ic=[?ROOT.num_of_factories|0]|pp=[?ROOT.political_power|0]|stab=[?ROOT.stability]|ws=[?ROOT.has_war_support]"
+	log = "<<COP_WORLD_TICK>>|date=[GetDateText]|player=[THIS.GetTag]|threat=[?global.threat]|war=[?t_player_war|0]|ic=[?THIS.num_of_factories|0]|pp=[?THIS.political_power|0]|stab=[?THIS.stability]|ws=[?THIS.has_war_support]"
 	every_other_country = {
 		limit = {
 			exists = yes
 			OR = {
-				is_neighbor_of = ROOT
+				is_neighbor_of = PREV
 				is_major = yes
-				is_in_faction_with = ROOT
-				has_war_with = ROOT
+				is_in_faction_with = PREV
+				has_war_with = PREV
 			}
 		}
-		set_temp_variable = { t_op = opinion@ROOT }
+		set_temp_variable = { t_op = opinion@PREV }
 		set_temp_variable = { t_war = 0 }
 		if = {
-			limit = { has_war_with = ROOT }
+			limit = { has_war_with = PREV }
 			set_temp_variable = { t_war = 1 }
 		}
 		set_temp_variable = { t_ally = 0 }
 		if = {
-			limit = { is_in_faction_with = ROOT }
+			limit = { is_in_faction_with = PREV }
 			set_temp_variable = { t_ally = 1 }
 		}
 		set_temp_variable = { t_subj = 0 }
 		if = {
-			limit = { is_subject_of = ROOT }
+			limit = { is_subject_of = PREV }
 			set_temp_variable = { t_subj = 1 }
 		}
-		log = "[COP_COUNTRY_STATUS]|player=[ROOT.GetTag]|tag=[THIS.GetTag]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|ic=[?THIS.num_of_factories|0]|divs=[?THIS.num_divisions|0]"
+		log = "<<COP_COUNTRY_STATUS>>|player=[PREV.GetTag]|tag=[THIS.GetTag]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|ic=[?THIS.num_of_factories|0]|divs=[?THIS.num_divisions|0]"
 	}
 }
 
 cop_trigger_standalone_offer = {
+	save_global_event_target_as = cop_human_target
 	if = {
 		limit = {
 			any_other_country = {
@@ -280,7 +281,7 @@ cop_trigger_standalone_offer = {
 		}
 		random_other_country = {
 			limit = { exists = yes has_war_with = ROOT surrender_progress > 0.35 is_major = no }
-			ROOT = { country_event = { id = eu_diplo_events.14 hours = 2 } }
+			country_event = { id = eu_diplo_events.114 }
 		}
 	}
 	else_if = {
@@ -314,7 +315,7 @@ cop_trigger_standalone_offer = {
 					AND = { has_government = communism ROOT = { has_government = communism } }
 				}
 			}
-			ROOT = { country_event = { id = eu_diplo_events.13 hours = 2 } }
+			country_event = { id = eu_diplo_events.113 }
 		}
 	}
 	else_if = {
@@ -329,7 +330,7 @@ cop_trigger_standalone_offer = {
 		}
 		random_other_country = {
 			limit = { exists = yes NOT = { has_war_with = ROOT } has_opinion = { target = ROOT value > 10 } NOT = { has_idea = pve_disabled_country_spirit } }
-			ROOT = { country_event = { id = eu_diplo_events.12 hours = 2 } }
+			country_event = { id = eu_diplo_events.112 }
 		}
 	}
 	else_if = {
@@ -344,13 +345,13 @@ cop_trigger_standalone_offer = {
 		}
 		random_other_country = {
 			limit = { exists = yes is_neighbor_of = ROOT NOT = { has_war_with = ROOT } NOT = { has_non_aggression_pact_with = ROOT } NOT = { has_idea = pve_disabled_country_spirit } }
-			ROOT = { country_event = { id = eu_diplo_events.11 hours = 2 } }
+			country_event = { id = eu_diplo_events.111 }
 		}
 	}
 	else = {
 		random_other_country = {
 			limit = { exists = yes NOT = { has_war_with = ROOT } NOT = { has_idea = pve_disabled_country_spirit } }
-			ROOT = { country_event = { id = eu_diplo_events.10 hours = 2 } }
+			country_event = { id = eu_diplo_events.110 }
 		}
 	}
 }
@@ -535,12 +536,14 @@ eu_execute_current_deal = {
 	# 8. Treaty clauses (NAP, Military Access, Alliance, War Entry, Protectorate)
 	if = {
 		limit = { check_variable = { eu_c_nap = 1 } NOT = { has_war_with = var:eu_diplo_partner } }
-		diplomatic_relation = { country = var:eu_diplo_partner relation = non_aggression_pact active = yes }
+		var:eu_diplo_partner = { diplomatic_relation = { country = ROOT relation = non_aggression_pact active = yes } }
 	}
 	if = {
 		limit = { check_variable = { eu_c_acc = 1 } NOT = { has_war_with = var:eu_diplo_partner } }
-		var:eu_diplo_partner = { diplomatic_relation = { country = ROOT relation = military_access active = yes } }
-		diplomatic_relation = { country = var:eu_diplo_partner relation = military_access active = yes }
+		var:eu_diplo_partner = {
+			diplomatic_relation = { country = ROOT relation = military_access active = yes }
+			ROOT = { diplomatic_relation = { country = PREV relation = military_access active = yes } }
+		}
 	}
 	if = {
 		limit = { check_variable = { eu_c_fac = 1 } is_faction_leader = yes NOT = { has_war_with = var:eu_diplo_partner } }

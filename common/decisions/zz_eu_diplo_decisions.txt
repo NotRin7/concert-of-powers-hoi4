@@ -9,7 +9,7 @@ EU_DIPLO_category = {
 		complete_effect = {
 			set_variable = { cop_unread_count = 0 }
 			cop_log_world_tick = yes
-			log = "[COP_UI_TOGGLE]|player=[ROOT.GetTag]|date=[GetDateText]"
+			log = "<<COP_UI_TOGGLE>>|player=[ROOT.GetTag]|date=[GetDateText]"
 		}
 
 		ai_will_do = { factor = 0 }
@@ -23,7 +23,7 @@ EU_DIPLO_category = {
 
 		complete_effect = {
 			cop_log_world_tick = yes
-			log = "[COP_OPEN_SETTINGS]|player=[ROOT.GetTag]|date=[GetDateText]"
+			log = "<<COP_OPEN_SETTINGS>>|player=[ROOT.GetTag]|date=[GetDateText]"
 		}
 
 		ai_will_do = { factor = 0 }
@@ -82,8 +82,8 @@ EU_DIPLO_category = {
 				eu_log_ai_snapshot = yes
 			}
 			else = {
-				log = "[AI_DIPLO_OPEN]|date=[GetDateText]|player=[ROOT.GetTag]|partner=ITA|opinion=0|war=0|p_ic=[?ROOT.num_of_factories|0]|t_ic=[?ITA.num_of_factories|0]|t_divs=[?ITA.num_divisions|0]|score=0"
-				log = "[COP_OPEN_CHAT]|player=[ROOT.GetTag]|partner=ITA|date=[GetDateText]"
+				log = "<<AI_DIPLO_OPEN>>|date=[GetDateText]|player=[ROOT.GetTag]|partner=ITA|opinion=0|war=0|p_ic=[?ROOT.num_of_factories|0]|t_ic=[?ITA.num_of_factories|0]|t_divs=[?ITA.num_divisions|0]|score=0"
+				log = "<<COP_OPEN_CHAT>>|player=[ROOT.GetTag]|partner=ITA|date=[GetDateText]"
 			}
 		}
 

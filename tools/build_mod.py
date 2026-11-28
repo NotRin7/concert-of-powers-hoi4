@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified mod builder for 'Konzert der Mächte: Total Overhaul & KI-Diplomatie' (HOI4 v1.20.*)."""
+"""Unified mod builder for 'Konzert der Mächte: KI-Diplomatie, Staatsverträge & Neue Grenzen' (HOI4 v1.20.*)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,6 @@ from mod_parts.axis_overhaul_systems import (
     MICROSTATE_PASSIVE_TAGS,
     write_axis_div_limiter,
     write_axis_game_rules,
-    write_axis_overhaul_mechanics,
     write_axis_v2_localisation,
 )
 from mod_parts.consolidated_map_data import CONSOLIDATED_STATE_OWNERS
@@ -32,7 +31,6 @@ from mod_parts.focuses_and_decisions import (
     write_patched_italy_focus_and_event,
     write_patched_wuw_germany_and_denmark,
 )
-from mod_parts.gfx_assets import write_axis_v2_gfx_and_flags
 from mod_parts.mio_queues import (
     MIO_META_QUEUES,
     validate_mio_queues,
@@ -275,9 +273,9 @@ def write_on_actions(consolidated: list[tuple[int, str]]) -> None:
         "\t\t\tif = { limit = { has_game_rule = { rule = AXIS_RULE_USA_DIPLOMACY option = ISOLATED_USA } } set_global_flag = axis_usa_isolated }",
         "\t\t\tif = { limit = { has_game_rule = { rule = AXIS_RULE_EASTER_EGGS option = HISTORICAL_ONLY } } set_global_flag = axis_easter_eggs_off }",
         "\t\t\tif = { limit = { has_game_rule = { rule = COP_RULE_STANDALONE_DIPLO option = BRIDGE_ONLY } } set_global_flag = cop_bridge_only }",
-        "\t\t\tGER = { ger_init_polycracy = yes set_variable = { eu_diplo_partner = ITA } eu_init_or_reset_deal = yes }",
-        "\t\t\tITA = { ita_init_regia_riforma = yes set_variable = { eu_diplo_partner = GER } eu_init_or_reset_deal = yes }",
-        "\t\t\tJAP = { jap_init_gozen_kaigi = yes set_variable = { eu_diplo_partner = GER } eu_init_or_reset_deal = yes }",
+        "\t\t\tGER = { set_variable = { eu_diplo_partner = ITA } eu_init_or_reset_deal = yes }",
+        "\t\t\tITA = { set_variable = { eu_diplo_partner = GER } eu_init_or_reset_deal = yes }",
+        "\t\t\tJAP = { set_variable = { eu_diplo_partner = GER } eu_init_or_reset_deal = yes }",
         "\t\t\tif = {",
         "\t\t\t\tlimit = { has_global_flag = axis_map_clean_consolidated }",
     ]
@@ -323,10 +321,15 @@ def write_on_actions(consolidated: list[tuple[int, str]]) -> None:
             "\t\t\t\taxis_update_country_div_cap = yes",
             "\t\t\t\tif = {",
             "\t\t\t\t\tlimit = { is_ai = no }",
+            "\t\t\t\t\tif = {",
+            "\t\t\t\t\t\tlimit = { NOT = { has_variable = eu_diplo_partner } }",
+            "\t\t\t\t\t\trandom_other_country = { limit = { is_major = yes } PREV = { set_variable = { eu_diplo_partner = PREV } } }",
+            "\t\t\t\t\t\teu_init_or_reset_deal = yes",
+            "\t\t\t\t\t}",
             "\t\t\t\t\tset_country_flag = cop_map_picker_open",
             "\t\t\t\t\tset_variable = { cop_unread_count = 0 }",
             "\t\t\t\t\tcop_log_world_tick = yes",
-            '\t\t\t\t\tlog = "[COP_SESSION_START]|player=[THIS.GetTag]|date=[GetDateText]"',
+            '\t\t\t\t\tlog = "<<COP_SESSION_START>>|player=[THIS.GetTag]|date=[GetDateText]"',
             "\t\t\t\t}",
             "\t\t\t}",
             "\t\t\tGER = { pve_refresh_all_endonyms = yes }",
@@ -357,17 +360,17 @@ def write_on_actions(consolidated: list[tuple[int, str]]) -> None:
         "\t}\n"
         "\ton_declare_war = {\n"
         "\t\teffect = {\n"
-        '\t\t\tlog = "[COP_WORLD_EVENT]|type=war_declared|actor=[ROOT.GetTag]|target=[FROM.GetTag]|date=[GetDateText]"\n'
+        '\t\t\tlog = "<<COP_WORLD_EVENT>>|type=war_declared|actor=[ROOT.GetTag]|target=[FROM.GetTag]|date=[GetDateText]"\n'
         "\t\t}\n"
         "\t}\n"
         "\ton_capitulation_immediate = {\n"
         "\t\teffect = {\n"
-        '\t\t\tlog = "[COP_WORLD_EVENT]|type=capitulation|loser=[ROOT.GetTag]|winner=[FROM.GetTag]|date=[GetDateText]"\n'
+        '\t\t\tlog = "<<COP_WORLD_EVENT>>|type=capitulation|loser=[ROOT.GetTag]|winner=[FROM.GetTag]|date=[GetDateText]"\n'
         "\t\t}\n"
         "\t}\n"
         "\ton_join_faction = {\n"
         "\t\teffect = {\n"
-        '\t\t\tlog = "[COP_WORLD_EVENT]|type=join_faction|actor=[ROOT.GetTag]|leader=[FROM.GetTag]|date=[GetDateText]"\n'
+        '\t\t\tlog = "<<COP_WORLD_EVENT>>|type=join_faction|actor=[ROOT.GetTag]|leader=[FROM.GetTag]|date=[GetDateText]"\n'
         "\t\t\tif = {\n"
         "\t\t\t\tlimit = { has_global_flag = axis_usa_isolated original_tag = USA is_ai = yes is_in_faction_with = ENG }\n"
         "\t\t\t\tleave_faction = yes\n"
@@ -386,7 +389,7 @@ def write_on_actions(consolidated: list[tuple[int, str]]) -> None:
 
 def write_descriptor() -> None:
     desc = (
-        'version="3.0.0"\n'
+        'version="3.0.1"\n'
         'picture="thumbnail.png"\n'
         "tags={\n"
         '\t"Gameplay"\n'
@@ -395,14 +398,14 @@ def write_descriptor() -> None:
         '\t"Map"\n'
         '\t"Utilities"\n'
         "}\n"
-        'name="Konzert der Mächte: Total Overhaul & KI-Diplomatie"\n'
+        'name="Konzert der Mächte: KI-Diplomatie, Staatsverträge & Neue Grenzen"\n'
         'supported_version="1.20.*"\n'
     )
     (MOD_DIR / "descriptor.mod").write_text(desc, encoding="utf-8")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build unified Konzert der Mächte (Concert of Powers) v3.0.0 HOI4 mod at repo root.")
+    parser = argparse.ArgumentParser(description="Build unified Konzert der Mächte (Concert of Powers) v3.0.1 HOI4 mod at repo root.")
     parser.add_argument("--game-dir", type=Path, default=None, help="Path to Vanilla Hearts of Iron IV directory.")
     parser.add_argument("--docs-dir", type=Path, default=None, help="Path to Paradox HOI4 user documents directory.")
     parser.add_argument("--install-local", action="store_true", help="Also write local HOI4 launcher .mod + MIO preset.")
@@ -436,8 +439,6 @@ def main() -> None:
     write_ideas()
     write_axis_game_rules(MOD_DIR)
     write_axis_div_limiter(MOD_DIR, ALL_ARMY_UNIT_IDS)
-    write_axis_overhaul_mechanics(MOD_DIR)
-    dds_count = write_axis_v2_gfx_and_flags(game_dir, MOD_DIR)
     write_all_decisions(MOD_DIR)
     write_ger_events(MOD_DIR)
     write_ita_events(MOD_DIR)
@@ -459,7 +460,7 @@ def main() -> None:
         print(f"Installed local launcher descriptor -> {installed_mod}")
 
     validate_repo(MOD_DIR, game_dir=game_dir)
-    print(f"BUILD_OK v3.0.0 total_states=1090 mod_state_files=22 state_1085_provs=[6913, 9809] mios={mio_count} dds={dds_count}")
+    print(f"BUILD_OK v3.0.1 total_states=1090 mod_state_files=22 state_1085_provs=[6913, 9809] mios={mio_count}")
 
 
 if __name__ == "__main__":

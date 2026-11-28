@@ -15,7 +15,7 @@ scripted_gui = {
 			cop_topbar_btn_click = {
 				set_variable = { cop_unread_count = 0 }
 				cop_log_world_tick = yes
-				log = "[COP_UI_TOGGLE]|player=[ROOT.GetTag]|date=[GetDateText]"
+				log = "<<COP_UI_TOGGLE>>|player=[ROOT.GetTag]|date=[GetDateText]"
 			}
 			cop_topbar_btn_right_click = {
 				if = {
@@ -97,11 +97,11 @@ scripted_gui = {
 				if = {
 					limit = { is_in_array = { array = ROOT.eu_offer_states value = THIS } }
 					remove_from_array = { array = ROOT.eu_offer_states value = THIS }
-					log = "[COP_MAP_STATE]|side=offer|mode=rem|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
+					log = "<<COP_MAP_STATE>>|side=offer|mode=rem|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
 				}
 				else = {
 					add_to_array = { ROOT.eu_offer_states = THIS }
-					log = "[COP_MAP_STATE]|side=offer|mode=add|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
+					log = "<<COP_MAP_STATE>>|side=offer|mode=add|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
 				}
 				ROOT = { eu_recalc_deal_score = yes }
 			}
@@ -110,11 +110,11 @@ scripted_gui = {
 				if = {
 					limit = { is_in_array = { array = ROOT.eu_demand_states value = THIS } }
 					remove_from_array = { array = ROOT.eu_demand_states value = THIS }
-					log = "[COP_MAP_STATE]|side=demand|mode=rem|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
+					log = "<<COP_MAP_STATE>>|side=demand|mode=rem|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
 				}
 				else = {
 					add_to_array = { ROOT.eu_demand_states = THIS }
-					log = "[COP_MAP_STATE]|side=demand|mode=add|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
+					log = "<<COP_MAP_STATE>>|side=demand|mode=add|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
 				}
 				ROOT = { eu_recalc_deal_score = yes }
 			}
@@ -226,6 +226,7 @@ scripted_gui = {
 			eu_reset_all_btn_click = { eu_init_or_reset_deal = yes }
 			eu_sign_treaty_btn_click = { eu_execute_current_deal = yes }
 			eu_open_ai_chat_btn_click = {
+				clr_country_flag = eu_diplo_window_open
 				cop_log_world_tick = yes
 				eu_log_ai_snapshot = yes
 			}

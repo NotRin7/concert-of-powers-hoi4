@@ -222,18 +222,20 @@ def validate_repo(mod_dir: Path = MOD_DIR, game_dir: Path | None = None) -> None
         "GFX_eu_diplo_icon",
         "GFX_eu_topbar_seal",
         "GFX_dec_cat_eu_diplo",
-        "GFX_dec_cat_ger_polycracy",
         "GFX_dec_cat_ita_mare_nostrum",
-        "GFX_dec_cat_tripartite_council",
-        "GFX_ger_fac_wehrmacht",
-        "GFX_ger_fac_ss",
-        "GFX_ger_fac_nsdap",
-        "GFX_ger_fac_sa",
-        "GFX_ger_fac_speer",
-        "GFX_axis_evt_reichskanzlei",
-        "GFX_axis_evt_tokyo_conference",
     ):
         assert req_sp in mod_sprites, f"Missing required mod sprite {req_sp}"
+
+    assert not (mod_dir / "interface" / "zz_axis_polycracy.gui").exists(), "Removed Polycracy GUI must not exist"
+    for gd in ("common", "events"):
+        sub_p = mod_dir / gd
+        if sub_p.exists():
+            for txt_fp in sub_p.rglob("*.txt"):
+                txt_body = txt_fp.read_text(encoding="utf-8", errors="ignore")
+                assert 'log = "[COP_' not in txt_body and 'log = "[AI_DIPLO_' not in txt_body, (
+                    f"Bracketed Clausewitz log marker found in {txt_fp}"
+                )
+                assert "country = var:" not in txt_body, f"Invalid variable target syntax 'country = var:' in {txt_fp}"
 
     if game_dir is not None and (game_dir / "interface").exists():
         all_sprites = set(mod_sprites)
@@ -256,7 +258,7 @@ def validate_repo(mod_dir: Path = MOD_DIR, game_dir: Path | None = None) -> None
             assert "font =" in blk, f"Missing font in instantTextBoxType in {gui_fp.name}: {blk[:60]}"
 
     print(
-        f"REPO_VALID_OK v3.0.0 states_checked={total_states_checked} mod_states={len(mod_state_files)} "
+        f"REPO_VALID_OK v3.0.1 states_checked={total_states_checked} mod_states={len(mod_state_files)} "
         f"state_1085_provs={sorted(p1085)} mod_sprites={len(mod_sprites)} checked_files={len(to_check)}"
     )
 

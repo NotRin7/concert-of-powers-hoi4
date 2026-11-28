@@ -8,9 +8,9 @@ on_actions = {
 			if = { limit = { has_game_rule = { rule = AXIS_RULE_USA_DIPLOMACY option = ISOLATED_USA } } set_global_flag = axis_usa_isolated }
 			if = { limit = { has_game_rule = { rule = AXIS_RULE_EASTER_EGGS option = HISTORICAL_ONLY } } set_global_flag = axis_easter_eggs_off }
 			if = { limit = { has_game_rule = { rule = COP_RULE_STANDALONE_DIPLO option = BRIDGE_ONLY } } set_global_flag = cop_bridge_only }
-			GER = { ger_init_polycracy = yes set_variable = { eu_diplo_partner = ITA } eu_init_or_reset_deal = yes }
-			ITA = { ita_init_regia_riforma = yes set_variable = { eu_diplo_partner = GER } eu_init_or_reset_deal = yes }
-			JAP = { jap_init_gozen_kaigi = yes set_variable = { eu_diplo_partner = GER } eu_init_or_reset_deal = yes }
+			GER = { set_variable = { eu_diplo_partner = ITA } eu_init_or_reset_deal = yes }
+			ITA = { set_variable = { eu_diplo_partner = GER } eu_init_or_reset_deal = yes }
+			JAP = { set_variable = { eu_diplo_partner = GER } eu_init_or_reset_deal = yes }
 			if = {
 				limit = { has_global_flag = axis_map_clean_consolidated }
 				if = { limit = { 100 = { NOT = { is_owned_by = DEN } } } DEN = { transfer_state = 100 } }
@@ -580,10 +580,15 @@ on_actions = {
 				axis_update_country_div_cap = yes
 				if = {
 					limit = { is_ai = no }
+					if = {
+						limit = { NOT = { has_variable = eu_diplo_partner } }
+						random_other_country = { limit = { is_major = yes } PREV = { set_variable = { eu_diplo_partner = PREV } } }
+						eu_init_or_reset_deal = yes
+					}
 					set_country_flag = cop_map_picker_open
 					set_variable = { cop_unread_count = 0 }
 					cop_log_world_tick = yes
-					log = "[COP_SESSION_START]|player=[THIS.GetTag]|date=[GetDateText]"
+					log = "<<COP_SESSION_START>>|player=[THIS.GetTag]|date=[GetDateText]"
 				}
 			}
 			GER = { pve_refresh_all_endonyms = yes }
@@ -606,17 +611,17 @@ on_actions = {
 	}
 	on_declare_war = {
 		effect = {
-			log = "[COP_WORLD_EVENT]|type=war_declared|actor=[ROOT.GetTag]|target=[FROM.GetTag]|date=[GetDateText]"
+			log = "<<COP_WORLD_EVENT>>|type=war_declared|actor=[ROOT.GetTag]|target=[FROM.GetTag]|date=[GetDateText]"
 		}
 	}
 	on_capitulation_immediate = {
 		effect = {
-			log = "[COP_WORLD_EVENT]|type=capitulation|loser=[ROOT.GetTag]|winner=[FROM.GetTag]|date=[GetDateText]"
+			log = "<<COP_WORLD_EVENT>>|type=capitulation|loser=[ROOT.GetTag]|winner=[FROM.GetTag]|date=[GetDateText]"
 		}
 	}
 	on_join_faction = {
 		effect = {
-			log = "[COP_WORLD_EVENT]|type=join_faction|actor=[ROOT.GetTag]|leader=[FROM.GetTag]|date=[GetDateText]"
+			log = "<<COP_WORLD_EVENT>>|type=join_faction|actor=[ROOT.GetTag]|leader=[FROM.GetTag]|date=[GetDateText]"
 			if = {
 				limit = { has_global_flag = axis_usa_isolated original_tag = USA is_ai = yes is_in_faction_with = ENG }
 				leave_faction = yes

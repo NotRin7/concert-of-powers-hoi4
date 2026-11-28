@@ -4,6 +4,10 @@ spriteTypes = {
 		texturefile = "gfx/interface/decisions/dec_cat_eu_diplo.dds"
 	}
 	spriteType = {
+		name = "GFX_dec_cat_ita_mare_nostrum"
+		texturefile = "gfx/interface/decisions/dec_cat_ita_mare_nostrum.dds"
+	}
+	spriteType = {
 		name = "GFX_eu_diplo_icon"
 		texturefile = "gfx/interface/eu_diplo_icon.dds"
 	}

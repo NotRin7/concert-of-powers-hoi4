@@ -63,6 +63,72 @@ country_event = {
 }
 
 # === STANDALONE PURE-CLAUSEWITZ AI DISPATCHES (works with zero Python bridge!) ===
+# Hidden bounce events .110-.114 run on the foreign AI sender so FROM in .10-.14 is always the AI nation.
+
+country_event = {
+	id = eu_diplo_events.110
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { event_target:cop_human_target = { NOT = { tag = ROOT } } }
+			event_target:cop_human_target = { country_event = { id = eu_diplo_events.10 hours = 2 } }
+		}
+	}
+}
+
+country_event = {
+	id = eu_diplo_events.111
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { event_target:cop_human_target = { NOT = { tag = ROOT } } }
+			event_target:cop_human_target = { country_event = { id = eu_diplo_events.11 hours = 2 } }
+		}
+	}
+}
+
+country_event = {
+	id = eu_diplo_events.112
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { event_target:cop_human_target = { NOT = { tag = ROOT } } }
+			event_target:cop_human_target = { country_event = { id = eu_diplo_events.12 hours = 2 } }
+		}
+	}
+}
+
+country_event = {
+	id = eu_diplo_events.113
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { event_target:cop_human_target = { NOT = { tag = ROOT } } }
+			event_target:cop_human_target = { country_event = { id = eu_diplo_events.13 hours = 2 } }
+		}
+	}
+}
+
+country_event = {
+	id = eu_diplo_events.114
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { event_target:cop_human_target = { NOT = { tag = ROOT } } }
+			event_target:cop_human_target = { country_event = { id = eu_diplo_events.14 hours = 2 } }
+		}
+	}
+}
 
 country_event = {
 	id = eu_diplo_events.10
@@ -77,10 +143,13 @@ country_event = {
 		add_political_power = -25
 		add_fuel = 18000
 		FROM = {
-			diplomatic_relation = { country = ROOT relation = military_access active = yes }
-			add_offsite_building = { type = industrial_complex level = 1 }
-			add_to_variable = { eu_leased_in_civs = 1 }
-			country_event = { id = eu_diplo_events.2 days = 365 }
+			if = {
+				limit = { NOT = { tag = ROOT } }
+				diplomatic_relation = { country = ROOT relation = military_access active = yes }
+				add_offsite_building = { type = industrial_complex level = 1 }
+				add_to_variable = { eu_leased_in_civs = 1 }
+				country_event = { id = eu_diplo_events.2 days = 365 }
+			}
 		}
 	}
 
@@ -100,7 +169,7 @@ country_event = {
 		name = eu_diplo_events.11.a
 		FROM = {
 			if = {
-				limit = { NOT = { has_war_with = ROOT } }
+				limit = { NOT = { tag = ROOT } NOT = { has_war_with = ROOT } }
 				diplomatic_relation = { country = ROOT relation = non_aggression_pact active = yes }
 			}
 		}
