@@ -1,0 +1,193 @@
+add_namespace = eu_diplo_events
+
+country_event = {
+	id = eu_diplo_events.1
+	title = eu_diplo_events.1.t
+	desc = eu_diplo_events.1.desc
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = eu_diplo_events.1.a
+	}
+}
+
+country_event = {
+	id = eu_diplo_events.2
+	title = eu_diplo_events.2.t
+	desc = eu_diplo_events.2.desc
+	picture = GFX_report_event_generic_factory
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		set_variable = { eu_leased_out_civs = 0 }
+		if = {
+			limit = { has_dynamic_modifier = { modifier = eu_civ_lease_payment_dm } }
+			remove_dynamic_modifier = { modifier = eu_civ_lease_payment_dm }
+		}
+		while_loop_effect = {
+			limit = { check_variable = { eu_leased_in_civs > 0 } }
+			add_offsite_building = { type = industrial_complex level = -1 }
+			subtract_from_variable = { eu_leased_in_civs = 1 }
+		}
+	}
+
+	option = {
+		name = eu_diplo_events.2.a
+	}
+}
+
+country_event = {
+	id = eu_diplo_events.3
+	title = eu_diplo_events.3.t
+	desc = eu_diplo_events.3.desc
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = {
+		name = eu_diplo_events.3.a
+	}
+}
+
+country_event = {
+	id = eu_diplo_events.4
+	title = eu_diplo_events.4.t
+	desc = eu_diplo_events.4.desc
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+
+	option = {
+		name = eu_diplo_events.4.a
+	}
+}
+
+# === STANDALONE PURE-CLAUSEWITZ AI DISPATCHES (works with zero Python bridge!) ===
+
+country_event = {
+	id = eu_diplo_events.10
+	title = eu_diplo_events.10.t
+	desc = eu_diplo_events.10.desc
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = eu_diplo_events.10.a
+		trigger = { has_political_power > 24 }
+		add_political_power = -25
+		add_fuel = 18000
+		FROM = {
+			diplomatic_relation = { country = ROOT relation = military_access active = yes }
+			add_offsite_building = { type = industrial_complex level = 1 }
+			add_to_variable = { eu_leased_in_civs = 1 }
+			country_event = { id = eu_diplo_events.2 days = 365 }
+		}
+	}
+
+	option = {
+		name = eu_diplo_events.10.b
+	}
+}
+
+country_event = {
+	id = eu_diplo_events.11
+	title = eu_diplo_events.11.t
+	desc = eu_diplo_events.11.desc
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = eu_diplo_events.11.a
+		FROM = {
+			if = {
+				limit = { NOT = { has_war_with = ROOT } }
+				diplomatic_relation = { country = ROOT relation = non_aggression_pact active = yes }
+			}
+		}
+		add_stability = 0.01
+		add_political_power = 15
+	}
+
+	option = {
+		name = eu_diplo_events.11.b
+	}
+}
+
+country_event = {
+	id = eu_diplo_events.12
+	title = eu_diplo_events.12.t
+	desc = eu_diplo_events.12.desc
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = {
+		name = eu_diplo_events.12.a
+		trigger = { has_equipment = { infantry_equipment > 1499 } }
+		add_equipment_to_stockpile = { type = infantry_equipment amount = -1500 }
+		FROM = {
+			add_equipment_to_stockpile = { type = infantry_equipment amount = 1500 producer = ROOT }
+		}
+		add_political_power = 40
+		add_offsite_building = { type = industrial_complex level = 1 }
+		add_to_variable = { eu_leased_in_civs = 1 }
+		country_event = { id = eu_diplo_events.2 days = 365 }
+	}
+
+	option = {
+		name = eu_diplo_events.12.b
+	}
+}
+
+country_event = {
+	id = eu_diplo_events.13
+	title = eu_diplo_events.13.t
+	desc = eu_diplo_events.13.desc
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+
+	option = {
+		name = eu_diplo_events.13.a
+		trigger = {
+			is_faction_leader = yes
+			has_political_power > 24
+			FROM = { exists = yes is_subject = no NOT = { has_war_with = ROOT } }
+		}
+		add_political_power = -25
+		FROM = { set_rule = { can_join_factions = yes can_not_declare_war = no } }
+		add_to_faction = FROM
+	}
+
+	option = {
+		name = eu_diplo_events.13.b
+	}
+}
+
+country_event = {
+	id = eu_diplo_events.14
+	title = eu_diplo_events.14.t
+	desc = eu_diplo_events.14.desc
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = eu_diplo_events.14.a
+		if = {
+			limit = { has_war_with = FROM }
+			white_peace = FROM
+		}
+		every_state = {
+			limit = {
+				OR = { is_owned_by = FROM owner = { is_subject_of = FROM } }
+				OR = { is_claimed_by = ROOT is_core_of = ROOT }
+			}
+			transfer_state_to = ROOT
+			set_compliance = 80
+			set_resistance = 0
+		}
+		pve_refresh_all_endonyms = yes
+	}
+
+	option = {
+		name = eu_diplo_events.14.b
+	}
+}

@@ -1,0 +1,50 @@
+GER_polycracy_category = {
+	icon = power_struggle
+	picture = GFX_dec_cat_ger_polycracy
+	priority = 220
+	scripted_gui = ger_polycracy_decision_ui
+
+	allowed = {
+		original_tag = GER
+	}
+
+	visible = {
+		has_government = fascism
+		is_subject = no
+	}
+}
+
+JAP_axis_gozen_kaigi_category = {
+	icon = generic_formable_nations
+	picture = GFX_dec_cat_tripartite_council
+	priority = 195
+
+	allowed = {
+		original_tag = JAP
+	}
+
+	visible = {
+		is_subject = no
+	}
+}
+
+AXIS_tripartite_council_category = {
+	icon = military_operation
+	picture = GFX_dec_cat_tripartite_council
+	priority = 185
+
+	allowed = {
+		OR = {
+			original_tag = GER
+			original_tag = ITA
+			original_tag = JAP
+		}
+	}
+
+	visible = {
+		OR = {
+			has_government = fascism
+			has_government = neutrality
+		}
+	}
+}

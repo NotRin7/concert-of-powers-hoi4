@@ -1,0 +1,63 @@
+add_namespace = pve_ger_events
+
+country_event = {
+	id = pve_ger_events.1
+	title = pve_ger_events.1.t
+	desc = pve_ger_events.1.desc
+	picture = GFX_report_event_fascist_speech
+
+	is_triggered_only = yes
+
+	immediate = {
+		set_country_flag = GER_pve_decided_leningrad
+	}
+
+	option = {
+		name = pve_ger_events.1.a
+		ai_chance = { base = 40 }
+		195 = {
+			remove_core_of = RKM
+			add_core_of = GER
+			transfer_state_to = GER
+		}
+		hidden_effect = {
+			195 = { pve_apply_state_endonyms = yes }
+		}
+	}
+
+	option = {
+		name = pve_ger_events.1.b
+		trigger = {
+			RKM = { exists = yes }
+		}
+		ai_chance = { base = 40 }
+		195 = {
+			remove_core_of = GER
+			add_core_of = RKM
+			transfer_state_to = RKM
+		}
+		hidden_effect = {
+			195 = { pve_apply_state_endonyms = yes }
+		}
+	}
+
+	option = {
+		name = pve_ger_events.1.c
+		trigger = {
+			FIN = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+		ai_chance = { base = 20 }
+		195 = {
+			remove_core_of = RKM
+			remove_core_of = GER
+			add_core_of = FIN
+			transfer_state_to = FIN
+		}
+		hidden_effect = {
+			195 = { pve_apply_state_endonyms = yes }
+		}
+	}
+}

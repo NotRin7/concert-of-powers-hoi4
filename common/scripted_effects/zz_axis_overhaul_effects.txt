@@ -1,0 +1,156 @@
+ger_recalc_polycracy_modifiers = {
+	clamp_variable = { var = ger_weh_inf min = 5 max = 80 }
+	clamp_variable = { var = ger_ss_inf min = 5 max = 80 }
+	clamp_variable = { var = ger_nsdap_inf min = 5 max = 80 }
+	clamp_variable = { var = ger_sa_inf min = 5 max = 80 }
+	clamp_variable = { var = ger_speer_inf min = 5 max = 80 }
+
+	clamp_variable = { var = ger_weh_loy min = 0 max = 100 }
+	clamp_variable = { var = ger_ss_loy min = 0 max = 100 }
+	clamp_variable = { var = ger_nsdap_loy min = 0 max = 100 }
+	clamp_variable = { var = ger_sa_loy min = 0 max = 100 }
+	clamp_variable = { var = ger_speer_loy min = 0 max = 100 }
+
+	# Normalize influence shares to sum ~100
+	set_temp_variable = { sum_inf = ger_weh_inf }
+	add_to_temp_variable = { sum_inf = ger_ss_inf }
+	add_to_temp_variable = { sum_inf = ger_nsdap_inf }
+	add_to_temp_variable = { sum_inf = ger_sa_inf }
+	add_to_temp_variable = { sum_inf = ger_speer_inf }
+	if = {
+		limit = { check_variable = { sum_inf > 0 } }
+		multiply_variable = { ger_weh_inf = 100 }
+		divide_variable = { ger_weh_inf = sum_inf }
+		multiply_variable = { ger_ss_inf = 100 }
+		divide_variable = { ger_ss_inf = sum_inf }
+		multiply_variable = { ger_nsdap_inf = 100 }
+		divide_variable = { ger_nsdap_inf = sum_inf }
+		multiply_variable = { ger_sa_inf = 100 }
+		divide_variable = { ger_sa_inf = sum_inf }
+		multiply_variable = { ger_speer_inf = 100 }
+		divide_variable = { ger_speer_inf = sum_inf }
+	}
+
+	# Wehrmacht
+	set_variable = { ger_weh_org_bonus = ger_weh_inf }
+	multiply_variable = { ger_weh_org_bonus = 0.002 }
+	set_variable = { ger_weh_plan_bonus = ger_weh_inf }
+	multiply_variable = { ger_weh_plan_bonus = 0.0025 }
+	if = {
+		limit = { check_variable = { ger_weh_loy < 35 } }
+		add_to_variable = { ger_weh_org_bonus = -0.10 }
+	}
+
+	# SS & RSHA
+	set_variable = { ger_ss_res_bonus = ger_ss_inf }
+	multiply_variable = { ger_ss_res_bonus = -0.0025 }
+	set_variable = { ger_ss_comp_bonus = ger_ss_inf }
+	multiply_variable = { ger_ss_comp_bonus = 0.0005 }
+	set_variable = { ger_ss_sf_bonus = ger_ss_inf }
+	multiply_variable = { ger_ss_sf_bonus = 0.002 }
+
+	# NSDAP & Gauleiter
+	set_variable = { ger_nsdap_pp_bonus = ger_nsdap_inf }
+	multiply_variable = { ger_nsdap_pp_bonus = 0.0025 }
+	set_variable = { ger_nsdap_ws_bonus = ger_nsdap_inf }
+	multiply_variable = { ger_nsdap_ws_bonus = 0.002 }
+	if = {
+		limit = { check_variable = { ger_nsdap_inf > 45 } }
+		set_variable = { ger_nsdap_cg_penalty = 0.05 }
+	}
+	else = {
+		set_variable = { ger_nsdap_cg_penalty = 0 }
+	}
+
+	# SA
+	set_variable = { ger_sa_conscript_bonus = ger_sa_inf }
+	multiply_variable = { ger_sa_conscript_bonus = 0.0003 }
+	set_variable = { ger_sa_train_bonus = ger_sa_inf }
+	multiply_variable = { ger_sa_train_bonus = -0.0025 }
+
+	# Speer / Armaments
+	set_variable = { ger_speer_ic_bonus = ger_speer_inf }
+	multiply_variable = { ger_speer_ic_bonus = 0.0025 }
+	set_variable = { ger_speer_cap_bonus = ger_speer_inf }
+	multiply_variable = { ger_speer_cap_bonus = 0.0015 }
+	set_variable = { ger_speer_build_bonus = ger_speer_inf }
+	multiply_variable = { ger_speer_build_bonus = 0.002 }
+}
+
+ger_init_polycracy = {
+	set_variable = { ger_weh_inf = 35 }
+	set_variable = { ger_ss_inf = 15 }
+	set_variable = { ger_nsdap_inf = 25 }
+	set_variable = { ger_sa_inf = 10 }
+	set_variable = { ger_speer_inf = 15 }
+	set_variable = { ger_weh_loy = 70 }
+	set_variable = { ger_ss_loy = 85 }
+	set_variable = { ger_nsdap_loy = 80 }
+	set_variable = { ger_sa_loy = 55 }
+	set_variable = { ger_speer_loy = 75 }
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = GER_polycratic_regime_dm } } }
+		add_dynamic_modifier = { modifier = GER_polycratic_regime_dm }
+	}
+	ger_recalc_polycracy_modifiers = yes
+}
+
+ita_init_regia_riforma = {
+	set_variable = { ita_rf_org = 0 }
+	set_variable = { ita_rf_attack = 0 }
+	set_variable = { ita_rf_orgloss = 0 }
+	set_variable = { ita_rf_breakthrough = 0 }
+	set_variable = { ita_rf_dock = 0 }
+	set_variable = { ita_rf_nav_night = 0 }
+	set_variable = { ita_rf_refit = 0 }
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = ITA_regia_riforma_dm } } }
+		add_dynamic_modifier = { modifier = ITA_regia_riforma_dm }
+	}
+}
+
+jap_reset_gozen_vars = {
+	set_variable = { jap_gk_range = 0 }
+	set_variable = { jap_gk_inv_prep = 0 }
+	set_variable = { jap_gk_sortie = 0 }
+	set_variable = { jap_gk_nav_fuel = 0 }
+	set_variable = { jap_gk_breakthrough = 0 }
+	set_variable = { jap_gk_winter = 0 }
+	set_variable = { jap_gk_reinforce = 0 }
+	set_variable = { jap_gk_ic = 0 }
+	set_variable = { jap_gk_dock = 0 }
+	set_variable = { jap_gk_fuel_gain = 0 }
+	set_variable = { jap_gk_build = 0 }
+}
+
+jap_init_gozen_kaigi = {
+	jap_reset_gozen_vars = yes
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = JAP_gozen_kaigi_dm } } }
+		add_dynamic_modifier = { modifier = JAP_gozen_kaigi_dm }
+	}
+}
+
+jap_set_gozen_nanshin = {
+	jap_reset_gozen_vars = yes
+	set_variable = { jap_gk_range = 0.15 }
+	set_variable = { jap_gk_inv_prep = -0.20 }
+	set_variable = { jap_gk_sortie = 0.12 }
+	set_variable = { jap_gk_nav_fuel = -0.12 }
+}
+
+jap_set_gozen_hokushin = {
+	jap_reset_gozen_vars = yes
+	set_variable = { jap_gk_breakthrough = 0.10 }
+	set_variable = { jap_gk_winter = -0.30 }
+	set_variable = { jap_gk_reinforce = 0.08 }
+	set_variable = { jap_gk_ic = 0.05 }
+}
+
+jap_set_gozen_zaibatsu = {
+	jap_reset_gozen_vars = yes
+	set_variable = { jap_gk_ic = 0.12 }
+	set_variable = { jap_gk_dock = 0.12 }
+	set_variable = { jap_gk_fuel_gain = 0.20 }
+	set_variable = { jap_gk_build = 0.10 }
+}

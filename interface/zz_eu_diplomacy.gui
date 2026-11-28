@@ -1,0 +1,401 @@
+guiTypes = {
+
+	# 0. Persistent Topbar Concert of Powers Chancellery Launch Button
+	containerWindowType = {
+		name = "eu_diplo_topbar_window"
+		position = { x = 706 y = 36 }
+		size = { width = 160 height = 36 }
+
+		buttonType = {
+			name = "cop_topbar_btn"
+			position = { x = 0 y = 0 }
+			quadTextureSprite = "GFX_button_148x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "COP_TOPBAR_BTN_TXT"
+			pdx_tooltip = "COP_TOPBAR_BTN_TT"
+			clicksound = click_ok
+		}
+
+		iconType = {
+			name = "cop_topbar_seal"
+			spriteType = "GFX_eu_topbar_seal"
+			position = { x = 6 y = 3 }
+			alwaystransparent = yes
+		}
+	}
+
+	# 1. Button embedded inside foreign diplomacy panel
+	containerWindowType = {
+		name = "eu_diplo_country_btn_window"
+		position = { x = 274 y = 315 }
+		size = { width = 262 height = 38 }
+
+		buttonType = {
+			name = "eu_open_from_country_btn"
+			position = { x = 0 y = 0 }
+			quadTextureSprite = "GFX_button_261x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_DIPLO_OPEN_BTN"
+			pdx_tooltip = "EU_DIPLO_OPEN_BTN_TT"
+			clicksound = click_ok
+		}
+	}
+
+	# 2. Floating state picker bar on selected map state
+	containerWindowType = {
+		name = "eu_diplo_state_bar_window"
+		position = { x = 6 y = -700 }
+		orientation = lower_left
+		size = { width = 424 height = 44 }
+
+		background = {
+			name = "Background"
+			quadTextureSprite = "GFX_tiled_window_thin_border2"
+		}
+
+		iconType = {
+			name = "eu_state_bar_icon"
+			spriteType = "GFX_eu_diplo_icon"
+			position = { x = 6 y = 3 }
+		}
+
+		buttonType = {
+			name = "eu_toggle_offer_state_btn"
+			position = { x = 52 y = 5 }
+			quadTextureSprite = "GFX_button_221x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_STATE_TOGGLE_OFFER"
+			clicksound = click_default
+		}
+
+		buttonType = {
+			name = "eu_toggle_demand_state_btn"
+			position = { x = 52 y = 5 }
+			quadTextureSprite = "GFX_button_221x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_STATE_TOGGLE_DEMAND"
+			clicksound = click_default
+		}
+
+		instantTextBoxType = {
+			name = "eu_state_bar_status_text"
+			position = { x = 280 y = 12 }
+			font = "hoi_16mbs"
+			text = "EU_STATE_BAR_STATUS"
+			format = left
+			maxWidth = 136
+			maxHeight = 22
+		}
+	}
+
+	# 3. Movable EU4 Bilateral Treaty & KI-API Dialog Window
+	containerWindowType = {
+		name = "eu_diplo_main_window"
+		position = { x = 560 y = 110 }
+		size = { width = 640 height = 650 }
+		moveable = yes
+		clipping = no
+
+		background = {
+			name = "Background"
+			quadTextureSprite = "GFX_tiled_window_1b_border"
+		}
+
+		iconType = {
+			name = "eu_header_seal"
+			spriteType = "GFX_eu_diplo_icon"
+			position = { x = 14 y = 12 }
+		}
+
+		instantTextBoxType = {
+			name = "eu_title_text"
+			position = { x = 60 y = 18 }
+			font = "hoi_20b"
+			text = "EU_DIPLO_WIN_TITLE"
+			format = left
+			maxWidth = 520
+			maxHeight = 28
+		}
+
+		buttonType = {
+			name = "eu_close_btn"
+			position = { x = 598 y = 12 }
+			quadTextureSprite = "GFX_closebutton"
+			clicksound = click_close
+		}
+
+		instantTextBoxType = {
+			name = "eu_partner_info_text"
+			position = { x = 20 y = 54 }
+			font = "hoi_16mbs"
+			text = "EU_DIPLO_PARTNER_SUBTITLE"
+			format = left
+			maxWidth = 595
+			maxHeight = 24
+		}
+
+		# === LEFT COLUMN: OFFER ===
+		instantTextBoxType = {
+			name = "eu_offer_col_hdr"
+			position = { x = 20 y = 86 }
+			font = "hoi_18mbs"
+			text = "EU_DIPLO_OFFER_HDR"
+			format = left
+			maxWidth = 285
+			maxHeight = 24
+		}
+
+		instantTextBoxType = {
+			name = "eu_offer_states_text"
+			position = { x = 20 y = 116 }
+			font = "hoi_16mbs"
+			text = "EU_DIPLO_OFFER_STATES_LBL"
+			format = left
+			maxWidth = 200
+			maxHeight = 24
+		}
+		buttonType = {
+			name = "eu_clear_offer_states_btn"
+			position = { x = 212 y = 110 }
+			quadTextureSprite = "GFX_button_94x31"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_BTN_CLEAR"
+		}
+
+		# Offer Civs (1y)
+		instantTextBoxType = {
+			name = "eu_offer_civs_lbl"
+			position = { x = 20 y = 152 }
+			font = "hoi_16mbs"
+			text = "EU_OFFER_CIVS_LBL"
+			format = left
+			maxWidth = 210
+			maxHeight = 24
+		}
+		buttonType = { name = "eu_offer_civs_sub" position = { x = 232 y = 148 } quadTextureSprite = "GFX_subtract_one" }
+		buttonType = { name = "eu_offer_civs_add" position = { x = 266 y = 148 } quadTextureSprite = "GFX_add_one" }
+
+		# Offer Inf Equipment (thousands)
+		instantTextBoxType = {
+			name = "eu_offer_inf_lbl"
+			position = { x = 20 y = 188 }
+			font = "hoi_16mbs"
+			text = "EU_OFFER_INF_LBL"
+			format = left
+			maxWidth = 210
+			maxHeight = 24
+		}
+		buttonType = { name = "eu_offer_inf_sub" position = { x = 232 y = 184 } quadTextureSprite = "GFX_subtract_one" }
+		buttonType = { name = "eu_offer_inf_add" position = { x = 266 y = 184 } quadTextureSprite = "GFX_add_one" }
+
+		# Offer Support Equipment
+		instantTextBoxType = {
+			name = "eu_offer_sup_lbl"
+			position = { x = 20 y = 224 }
+			font = "hoi_16mbs"
+			text = "EU_OFFER_SUP_LBL"
+			format = left
+			maxWidth = 210
+			maxHeight = 24
+		}
+		buttonType = { name = "eu_offer_sup_sub" position = { x = 232 y = 220 } quadTextureSprite = "GFX_subtract_one" }
+		buttonType = { name = "eu_offer_sup_add" position = { x = 266 y = 220 } quadTextureSprite = "GFX_add_one" }
+
+		# Offer Fuel (10k steps)
+		instantTextBoxType = {
+			name = "eu_offer_fuel_lbl"
+			position = { x = 20 y = 260 }
+			font = "hoi_16mbs"
+			text = "EU_OFFER_FUEL_LBL"
+			format = left
+			maxWidth = 210
+			maxHeight = 24
+		}
+		buttonType = { name = "eu_offer_fuel_sub" position = { x = 232 y = 256 } quadTextureSprite = "GFX_subtract_one" }
+		buttonType = { name = "eu_offer_fuel_add" position = { x = 266 y = 256 } quadTextureSprite = "GFX_add_one" }
+
+		# Offer Political Power
+		instantTextBoxType = {
+			name = "eu_offer_pp_lbl"
+			position = { x = 20 y = 296 }
+			font = "hoi_16mbs"
+			text = "EU_OFFER_PP_LBL"
+			format = left
+			maxWidth = 210
+			maxHeight = 24
+		}
+		buttonType = { name = "eu_offer_pp_sub" position = { x = 232 y = 292 } quadTextureSprite = "GFX_subtract_one" }
+		buttonType = { name = "eu_offer_pp_add" position = { x = 266 y = 292 } quadTextureSprite = "GFX_add_one" }
+
+		# Offer Resource Rights toggle
+		buttonType = {
+			name = "eu_offer_res_btn"
+			position = { x = 20 y = 334 }
+			quadTextureSprite = "GFX_button_261x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_OFFER_RES_BTN"
+		}
+
+		# Help tip for selecting states on map
+		instantTextBoxType = {
+			name = "eu_map_pick_hint"
+			position = { x = 20 y = 384 }
+			font = "hoi_16mbs"
+			text = "EU_MAP_PICK_HINT"
+			format = left
+			maxWidth = 285
+			maxHeight = 110
+		}
+
+		# === RIGHT COLUMN: DEMAND ===
+		instantTextBoxType = {
+			name = "eu_demand_col_hdr"
+			position = { x = 330 y = 86 }
+			font = "hoi_18mbs"
+			text = "EU_DIPLO_DEMAND_HDR"
+			format = left
+			maxWidth = 290
+			maxHeight = 24
+		}
+
+		instantTextBoxType = {
+			name = "eu_demand_states_text"
+			position = { x = 330 y = 116 }
+			font = "hoi_16mbs"
+			text = "EU_DIPLO_DEMAND_STATES_LBL"
+			format = left
+			maxWidth = 185
+			maxHeight = 24
+		}
+		buttonType = {
+			name = "eu_clear_demand_states_btn"
+			position = { x = 520 y = 110 }
+			quadTextureSprite = "GFX_button_94x31"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_BTN_CLEAR"
+		}
+
+		buttonType = {
+			name = "eu_auto_claims_btn"
+			position = { x = 330 y = 148 }
+			quadTextureSprite = "GFX_button_261x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_BTN_AUTO_CLAIMS"
+		}
+
+		# Demand Civs (1y)
+		instantTextBoxType = {
+			name = "eu_demand_civs_lbl"
+			position = { x = 330 y = 194 }
+			font = "hoi_16mbs"
+			text = "EU_DEMAND_CIVS_LBL"
+			format = left
+			maxWidth = 210
+			maxHeight = 24
+		}
+		buttonType = { name = "eu_demand_civs_sub" position = { x = 542 y = 190 } quadTextureSprite = "GFX_subtract_one" }
+		buttonType = { name = "eu_demand_civs_add" position = { x = 576 y = 190 } quadTextureSprite = "GFX_add_one" }
+
+		# Demand Resource Rights
+		buttonType = {
+			name = "eu_demand_res_btn"
+			position = { x = 330 y = 230 }
+			quadTextureSprite = "GFX_button_261x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_DEMAND_RES_BTN"
+		}
+
+		# Clauses
+		buttonType = {
+			name = "eu_clause_nap_btn"
+			position = { x = 330 y = 272 }
+			quadTextureSprite = "GFX_button_261x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_CLAUSE_NAP_BTN"
+		}
+		buttonType = {
+			name = "eu_clause_acc_btn"
+			position = { x = 330 y = 310 }
+			quadTextureSprite = "GFX_button_261x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_CLAUSE_ACC_BTN"
+		}
+		buttonType = {
+			name = "eu_clause_fac_btn"
+			position = { x = 330 y = 348 }
+			quadTextureSprite = "GFX_button_261x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_CLAUSE_FAC_BTN"
+		}
+		buttonType = {
+			name = "eu_clause_war_btn"
+			position = { x = 330 y = 386 }
+			quadTextureSprite = "GFX_button_261x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_CLAUSE_WAR_BTN"
+		}
+		buttonType = {
+			name = "eu_clause_wp_btn"
+			position = { x = 330 y = 424 }
+			quadTextureSprite = "GFX_button_261x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_CLAUSE_WP_BTN"
+		}
+		buttonType = {
+			name = "eu_clause_pup_btn"
+			position = { x = 330 y = 462 }
+			quadTextureSprite = "GFX_button_261x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_CLAUSE_PUP_BTN"
+		}
+
+		# === ACCEPTANCE & EXECUTION FOOTER ===
+		instantTextBoxType = {
+			name = "eu_score_summary_text"
+			position = { x = 20 y = 516 }
+			font = "hoi_18mbs"
+			text = "EU_SCORE_SUMMARY"
+			format = center
+			maxWidth = 600
+			maxHeight = 32
+		}
+
+		buttonType = {
+			name = "eu_reset_all_btn"
+			position = { x = 20 y = 562 }
+			quadTextureSprite = "GFX_button_148x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_BTN_RESET"
+		}
+
+		buttonType = {
+			name = "eu_sign_treaty_btn"
+			position = { x = 178 y = 562 }
+			quadTextureSprite = "GFX_button_221x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_BTN_SIGN_TREATY"
+			pdx_tooltip = "EU_BTN_SIGN_TREATY_TT"
+			clicksound = click_ok
+		}
+
+		buttonType = {
+			name = "eu_open_ai_chat_btn"
+			position = { x = 408 y = 562 }
+			quadTextureSprite = "GFX_button_221x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_BTN_AI_CHAT"
+			pdx_tooltip = "EU_BTN_AI_CHAT_TT"
+			clicksound = click_ok
+		}
+
+		instantTextBoxType = {
+			name = "eu_footer_note"
+			position = { x = 20 y = 606 }
+			font = "hoi_16mbs"
+			text = "EU_FOOTER_NOTE"
+			format = center
+			maxWidth = 600
+			maxHeight = 28
+		}
+	}
+}

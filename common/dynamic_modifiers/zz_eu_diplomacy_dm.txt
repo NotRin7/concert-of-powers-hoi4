@@ -1,0 +1,5 @@
+eu_civ_lease_payment_dm = {
+	icon = GFX_eu_diplo_icon
+	enable = { check_variable = { eu_leased_out_civs > 0 } }
+	civilian_factory_use = eu_leased_out_civs
+}

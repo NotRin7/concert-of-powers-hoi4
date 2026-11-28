@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.bak
+dist/
+build/
+*.spec
+.DS_Store
+Thumbs.db
+ai_diplo_cmd.txt
+settings.json

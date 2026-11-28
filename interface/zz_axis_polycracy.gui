@@ -1,0 +1,235 @@
+guiTypes = {
+	containerWindowType = {
+		name = "ger_polycracy_decision_ui_window"
+		position = { x = 0 y = 0 }
+		size = { width = 100% height = 260 }
+
+		instantTextBoxType = {
+			name = "ger_poly_inst_header"
+			position = { x = 56 y = 4 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_HEADER_INST"
+			format = left
+			maxWidth = 180
+			maxHeight = 24
+		}
+		instantTextBoxType = {
+			name = "ger_poly_inf_header"
+			position = { x = 245 y = 4 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_HEADER_INF"
+			format = center
+			maxWidth = 110
+			maxHeight = 24
+		}
+		instantTextBoxType = {
+			name = "ger_poly_loy_header"
+			position = { x = 365 y = 4 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_HEADER_LOY"
+			format = center
+			maxWidth = 130
+			maxHeight = 24
+		}
+		iconType = {
+			name = "ger_weh_icon"
+			spriteType = "GFX_ger_fac_wehrmacht"
+			position = { x = 10 y = 36 }
+		}
+		instantTextBoxType = {
+			name = "ger_weh_name_text"
+			position = { x = 56 y = 46 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_WEH_NAME"
+			format = left
+			maxWidth = 185
+			maxHeight = 24
+		}
+		instantTextBoxType = {
+			name = "ger_weh_tooltip_fake"
+			position = { x = 10 y = 36 }
+			font = "hoi_18mbs"
+			maxWidth = 235
+			maxHeight = 38
+			pdx_tooltip = GER_POLY_WEH_TT
+		}
+		instantTextBoxType = {
+			name = "ger_weh_inf_text"
+			position = { x = 245 y = 46 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_WEH_INF"
+			format = center
+			maxWidth = 110
+			maxHeight = 24
+		}
+		instantTextBoxType = {
+			name = "ger_weh_loy_text"
+			position = { x = 365 y = 46 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_WEH_LOY"
+			format = center
+			maxWidth = 130
+			maxHeight = 24
+		}
+		iconType = {
+			name = "ger_ss_icon"
+			spriteType = "GFX_ger_fac_ss"
+			position = { x = 10 y = 80 }
+		}
+		instantTextBoxType = {
+			name = "ger_ss_name_text"
+			position = { x = 56 y = 90 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_SS_NAME"
+			format = left
+			maxWidth = 185
+			maxHeight = 24
+		}
+		instantTextBoxType = {
+			name = "ger_ss_tooltip_fake"
+			position = { x = 10 y = 80 }
+			font = "hoi_18mbs"
+			maxWidth = 235
+			maxHeight = 38
+			pdx_tooltip = GER_POLY_SS_TT
+		}
+		instantTextBoxType = {
+			name = "ger_ss_inf_text"
+			position = { x = 245 y = 90 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_SS_INF"
+			format = center
+			maxWidth = 110
+			maxHeight = 24
+		}
+		instantTextBoxType = {
+			name = "ger_ss_loy_text"
+			position = { x = 365 y = 90 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_SS_LOY"
+			format = center
+			maxWidth = 130
+			maxHeight = 24
+		}
+		iconType = {
+			name = "ger_nsdap_icon"
+			spriteType = "GFX_ger_fac_nsdap"
+			position = { x = 10 y = 124 }
+		}
+		instantTextBoxType = {
+			name = "ger_nsdap_name_text"
+			position = { x = 56 y = 134 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_NSDAP_NAME"
+			format = left
+			maxWidth = 185
+			maxHeight = 24
+		}
+		instantTextBoxType = {
+			name = "ger_nsdap_tooltip_fake"
+			position = { x = 10 y = 124 }
+			font = "hoi_18mbs"
+			maxWidth = 235
+			maxHeight = 38
+			pdx_tooltip = GER_POLY_NSDAP_TT
+		}
+		instantTextBoxType = {
+			name = "ger_nsdap_inf_text"
+			position = { x = 245 y = 134 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_NSDAP_INF"
+			format = center
+			maxWidth = 110
+			maxHeight = 24
+		}
+		instantTextBoxType = {
+			name = "ger_nsdap_loy_text"
+			position = { x = 365 y = 134 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_NSDAP_LOY"
+			format = center
+			maxWidth = 130
+			maxHeight = 24
+		}
+		iconType = {
+			name = "ger_sa_icon"
+			spriteType = "GFX_ger_fac_sa"
+			position = { x = 10 y = 168 }
+		}
+		instantTextBoxType = {
+			name = "ger_sa_name_text"
+			position = { x = 56 y = 178 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_SA_NAME"
+			format = left
+			maxWidth = 185
+			maxHeight = 24
+		}
+		instantTextBoxType = {
+			name = "ger_sa_tooltip_fake"
+			position = { x = 10 y = 168 }
+			font = "hoi_18mbs"
+			maxWidth = 235
+			maxHeight = 38
+			pdx_tooltip = GER_POLY_SA_TT
+		}
+		instantTextBoxType = {
+			name = "ger_sa_inf_text"
+			position = { x = 245 y = 178 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_SA_INF"
+			format = center
+			maxWidth = 110
+			maxHeight = 24
+		}
+		instantTextBoxType = {
+			name = "ger_sa_loy_text"
+			position = { x = 365 y = 178 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_SA_LOY"
+			format = center
+			maxWidth = 130
+			maxHeight = 24
+		}
+		iconType = {
+			name = "ger_speer_icon"
+			spriteType = "GFX_ger_fac_speer"
+			position = { x = 10 y = 212 }
+		}
+		instantTextBoxType = {
+			name = "ger_speer_name_text"
+			position = { x = 56 y = 222 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_SPEER_NAME"
+			format = left
+			maxWidth = 185
+			maxHeight = 24
+		}
+		instantTextBoxType = {
+			name = "ger_speer_tooltip_fake"
+			position = { x = 10 y = 212 }
+			font = "hoi_18mbs"
+			maxWidth = 235
+			maxHeight = 38
+			pdx_tooltip = GER_POLY_SPEER_TT
+		}
+		instantTextBoxType = {
+			name = "ger_speer_inf_text"
+			position = { x = 245 y = 222 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_SPEER_INF"
+			format = center
+			maxWidth = 110
+			maxHeight = 24
+		}
+		instantTextBoxType = {
+			name = "ger_speer_loy_text"
+			position = { x = 365 y = 222 }
+			font = "hoi_18mbs"
+			text = "GER_POLY_SPEER_LOY"
+			format = center
+			maxWidth = 130
+			maxHeight = 24
+		}
+	}
+}

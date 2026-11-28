@@ -1,0 +1,124 @@
+add_namespace = axis_overhaul
+
+country_event = {
+	id = axis_overhaul.1
+	title = axis_overhaul.1.t
+	desc = axis_overhaul.1.desc
+	picture = GFX_axis_evt_reichskanzlei
+	is_triggered_only = yes
+
+	option = {
+		name = axis_overhaul.1.a
+		add_to_variable = { ger_weh_loy = 12 }
+		add_to_variable = { ger_ss_loy = 12 }
+		add_to_variable = { ger_nsdap_loy = 12 }
+		add_to_variable = { ger_sa_loy = 12 }
+		add_to_variable = { ger_speer_loy = 12 }
+		ger_recalc_polycracy_modifiers = yes
+	}
+
+	option = {
+		name = axis_overhaul.1.b
+		add_to_variable = { ger_weh_inf = 8 }
+		add_to_variable = { ger_speer_inf = 8 }
+		add_to_variable = { ger_nsdap_inf = -8 }
+		add_to_variable = { ger_ss_inf = -8 }
+		ger_recalc_polycracy_modifiers = yes
+	}
+
+	option = {
+		name = axis_overhaul.1.c
+		add_to_variable = { ger_ss_inf = 8 }
+		add_to_variable = { ger_nsdap_inf = 8 }
+		add_to_variable = { ger_weh_inf = -8 }
+		add_to_variable = { ger_sa_inf = -8 }
+		ger_recalc_polycracy_modifiers = yes
+	}
+}
+
+country_event = {
+	id = axis_overhaul.2
+	title = axis_overhaul.2.t
+	desc = axis_overhaul.2.desc
+	picture = GFX_axis_evt_speer_armaments
+	is_triggered_only = yes
+
+	option = {
+		name = axis_overhaul.2.a
+		random_owned_controlled_state = {
+			limit = { is_core_of = ROOT }
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+		}
+	}
+
+	option = {
+		name = axis_overhaul.2.b
+		add_tech_bonus = { name = axis_speer_armor bonus = 1.0 uses = 1 category = armor }
+		add_tech_bonus = { name = axis_speer_ind bonus = 1.0 uses = 1 category = industry }
+	}
+}
+
+country_event = {
+	id = axis_overhaul.3
+	title = axis_overhaul.3.t
+	desc = axis_overhaul.3.desc
+	picture = GFX_axis_evt_burgundy_order
+	is_triggered_only = yes
+
+	option = {
+		name = axis_overhaul.3.a
+		add_to_variable = { ger_ss_inf = 8 }
+		add_to_variable = { ger_nsdap_inf = -4 }
+		add_to_variable = { ger_sa_inf = -4 }
+		ger_recalc_polycracy_modifiers = yes
+	}
+}
+
+country_event = {
+	id = axis_overhaul.4
+	title = axis_overhaul.4.t
+	desc = axis_overhaul.4.desc
+	picture = GFX_axis_evt_decima_mas
+	is_triggered_only = yes
+
+	option = {
+		name = axis_overhaul.4.a
+		add_war_support = 0.03
+	}
+}
+
+country_event = {
+	id = axis_overhaul.5
+	title = axis_overhaul.5.t
+	desc = axis_overhaul.5.desc
+	picture = GFX_axis_evt_tokyo_conference
+	is_triggered_only = yes
+
+	option = {
+		name = axis_overhaul.5.a
+		jap_set_gozen_nanshin = yes
+	}
+
+	option = {
+		name = axis_overhaul.5.b
+		jap_set_gozen_hokushin = yes
+	}
+
+	option = {
+		name = axis_overhaul.5.c
+		jap_set_gozen_zaibatsu = yes
+	}
+}
+
+country_event = {
+	id = axis_overhaul.6
+	title = axis_overhaul.6.t
+	desc = axis_overhaul.6.desc
+	picture = GFX_axis_evt_yanagi_submarines
+	is_triggered_only = yes
+
+	option = {
+		name = axis_overhaul.6.a
+	}
+}

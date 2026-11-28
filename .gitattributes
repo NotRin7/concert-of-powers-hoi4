@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.yml -text
+*.dds binary
+*.tga binary
+*.png binary
+tools/** export-ignore
+.github/** export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore

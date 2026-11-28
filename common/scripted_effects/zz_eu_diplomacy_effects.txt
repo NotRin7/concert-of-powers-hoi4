@@ -1,0 +1,572 @@
+eu_init_or_reset_deal = {
+	clear_array = eu_offer_states
+	clear_array = eu_demand_states
+	set_variable = { eu_offer_civs = 0 }
+	set_variable = { eu_offer_res_flag = 0 }
+	set_variable = { eu_offer_inf_k = 0 }
+	set_variable = { eu_offer_sup_steps = 0 }
+	set_variable = { eu_offer_fuel_10k = 0 }
+	set_variable = { eu_offer_pp_25 = 0 }
+	set_variable = { eu_demand_civs = 0 }
+	set_variable = { eu_demand_res_flag = 0 }
+	set_variable = { eu_c_nap = 0 }
+	set_variable = { eu_c_acc = 0 }
+	set_variable = { eu_c_fac = 0 }
+	set_variable = { eu_c_war = 0 }
+	set_variable = { eu_c_wp = 0 }
+	set_variable = { eu_c_pup = 0 }
+	eu_recalc_deal_score = yes
+}
+
+eu_recalc_deal_score = {
+	clamp_variable = { var = eu_offer_civs min = 0 max = 15 }
+	clamp_variable = { var = eu_offer_inf_k min = 0 max = 10 }
+	clamp_variable = { var = eu_offer_sup_steps min = 0 max = 8 }
+	clamp_variable = { var = eu_offer_fuel_10k min = 0 max = 10 }
+	clamp_variable = { var = eu_offer_pp_25 min = 0 max = 8 }
+	clamp_variable = { var = eu_demand_civs min = 0 max = 15 }
+
+	set_variable = { eu_offer_inf_amt = eu_offer_inf_k }
+	multiply_variable = { eu_offer_inf_amt = 1000 }
+	set_variable = { eu_offer_sup_amt = eu_offer_sup_steps }
+	multiply_variable = { eu_offer_sup_amt = 250 }
+	set_variable = { eu_offer_fuel_amt = eu_offer_fuel_10k }
+	multiply_variable = { eu_offer_fuel_amt = 10 }
+	set_variable = { eu_offer_pp_amt = eu_offer_pp_25 }
+	multiply_variable = { eu_offer_pp_amt = 25 }
+
+	set_variable = { eu_pos_score = 0 }
+	set_variable = { eu_neg_score = 10 }
+	set_variable = { eu_partner_opinion = 0 }
+	set_variable = { eu_at_war = 0 }
+
+	if = {
+		limit = { var:eu_diplo_partner = { exists = yes } }
+		var:eu_diplo_partner = {
+			set_temp_variable = { tmp_op = opinion@ROOT }
+			set_variable = { ROOT.eu_partner_opinion = tmp_op }
+		}
+		if = {
+			limit = { has_war_with = var:eu_diplo_partner }
+			set_variable = { eu_at_war = 1 }
+			if = {
+				limit = { check_variable = { eu_c_wp = 0 } }
+				add_to_variable = { eu_neg_score = 45 }
+			}
+		}
+		if = {
+			limit = { check_variable = { eu_partner_opinion > 0 } }
+			set_temp_variable = { op_bonus = eu_partner_opinion }
+			multiply_temp_variable = { op_bonus = 0.25 }
+			add_to_variable = { eu_pos_score = op_bonus }
+		}
+		else_if = {
+			limit = { check_variable = { eu_partner_opinion < 0 } }
+			set_temp_variable = { op_pen = eu_partner_opinion }
+			multiply_temp_variable = { op_pen = -0.35 }
+			add_to_variable = { eu_neg_score = op_pen }
+		}
+		if = {
+			limit = {
+				OR = {
+					AND = { has_government = fascism var:eu_diplo_partner = { has_government = fascism } }
+					AND = { has_government = democratic var:eu_diplo_partner = { has_government = democratic } }
+					AND = { has_government = communism var:eu_diplo_partner = { has_government = communism } }
+				}
+			}
+			add_to_variable = { eu_pos_score = 18 }
+		}
+		# Strength ratio bonus for player
+		set_temp_variable = { p_fac = num_of_factories }
+		set_temp_variable = { t_fac = var:eu_diplo_partner.num_of_factories }
+		if = {
+			limit = { check_variable = { p_fac > t_fac } }
+			add_to_variable = { eu_pos_score = 12 }
+		}
+	}
+
+	# Positive value of player's offers
+	for_each_scope_loop = {
+		array = eu_offer_states
+		if = {
+			limit = {
+				OR = {
+					is_core_of = var:ROOT.eu_diplo_partner
+					is_claimed_by = var:ROOT.eu_diplo_partner
+				}
+			}
+			add_to_variable = { ROOT.eu_pos_score = 55 }
+		}
+		else = {
+			add_to_variable = { ROOT.eu_pos_score = 35 }
+		}
+	}
+
+	set_temp_variable = { tmp_ociv = eu_offer_civs }
+	multiply_temp_variable = { tmp_ociv = 10 }
+	add_to_variable = { eu_pos_score = tmp_ociv }
+
+	if = {
+		limit = { check_variable = { eu_offer_res_flag = 1 } }
+		add_to_variable = { eu_pos_score = 20 }
+	}
+
+	set_temp_variable = { tmp_oinf = eu_offer_inf_k }
+	multiply_temp_variable = { tmp_oinf = 4 }
+	add_to_variable = { eu_pos_score = tmp_oinf }
+
+	set_temp_variable = { tmp_osup = eu_offer_sup_steps }
+	multiply_temp_variable = { tmp_osup = 5 }
+	add_to_variable = { eu_pos_score = tmp_osup }
+
+	set_temp_variable = { tmp_ofuel = eu_offer_fuel_10k }
+	multiply_temp_variable = { tmp_ofuel = 5 }
+	add_to_variable = { eu_pos_score = tmp_ofuel }
+
+	set_temp_variable = { tmp_opp = eu_offer_pp_25 }
+	multiply_temp_variable = { tmp_opp = 4 }
+	add_to_variable = { eu_pos_score = tmp_opp }
+
+	# Negative weight of player's demands
+	for_each_scope_loop = {
+		array = eu_demand_states
+		if = {
+			limit = { is_capital = yes }
+			add_to_variable = { ROOT.eu_neg_score = 220 }
+		}
+		else_if = {
+			limit = { is_core_of = var:ROOT.eu_diplo_partner }
+			add_to_variable = { ROOT.eu_neg_score = 90 }
+		}
+		else = {
+			add_to_variable = { ROOT.eu_neg_score = 40 }
+		}
+	}
+
+	set_temp_variable = { tmp_dciv = eu_demand_civs }
+	multiply_temp_variable = { tmp_dciv = 14 }
+	add_to_variable = { eu_neg_score = tmp_dciv }
+
+	if = {
+		limit = { check_variable = { eu_demand_res_flag = 1 } }
+		add_to_variable = { eu_neg_score = 28 }
+	}
+	if = {
+		limit = { check_variable = { eu_c_nap = 1 } }
+		add_to_variable = { eu_neg_score = 12 }
+	}
+	if = {
+		limit = { check_variable = { eu_c_acc = 1 } }
+		add_to_variable = { eu_neg_score = 15 }
+	}
+	if = {
+		limit = { check_variable = { eu_c_fac = 1 } }
+		if = {
+			limit = { var:eu_diplo_partner = { is_major = yes } }
+			add_to_variable = { eu_neg_score = 80 }
+		}
+		else = {
+			add_to_variable = { eu_neg_score = 45 }
+		}
+	}
+	if = {
+		limit = { check_variable = { eu_c_war = 1 } }
+		add_to_variable = { eu_neg_score = 55 }
+	}
+	if = {
+		limit = { check_variable = { eu_c_wp = 1 } }
+		if = {
+			limit = { var:eu_diplo_partner = { surrender_progress > 0.35 } }
+			add_to_variable = { eu_neg_score = 10 }
+		}
+		else = {
+			add_to_variable = { eu_neg_score = 35 }
+		}
+	}
+	if = {
+		limit = { check_variable = { eu_c_pup = 1 } }
+		if = {
+			limit = { var:eu_diplo_partner = { is_major = yes } }
+			add_to_variable = { eu_neg_score = 300 }
+		}
+		else = {
+			add_to_variable = { eu_neg_score = 135 }
+		}
+	}
+
+	round_variable = eu_pos_score
+	round_variable = eu_neg_score
+	set_variable = { eu_net_score = eu_pos_score }
+	subtract_from_variable = { eu_net_score = eu_neg_score }
+	round_variable = eu_net_score
+}
+
+eu_auto_select_claims = {
+	clear_array = eu_demand_states
+	var:eu_diplo_partner = {
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = ROOT
+					is_claimed_by = ROOT
+				}
+			}
+			add_to_array = { ROOT.eu_demand_states = THIS }
+		}
+	}
+	eu_recalc_deal_score = yes
+}
+
+eu_log_ai_snapshot = {
+	eu_recalc_deal_score = yes
+	for_each_scope_loop = {
+		array = eu_offer_states
+		log = "[AI_DIPLO_STATE]|side=offer|id=[THIS.GetID]|name=[THIS.GetName]"
+	}
+	for_each_scope_loop = {
+		array = eu_demand_states
+		log = "[AI_DIPLO_STATE]|side=demand|id=[THIS.GetID]|name=[THIS.GetName]"
+	}
+	log = "[AI_DIPLO_OPEN]|date=[GetDateText]|player=[ROOT.GetTag]|partner=[?eu_diplo_partner.GetTag]|opinion=[?eu_partner_opinion|0]|war=[?eu_at_war|0]|p_ic=[?ROOT.num_of_factories|0]|t_ic=[?eu_diplo_partner.num_of_factories|0]|t_divs=[?eu_diplo_partner.num_divisions|0]|score=[?eu_net_score|0]|o_civ=[?eu_offer_civs|0]|o_res=[?eu_offer_res_flag|0]|o_inf=[?eu_offer_inf_amt|0]|o_sup=[?eu_offer_sup_amt|0]|o_fuel=[?eu_offer_fuel_amt|0]|o_pp=[?eu_offer_pp_amt|0]|d_civ=[?eu_demand_civs|0]|d_res=[?eu_demand_res_flag|0]|nap=[?eu_c_nap|0]|acc=[?eu_c_acc|0]|fac=[?eu_c_fac|0]|w=[?eu_c_war|0]|wp=[?eu_c_wp|0]|pup=[?eu_c_pup|0]"
+	log = "[COP_OPEN_CHAT]|player=[ROOT.GetTag]|partner=[?eu_diplo_partner.GetTag]|date=[GetDateText]"
+}
+
+cop_log_world_tick = {
+	set_temp_variable = { t_player_war = 0 }
+	if = {
+		limit = { has_war = yes }
+		set_temp_variable = { t_player_war = 1 }
+	}
+	log = "[COP_WORLD_TICK]|date=[GetDateText]|player=[ROOT.GetTag]|threat=[?global.threat]|war=[?t_player_war|0]|ic=[?ROOT.num_of_factories|0]|pp=[?ROOT.political_power|0]|stab=[?ROOT.stability]|ws=[?ROOT.has_war_support]"
+	every_other_country = {
+		limit = {
+			exists = yes
+			OR = {
+				is_neighbor_of = ROOT
+				is_major = yes
+				is_in_faction_with = ROOT
+				has_war_with = ROOT
+			}
+		}
+		set_temp_variable = { t_op = opinion@ROOT }
+		set_temp_variable = { t_war = 0 }
+		if = {
+			limit = { has_war_with = ROOT }
+			set_temp_variable = { t_war = 1 }
+		}
+		set_temp_variable = { t_ally = 0 }
+		if = {
+			limit = { is_in_faction_with = ROOT }
+			set_temp_variable = { t_ally = 1 }
+		}
+		set_temp_variable = { t_subj = 0 }
+		if = {
+			limit = { is_subject_of = ROOT }
+			set_temp_variable = { t_subj = 1 }
+		}
+		log = "[COP_COUNTRY_STATUS]|player=[ROOT.GetTag]|tag=[THIS.GetTag]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|ic=[?THIS.num_of_factories|0]|divs=[?THIS.num_divisions|0]"
+	}
+}
+
+cop_trigger_standalone_offer = {
+	if = {
+		limit = {
+			any_other_country = {
+				exists = yes
+				has_war_with = ROOT
+				surrender_progress > 0.35
+				is_major = no
+			}
+		}
+		random_other_country = {
+			limit = { exists = yes has_war_with = ROOT surrender_progress > 0.35 is_major = no }
+			ROOT = { country_event = { id = eu_diplo_events.14 hours = 2 } }
+		}
+	}
+	else_if = {
+		limit = {
+			is_faction_leader = yes
+			any_other_country = {
+				exists = yes
+				is_subject = no
+				is_in_faction = no
+				is_major = no
+				NOT = { has_war_with = ROOT }
+				has_opinion = { target = ROOT value > 25 }
+				OR = {
+					AND = { has_government = fascism ROOT = { has_government = fascism } }
+					AND = { has_government = democratic ROOT = { has_government = democratic } }
+					AND = { has_government = communism ROOT = { has_government = communism } }
+				}
+			}
+		}
+		random_other_country = {
+			limit = {
+				exists = yes
+				is_subject = no
+				is_in_faction = no
+				is_major = no
+				NOT = { has_war_with = ROOT }
+				has_opinion = { target = ROOT value > 25 }
+				OR = {
+					AND = { has_government = fascism ROOT = { has_government = fascism } }
+					AND = { has_government = democratic ROOT = { has_government = democratic } }
+					AND = { has_government = communism ROOT = { has_government = communism } }
+				}
+			}
+			ROOT = { country_event = { id = eu_diplo_events.13 hours = 2 } }
+		}
+	}
+	else_if = {
+		limit = {
+			has_equipment = { infantry_equipment > 1499 }
+			any_other_country = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+				has_opinion = { target = ROOT value > 10 }
+				NOT = { has_idea = pve_disabled_country_spirit }
+			}
+		}
+		random_other_country = {
+			limit = { exists = yes NOT = { has_war_with = ROOT } has_opinion = { target = ROOT value > 10 } NOT = { has_idea = pve_disabled_country_spirit } }
+			ROOT = { country_event = { id = eu_diplo_events.12 hours = 2 } }
+		}
+	}
+	else_if = {
+		limit = {
+			any_other_country = {
+				exists = yes
+				is_neighbor_of = ROOT
+				NOT = { has_war_with = ROOT }
+				NOT = { has_non_aggression_pact_with = ROOT }
+				NOT = { has_idea = pve_disabled_country_spirit }
+			}
+		}
+		random_other_country = {
+			limit = { exists = yes is_neighbor_of = ROOT NOT = { has_war_with = ROOT } NOT = { has_non_aggression_pact_with = ROOT } NOT = { has_idea = pve_disabled_country_spirit } }
+			ROOT = { country_event = { id = eu_diplo_events.11 hours = 2 } }
+		}
+	}
+	else = {
+		random_other_country = {
+			limit = { exists = yes NOT = { has_war_with = ROOT } NOT = { has_idea = pve_disabled_country_spirit } }
+			ROOT = { country_event = { id = eu_diplo_events.10 hours = 2 } }
+		}
+	}
+}
+
+cop_monthly_standalone_ai_pulse = {
+	if = {
+		limit = {
+			is_ai = no
+			NOT = { has_global_flag = cop_bridge_only }
+			NOT = { has_global_flag = cop_live_bridge_connected }
+			NOT = { has_country_flag = cop_standalone_cd }
+		}
+		set_country_flag = { flag = cop_standalone_cd days = 75 value = 1 }
+		cop_trigger_standalone_offer = yes
+	}
+}
+
+eu_execute_current_deal = {
+	# 1. White peace first if requested and at war
+	if = {
+		limit = { check_variable = { eu_c_wp = 1 } has_war_with = var:eu_diplo_partner }
+		white_peace = var:eu_diplo_partner
+	}
+
+	# 2. Transfer offered states (ROOT -> partner)
+	for_each_scope_loop = {
+		array = eu_offer_states
+		if = {
+			limit = {
+				OR = {
+					is_owned_by = ROOT
+					owner = { is_subject_of = ROOT }
+				}
+			}
+			transfer_state_to = var:ROOT.eu_diplo_partner
+			set_compliance = 75
+			set_resistance = 0
+		}
+	}
+
+	# 3. Transfer demanded states (partner -> ROOT)
+	for_each_scope_loop = {
+		array = eu_demand_states
+		if = {
+			limit = {
+				OR = {
+					is_owned_by = var:ROOT.eu_diplo_partner
+					owner = { is_subject_of = var:ROOT.eu_diplo_partner }
+				}
+			}
+			if = {
+				limit = { is_claimed_by = ROOT }
+				add_core_of = ROOT
+			}
+			transfer_state_to = ROOT
+			set_compliance = 75
+			set_resistance = 0
+		}
+	}
+
+	# 4. Civilian factories lease (365 days): offered by ROOT
+	if = {
+		limit = { check_variable = { eu_offer_civs > 0 } }
+		add_to_variable = { eu_leased_out_civs = eu_offer_civs }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = eu_civ_lease_payment_dm } } }
+			add_dynamic_modifier = { modifier = eu_civ_lease_payment_dm }
+		}
+		country_event = { id = eu_diplo_events.2 days = 365 }
+		set_temp_variable = { c_out = eu_offer_civs }
+		var:eu_diplo_partner = {
+			while_loop_effect = {
+				limit = { check_variable = { c_out > 0 } }
+				add_offsite_building = { type = industrial_complex level = 1 }
+				add_to_variable = { eu_leased_in_civs = 1 }
+				subtract_from_temp_variable = { c_out = 1 }
+			}
+			country_event = { id = eu_diplo_events.2 days = 365 }
+		}
+	}
+
+	# 5. Civilian factories lease (365 days): demanded from partner
+	if = {
+		limit = { check_variable = { eu_demand_civs > 0 } }
+		set_temp_variable = { c_in = eu_demand_civs }
+		while_loop_effect = {
+			limit = { check_variable = { c_in > 0 } }
+			add_offsite_building = { type = industrial_complex level = 1 }
+			add_to_variable = { eu_leased_in_civs = 1 }
+			subtract_from_temp_variable = { c_in = 1 }
+		}
+		country_event = { id = eu_diplo_events.2 days = 365 }
+		var:eu_diplo_partner = {
+			add_to_variable = { eu_leased_out_civs = ROOT.eu_demand_civs }
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = eu_civ_lease_payment_dm } } }
+				add_dynamic_modifier = { modifier = eu_civ_lease_payment_dm }
+			}
+			country_event = { id = eu_diplo_events.2 days = 365 }
+		}
+	}
+
+	# 6. Resource rights concessions
+	if = {
+		limit = { check_variable = { eu_offer_res_flag = 1 } }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				OR = {
+					has_resources_amount = { resource = oil amount > 0 }
+					has_resources_amount = { resource = rubber amount > 0 }
+					has_resources_amount = { resource = tungsten amount > 0 }
+					has_resources_amount = { resource = chromium amount > 0 }
+					has_resources_amount = { resource = steel amount > 0 }
+					has_resources_amount = { resource = aluminium amount > 0 }
+				}
+			}
+			ROOT = {
+				give_resource_rights = { receiver = var:ROOT.eu_diplo_partner state = PREV }
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { eu_demand_res_flag = 1 } }
+		var:eu_diplo_partner = {
+			every_owned_state = {
+				limit = {
+					is_controlled_by = var:ROOT.eu_diplo_partner
+					OR = {
+						has_resources_amount = { resource = oil amount > 0 }
+						has_resources_amount = { resource = rubber amount > 0 }
+						has_resources_amount = { resource = tungsten amount > 0 }
+						has_resources_amount = { resource = chromium amount > 0 }
+						has_resources_amount = { resource = steel amount > 0 }
+						has_resources_amount = { resource = aluminium amount > 0 }
+					}
+				}
+				var:ROOT.eu_diplo_partner = {
+					give_resource_rights = { receiver = ROOT state = PREV }
+				}
+			}
+		}
+	}
+
+	# 7. Equipment, Fuel, and Political Power transfers
+	set_temp_variable = { inf_lp = eu_offer_inf_k }
+	while_loop_effect = {
+		limit = { check_variable = { inf_lp > 0 } }
+		add_equipment_to_stockpile = { type = infantry_equipment amount = -1000 }
+		var:eu_diplo_partner = {
+			add_equipment_to_stockpile = { type = infantry_equipment amount = 1000 producer = ROOT }
+		}
+		subtract_from_temp_variable = { inf_lp = 1 }
+	}
+
+	set_temp_variable = { sup_lp = eu_offer_sup_steps }
+	while_loop_effect = {
+		limit = { check_variable = { sup_lp > 0 } }
+		add_equipment_to_stockpile = { type = support_equipment amount = -250 }
+		var:eu_diplo_partner = {
+			add_equipment_to_stockpile = { type = support_equipment amount = 250 producer = ROOT }
+		}
+		subtract_from_temp_variable = { sup_lp = 1 }
+	}
+
+	set_temp_variable = { fuel_lp = eu_offer_fuel_10k }
+	while_loop_effect = {
+		limit = { check_variable = { fuel_lp > 0 } }
+		add_fuel = -10000
+		var:eu_diplo_partner = { add_fuel = 10000 }
+		subtract_from_temp_variable = { fuel_lp = 1 }
+	}
+
+	set_temp_variable = { pp_lp = eu_offer_pp_25 }
+	while_loop_effect = {
+		limit = { check_variable = { pp_lp > 0 } }
+		add_political_power = -25
+		var:eu_diplo_partner = { add_political_power = 25 }
+		subtract_from_temp_variable = { pp_lp = 1 }
+	}
+
+	# 8. Treaty clauses (NAP, Military Access, Alliance, War Entry, Protectorate)
+	if = {
+		limit = { check_variable = { eu_c_nap = 1 } NOT = { has_war_with = var:eu_diplo_partner } }
+		diplomatic_relation = { country = var:eu_diplo_partner relation = non_aggression_pact active = yes }
+	}
+	if = {
+		limit = { check_variable = { eu_c_acc = 1 } NOT = { has_war_with = var:eu_diplo_partner } }
+		var:eu_diplo_partner = { diplomatic_relation = { country = ROOT relation = military_access active = yes } }
+		diplomatic_relation = { country = var:eu_diplo_partner relation = military_access active = yes }
+	}
+	if = {
+		limit = { check_variable = { eu_c_fac = 1 } is_faction_leader = yes NOT = { has_war_with = var:eu_diplo_partner } }
+		var:eu_diplo_partner = { set_rule = { can_join_factions = yes can_not_declare_war = no } }
+		add_to_faction = var:eu_diplo_partner
+	}
+	if = {
+		limit = { check_variable = { eu_c_war = 1 } NOT = { has_war_with = var:eu_diplo_partner } }
+		var:eu_diplo_partner = { set_rule = { can_join_factions = yes can_not_declare_war = no } }
+		every_enemy_country = {
+			limit = { var:ROOT.eu_diplo_partner = { NOT = { has_war_with = PREV } } }
+			var:ROOT.eu_diplo_partner = {
+				add_to_war = { targeted_alliance = ROOT enemy = PREV }
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { eu_c_pup = 1 } is_subject = no NOT = { has_war_with = var:eu_diplo_partner } }
+		set_autonomy = { target = var:eu_diplo_partner autonomy_state = autonomy_integrated_puppet }
+		if = {
+			limit = { is_faction_leader = yes var:eu_diplo_partner = { NOT = { is_in_faction_with = ROOT } } }
+			add_to_faction = var:eu_diplo_partner
+		}
+	}
+
+	pve_refresh_all_endonyms = yes
+	country_event = { id = eu_diplo_events.1 hours = 0 }
+	eu_init_or_reset_deal = yes
+}

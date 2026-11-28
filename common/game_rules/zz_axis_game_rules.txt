@@ -1,0 +1,94 @@
+AXIS_RULE_AI_DIV_CAP = {
+	name = "AXIS_RULE_AI_DIV_CAP_NAME"
+	group = "RULE_GROUP_AXIS_OVERHAUL"
+	icon = "GFX_decision_generic_operation"
+
+	default = {
+		name = "FACTORY_DYNAMIC"
+		text = "AXIS_RULE_AI_DIV_CAP_DYNAMIC"
+		desc = "AXIS_RULE_AI_DIV_CAP_DYNAMIC_DESC"
+	}
+	option = {
+		name = "STRICT_PERF"
+		text = "AXIS_RULE_AI_DIV_CAP_STRICT"
+		desc = "AXIS_RULE_AI_DIV_CAP_STRICT_DESC"
+	}
+	option = {
+		name = "VANILLA_UNLIMITED"
+		text = "AXIS_RULE_AI_DIV_CAP_VANILLA"
+		desc = "AXIS_RULE_AI_DIV_CAP_VANILLA_DESC"
+	}
+}
+
+AXIS_RULE_WORLD_MAP = {
+	name = "AXIS_RULE_WORLD_MAP_NAME"
+	group = "RULE_GROUP_AXIS_OVERHAUL"
+	icon = "GFX_decision_generic_operation"
+
+	default = {
+		name = "HISTORICAL_MICRO_PASSIVE"
+		text = "AXIS_RULE_WORLD_MAP_HIST"
+		desc = "AXIS_RULE_WORLD_MAP_HIST_DESC"
+	}
+	option = {
+		name = "CONSOLIDATED_CLEAN_MAP"
+		text = "AXIS_RULE_WORLD_MAP_CLEAN"
+		desc = "AXIS_RULE_WORLD_MAP_CLEAN_DESC"
+	}
+	option = {
+		name = "FULL_VANILLA_MAP"
+		text = "AXIS_RULE_WORLD_MAP_FULL"
+		desc = "AXIS_RULE_WORLD_MAP_FULL_DESC"
+	}
+}
+
+AXIS_RULE_USA_DIPLOMACY = {
+	name = "AXIS_RULE_USA_DIPLOMACY_NAME"
+	group = "RULE_GROUP_AXIS_OVERHAUL"
+	icon = "GFX_decision_generic_operation"
+
+	default = {
+		name = "HISTORICAL_USA"
+		text = "AXIS_RULE_USA_HIST"
+		desc = "AXIS_RULE_USA_HIST_DESC"
+	}
+	option = {
+		name = "ISOLATED_USA"
+		text = "AXIS_RULE_USA_ISOLATED"
+		desc = "AXIS_RULE_USA_ISOLATED_DESC"
+	}
+}
+
+AXIS_RULE_EASTER_EGGS = {
+	name = "AXIS_RULE_EASTER_EGGS_NAME"
+	group = "RULE_GROUP_AXIS_OVERHAUL"
+	icon = "GFX_decision_generic_operation"
+
+	default = {
+		name = "HISTORICAL_ONLY"
+		text = "AXIS_RULE_EASTER_OFF"
+		desc = "AXIS_RULE_EASTER_OFF_DESC"
+	}
+	option = {
+		name = "ENABLED"
+		text = "AXIS_RULE_EASTER_ON"
+		desc = "AXIS_RULE_EASTER_ON_DESC"
+	}
+}
+
+COP_RULE_STANDALONE_DIPLO = {
+	name = "COP_RULE_STANDALONE_DIPLO_NAME"
+	group = "RULE_GROUP_AXIS_OVERHAUL"
+	icon = "GFX_decision_generic_operation"
+
+	default = {
+		name = "ENABLED"
+		text = "COP_RULE_STANDALONE_ON"
+		desc = "COP_RULE_STANDALONE_ON_DESC"
+	}
+	option = {
+		name = "BRIDGE_ONLY"
+		text = "COP_RULE_STANDALONE_BRIDGE"
+		desc = "COP_RULE_STANDALONE_BRIDGE_DESC"
+	}
+}

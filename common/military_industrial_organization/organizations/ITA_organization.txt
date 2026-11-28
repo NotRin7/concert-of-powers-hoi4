@@ -1,0 +1,3254 @@
+#####################
+
+###  ##  #  # # #  ## 
+ #  #  # ## # # # #   
+ #  #### # ## ##   #  
+ #  #  # #  # # #   # 
+ #  #  # #  # # # ## 
+
+ #################### 
+
+
+ITA_fiat_organization = {
+	include = generic_tank_organization
+	icon = GFX_idea_fiat
+	
+	allowed = {	
+		OR = {
+			tag = ITA 
+			AND = {
+				tag = GRE 
+				has_dlc = "Battle for the Bosporus"
+			}
+			AND = {
+				tag = BUL 
+				has_dlc = "Battle for the Bosporus"
+			}
+			AND = {
+				tag = ETH 
+				has_dlc = "By Blood Alone"
+			}
+			AND = {
+				tag = BRA
+				has_dlc = "Trial of Allegiance"
+			}
+		}
+	}
+
+	visible = {
+		IF = {
+			limit = { FROM = { original_tag = ETH } }
+			FROM = { has_country_flag = ETH_ITA_sends_army_designers }
+		}
+	}
+	
+	available = {
+		# When in a Foreign MIO, countries need to be at peace with original country
+		IF = {
+			limit = {
+				FROM = { NOT = { original_tag = ITA } }
+			}
+			FROM = { NOT = { has_war_with = ITA } }
+		}
+		ELSE = { #original_tag = ITA
+			FROM = {
+				controls_state = 158 #PIEMONT (Torino)
+			}
+			ITA_is_northern_designer = yes
+		}
+
+		IF = {
+			limit = { FROM = { original_tag = GRE } }
+			FROM = {
+				has_completed_focus = GRE_rapprochement_with_the_italians
+			}
+		}
+		IF = {
+			limit = { FROM = { original_tag = BUL } }
+			custom_trigger_tooltip = {
+				tooltip = has_invited_mio_tt
+				FROM = {
+					has_country_flag = has_invited_fiat_mio_flag
+				}
+			}
+			FROM = {
+				OR = {
+					is_subject = no
+					is_subject_of = ITA
+				}
+				#is_in_faction_with = ITA
+				NOT = { has_completed_focus = BUL_nationalization }
+			}
+		}
+		IF = {
+			limit = {
+				FROM = {
+					original_tag = BRA
+				}
+			}
+			FROM = {
+				has_completed_focus = BRA_italian_trucks
+			}
+		}
+	}
+	
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_tank_general_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+
+		visible = {
+			FROM = { original_tag = ITA }
+		}
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_simplified_suspension
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_crew_ergonomics
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_tracks
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_command_upgrades
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_standardized_components
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_tooling
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_mass_production
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_quality_improvements
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_defensive_equipment
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_long_barreled_guns
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_anti_tank_specialization
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_infantry_support_tanks
+		ai_will_do = {
+			base = 410
+		}
+	}
+}
+
+
+#####################
+
+ ## #  # ### ###   ## 
+#   #  #  #  #  # #   
+ #  ####  #  ###   #  
+  # #  #  #  #      # 
+##  #  # ### #    ##  
+ 
+#####################
+
+ITA_crda_organization = {
+	include = generic_battle_line_ship_organization
+	icon = GFX_idea_crda
+	
+	allowed = {	
+		OR = {
+			tag = ITA 
+			AND = {
+				tag = BUL 
+				has_dlc = "Battle for the Bosporus"
+			}
+			AND = {
+				tag = HUN 
+				has_dlc = "Gotterdammerung"
+			}
+		}
+	}
+	
+	available = {
+		# When in a Foreign MIO, countries need to be at peace with original country
+		IF = {
+			limit = {
+				FROM = { NOT = { original_tag = ITA } }
+			}
+			FROM = { NOT = { has_war_with = ITA } }
+		}
+		ELSE = { #original_tag = ITA
+			FROM = { controls_state = 736 } #LITORALE (Trieste) 
+			ITA_is_northern_designer = yes
+		}
+
+		IF = {
+			limit = { FROM = { original_tag = BUL } }
+			custom_trigger_tooltip = {
+				tooltip = has_invited_mio_tt
+				FROM = {
+					has_country_flag = has_invited_crda_mio_flag
+				}
+			}
+			FROM = {
+				OR = {
+					is_subject = no
+					is_subject_of = ITA
+				}
+				#is_in_faction_with = ITA
+				NOT = { has_completed_focus = BUL_nationalization }
+			}
+		}
+
+		IF = {
+			limit = {
+				FROM = { original_tag = HUN }
+			}
+			FROM = { controls_state = 736 } #LITORALE (Trieste) 
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_ship_capital_ship_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+
+		visible = {
+			FROM = {
+				original_tag = ITA
+			}
+		}
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_external_armor_belt
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_internal_armor_belt
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_hardened_critical_components
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_hydrodynamic_design
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_armor_design
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_anti_air_layout
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_secondary_battery_layout
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_gyro_stabilized_mounts
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_secondary_fire_director_control
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_combat_information_center
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_primary_battery_layout
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_super_heavy_shells
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_semi_armor_piercing_shells
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_velocity_guns
+		ai_will_do = {
+			base = 0
+		}
+	}
+}
+
+ITA_cantiere_oto_organization = {
+	include = generic_escort_ship_organization
+	icon = GFX_idea_ITA_oto
+	
+	allowed = {	
+		tag = ITA 
+	}
+	
+	available = {
+		FROM = {
+			controls_state = 158 #PIEDMONT (Genova)
+		}
+		ITA_is_northern_designer = yes
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_ship_screen_ship_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_submarine_hunters
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_speed_mine_hunting_equipment
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_hydrodynamic_design
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_fleet_escorts
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_anti_air_ships
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_escort_in_force
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_anti_air_layout
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_gyro_stabilized_mounts
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_anti_air_gun_mounting
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_mass_production
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_light_gun_mounting
+		ai_will_do = {
+			base = 450
+		}
+	}
+}
+
+ITA_navalmeccanica_organization = {
+	include = generic_refurbishment_repair_organization
+	icon = GFX_idea_ITA_navalmeccanica
+	
+	allowed = {	
+		tag = ITA 
+	}
+	
+	available = {
+		FROM = {
+			controls_state = 117 # CAMPAGNA (Napoli)	
+		}
+		ITA_is_southern_designer = yes
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_ship_screen_ship_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_modernize_the_mezzogiorno
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_heavy_armored_hull
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_isolated_firemains
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_counter_flooding_system
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_anti_torpedo_bulge
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_foam_fire_extinguishers
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_bulkhead_shoring_procedure
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_powered_steering
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_flooding_boundries
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_protected_pumps
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_scanners
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_velocity_guns
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_capital_destroyer_shells
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_deck_guns
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_naval_all_purpose_defense_systems
+		ai_will_do = {
+			base = 0
+		}
+	}
+} 
+
+ITA_cantiere_navale_di_ancona_organization = {
+	include = generic_raider_ship_organization
+	icon = GFX_idea_ITA_cantera_navale_di_ancona
+	
+	allowed = {	
+		tag = ITA 
+	}
+	
+	available = {
+		FROM = {
+			controls_state = 157 # ABRUZZO (Ancona)		
+		}
+		ITA_is_southern_designer = yes
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_ship_general_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_modernize_the_mezzogiorno
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_long_range_raiding
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_speed_raiding
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_diesel_powerplants
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_speed_operation_stores
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_speed_operation_stores_no_mtg
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_raiding_capital_ships
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_long_range_engagement_ethos
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_quality_optics
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_raider_escort_requirements
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_unescorted_raider_requirements
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_raiding_cruisers
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_raiding_submarines
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_spotting_tops
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_large_torpedo_banks
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_mass_produced_raiders
+		ai_will_do = {
+			base = 450
+		}
+	}
+}
+
+ITA_cantieri_navali_tosi_organization = {
+	include = generic_submarine_organization
+	icon = GFX_idea_ITA_cantieri_navali_tosi
+	
+	allowed = {	
+		tag = ITA 
+	}
+	
+	available = {
+		FROM = {
+			controls_state = 849 # PUGLIA (Taranto)
+			
+		}
+		ITA_is_southern_designer = yes
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_ship_submarine_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_modernize_the_mezzogiorno
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_long_range_raiding
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_decalin_fueled_torpedo
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_efficient_fuel_engines
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_highly_efficient_diesel_electric_propulsion_systems
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_powered_engines
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_open_cycle_propulsion
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_experimental_anechoic_tiles
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_torpedo_detonators
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_simplified_pressure_hull_design
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_periscope
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_emergency_main_ballast_tank_blow
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_radar_warning_receiver
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_crash_dive_flood_tanks
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_submarine_mass_production
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_sonar
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_deck_guns
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_large_torpedo_banks
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_capacity_mine_storage
+		ai_will_do = {
+			base = 1
+		}
+	}
+}
+
+
+
+###########################
+
+###  #    ##  #  # ###  ## 
+#  # #   #  # ## # #   #   
+###  #   #### # ## ##   #  
+#    #   #  # #  # #     # 
+#    ### #  # #  # ### ##  
+
+###########################
+
+
+ITA_macchi_organization = {
+	include = generic_light_aircraft_organization
+	icon = GFX_idea_macchi
+	
+	allowed = {	
+		OR = {
+			tag = ITA 
+			AND = {
+				tag = ETH 
+				has_dlc = "By Blood Alone"
+			}
+		}
+	}
+	
+	visible = {
+		IF = {
+			limit = { FROM = { original_tag = ETH } }
+			FROM = { has_country_flag = ETH_ITA_sends_air_designers }
+		}
+	}
+	
+	available = {
+		# When in a Foreign MIO, countries need to be at peace with original country
+		IF = {
+			limit = {
+				FROM = { NOT = { original_tag = ITA } }
+			}
+			FROM = { NOT = { has_war_with = ITA } }
+		}
+		ELSE = { #original_tag = ITA
+			FROM = {
+				controls_state = 159 #LOMBARDIA
+			}
+			ITA_is_northern_designer = yes
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_plane_fighter_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_expanded_production_facilities
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_fixed_tailwheels
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_removable_wings
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_liquid_cooled_engines
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_maritime_duties
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_aerodynamics
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_fuselage_ordinance_rack
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_ongoing_developmental_upgrades
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_heavier_airframe
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_maximum_wing_loads
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_gun_pods
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_multi_purpose_aircraft
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_fighter_specialization
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_close_air_support_specialization
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_flexible_design
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_fighter_expertise
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_close_air_support_expertise
+		ai_will_do = {
+			base = 1
+		}
+	}
+}
+
+ITA_savoia_marchetti_organization = {
+	include = generic_multi_role_aircraft_organization
+	icon = GFX_idea_savoia_marchetti
+	
+	allowed = {	
+		tag = ITA 
+	}
+	
+	available = {
+		FROM = {
+			controls_state = 159 #LOMBARDIA
+		}
+		ITA_is_northern_designer = yes
+	}
+
+	add_trait = {
+		token = ITA_mio_trait_air_race_pedigree
+		name = ITA_mio_trait_air_race_pedigree
+		icon = GFX_generic_mio_department_icon_plane_medium_engine
+		special_trait_background = yes
+		
+		position = { x=7 y=0 }  
+		#relative_position_id = generic_mio_trait_narrow_build
+		
+		#any_parent = { generic_mio_trait_narrow_build }
+		
+		limit_to_equipment_type = { mio_cat_eq_all_medium_plane }
+		equipment_bonus = {
+			maximum_speed = 0.05
+			air_range = 0.15
+		}
+	
+		ai_will_do = {
+			base = 490
+		}
+	}
+
+	add_trait = {
+		token = ITA_mio_trait_special_aerotorpedoes_unit
+		name = ITA_mio_trait_special_aerotorpedoes_unit
+		icon = GFX_generic_mio_trait_icon_torpedo_attack
+		special_trait_background = yes
+		
+		position = { x=1 y=0 }  
+		relative_position_id = ITA_mio_trait_air_race_pedigree
+		
+		#any_parent = { generic_mio_trait_narrow_build }
+		
+		limit_to_equipment_type = { mio_cat_eq_all_medium_plane }
+		equipment_bonus = {
+			naval_strike_attack = 0.15
+		}
+	
+		ai_will_do = {
+			base = 500
+		}
+	}
+
+	add_trait = {
+		token = ITA_mio_trait_remote_operated
+		name = ITA_mio_trait_remote_operated
+		icon = GFX_generic_mio_trait_icon_build_cost_ic
+		special_trait_background = yes
+		
+		position = { x=3 y=0 }  
+		relative_position_id = generic_mio_trait_bomber_specialization
+		available = {
+			FROM = { has_tech = experimental_rockets }
+		}
+		
+		#any_parent = { generic_mio_trait_narrow_build }
+		
+		limit_to_equipment_type = { mio_cat_eq_all_small_plane }
+		equipment_bonus = {
+			reliability = 0.1
+		}
+		production_bonus = {
+			production_cost_factor = -0.1
+		}
+	
+		ai_will_do = {
+			base = 1
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_plane_general_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_armored_cockpit
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_escort_designs
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_light_airframe
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_medium_airframe
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_hardened_frames
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_belly_shackles
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_oversized_propeller
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_variable_pitch_propellers
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_upgraded_air_air_weapons
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_reinforced_wing_hardpoints
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_transport_duties
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_upgraded_engines
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_not_enough_guns_never_enough_guns
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_lengthened_wings
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_bubble_canopy
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_fighter_specialization
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_bomber_specialization
+		ai_will_do = {
+			base = 1
+		}
+	}
+}
+
+ITA_caproni_organization = {
+	include = generic_cas_aircraft_organization
+	icon = GFX_idea_caproni
+	
+	allowed = {	 
+		OR = {
+			tag = ITA 
+			AND = {
+				tag = ETH 
+				has_dlc = "By Blood Alone"
+			}
+		}
+	}
+
+	visible = {
+		IF = {
+			limit = { FROM = { original_tag = ETH } }
+			FROM = { has_country_flag = ETH_ITA_sends_air_designers }
+		}
+	}
+	
+	available = {
+		# When in a Foreign MIO, countries need to be at peace with original country
+		IF = {
+			limit = {
+				FROM = { NOT = { original_tag = ITA } }
+			}
+			FROM = { NOT = { has_war_with = ITA } }
+		}
+		ELSE = { #original_tag = ITA
+			FROM = {
+				controls_state = 159 #LOMBARDIA
+			}
+			ITA_is_northern_designer = yes
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_plane_cas_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_selectional_construction
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_low_altitude_attacks
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_canopies_and_firewalls
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_automatic_pull_out
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_integrated_armor_designs
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_gull_wings
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_reinforced_wings
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_heavily_armed_aircraft
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_air_brakes
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_wingborne_fuel_tanks
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_bombs
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_rockets
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_heat_bombs
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_cluster_bombs
+		ai_will_do = {
+			base = 450
+		}
+	}
+}
+
+ITA_piaggio_organization = {
+	include = generic_heavy_aircraft_organization
+	icon = GFX_idea_piaggio
+	
+	allowed = {	 
+		tag = ITA 
+	}
+	
+	available = {
+		FROM = {
+			controls_state = 158 #PIEMONTE
+		}
+		ITA_is_northern_designer = yes
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_plane_heavy_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_reinforced_frames
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_standardized_alloys
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_transport_conversions
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_drop_hammer_alloy_straining
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_refined_secondary_aluminium
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_quality_aluminium_alloys
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_pressurized_cockpit
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_turbochargers
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_extended_rear_fuselage
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_auto_levelled_bombsights
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_air_deployed_sonobuoys
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_cockpit_controlled_remote_gun_turrets
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_flying_fortress
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_instruments
+		ai_will_do = {
+			base = 0
+		}
+	}
+}
+
+ITA_imam_organization = {
+	include = generic_medium_aircraft_organization
+	icon = GFX_idea_ITA_imam
+	
+	allowed = {	
+		OR = {
+			tag = ITA 
+			AND = {
+				tag = ETH 
+				has_dlc = "By Blood Alone"
+			}
+		}
+	}
+
+	visible = {
+		IF = {
+			limit = { FROM = { original_tag = ETH } }
+			FROM = { has_country_flag = ETH_ITA_sends_air_designers }
+		}
+	}
+	
+	available = {
+		# When in a Foreign MIO, countries need to be at peace with original country
+		IF = {
+			limit = {
+				FROM = { NOT = { original_tag = ITA } }
+			}
+			FROM = { NOT = { has_war_with = ITA } }
+		}
+		ELSE = { #original_tag = ITA
+			FROM = {
+				controls_state = 117 #CAMPANIA (Napoli)
+			}
+			ITA_is_southern_designer = yes
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_plane_medium_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_modernize_the_mezzogiorno
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_narrow_build
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_mixed_material_construction
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_multi_role_transport
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_refined_engines
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_twin_tail
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_reinforced_wing_braces
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_expanded_cockpit
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_metal_nose_replacement
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_extra_machine_guns
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_streamlined_fuselage
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_adaptable_build
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_heavy_fighter_specialization
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_tactical_bomber_specialization
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_skip_bombing
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_frequency_direction_finding
+		ai_will_do = {
+			base = 1
+		}
+	}
+}
+
+ITA_crda_cant_organization = {
+	include = generic_naval_aircraft_organization
+	icon = GFX_idea_ITA_crda_cant
+	
+	allowed = {	 
+		tag = ITA 
+	}
+	
+	available = {
+		FROM = {
+			controls_state = 736 #LITORALE (Trieste)
+		}
+		ITA_is_southern_designer = yes
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_plane_naval_bomber_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_navigation_equipment
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_patrol_fuel_tanks
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_internal_torpedo_mountings
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_speed_torpedo_release
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_reinforced_fuselage
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_agility_wing_design
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_strength_wing_design
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_high_capacity_ammunition_stores
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_larger_bomb_loads
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_air_cooled_engines
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_multi_stage_super_charger
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_water_injection
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_advanced_materials
+		ai_will_do = {
+			base = 410
+		}
+	}
+}
+
+ITA_fiat_aviazione_organization = {
+	include = generic_range_focused_aircraft_organization
+	icon = GFX_idea_ITA_fiat_aviazione
+
+
+	
+	allowed = {	 
+		OR = {
+			tag = ITA
+			AND = {
+				tag = BRA
+				has_dlc = "Trial of Allegiance"
+			}
+		} 
+	}
+	
+	available = {
+		IF = {
+			limit = {
+				FROM = { NOT = { original_tag = ITA } }
+			}
+			FROM = { NOT = { has_war_with = ITA } }
+		}
+		ELSE = {
+			FROM = {
+				controls_state = 158 #PIEDMONT (Torino)
+			}
+			ITA_is_northern_designer = yes
+		}
+
+		IF = {
+			limit = { FROM = { original_tag = BRA } }
+			FROM = { 
+				has_completed_focus = BRA_italian_aircraft
+			} 
+		}		
+	}
+	
+	initial_trait = {
+		equipment_bonus = {
+			naval_strike_attack = -0.1
+			maximum_speed = 0.1
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_extra_cargo_doors
+
+		position = { x=8 y=0 }
+	
+		ai_will_do = {
+			base = 500
+		}
+	}
+
+	add_trait = {
+		token = ITA_mio_trait_high_altitude_fighter_development
+		name = ITA_mio_trait_high_altitude_fighter_development
+		icon = GFX_generic_mio_trait_icon_air_agility
+		special_trait_background = yes
+		
+		position = { x=0 y=1 }  
+		relative_position_id = generic_mio_trait_low_drag_wings
+		
+		any_parent = { generic_mio_trait_low_drag_wings }
+		
+		limit_to_equipment_type = { mio_cat_eq_all_small_plane }
+		equipment_bonus = {
+			air_agility = 0.05
+			air_attack = 0.03
+		}
+	
+		ai_will_do = {
+			base = 460
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_plane_general_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+
+		visible = {
+			FROM = { original_tag = ITA }
+		}
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 390
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_large_rudders_and_flaps
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_variable_dihedral
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_capacity_ammunition
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_air_frame_strength
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_glider_hook_modifications
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_production_techniques
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_low_drag_wings
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_strafing_techniques
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_long_range_modifications
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_anti_interception_tactics
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_explosive_payload
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_long_range_fighters
+		ai_will_do = {
+			base = 400
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_heavy_fighters
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_tactical_bombers
+		ai_will_do = {
+			base = 1
+		}
+	}
+}
+
+
+
+################################### 
+
+#   #  ##  ### ### ###  ### ### #   
+## ## #  #  #  #   #  #  #  #   #   
+# # # ####  #  ##  ###   #  ##  #   
+#   # #  #  #  #   #  #  #  #   #   
+#   # #  #  #  ### #  # ### ### ### 
+
+
+###################################
+
+ITA_beretta_organization = {
+	include = generic_infantry_equipment_organization
+	icon = GFX_idea_beretta
+
+	allowed = {	 
+		OR = {
+			tag = ITA 
+			AND = {
+				tag = ETH
+				has_dlc = "By Blood Alone"
+			}
+		}
+	}
+
+	visible = {
+		IF = {
+			limit = { FROM = { original_tag = ETH } }
+			FROM = { has_country_flag = ETH_ITA_sends_army_designers }
+		}
+	}
+
+	available = {
+		# When in a Foreign MIO, countries need to be at peace with original country
+		IF = {
+			limit = {
+				FROM = { NOT = { original_tag = ITA } }
+			}
+			FROM = { NOT = { has_war_with = ITA } }
+		}
+		ELSE = { #original_tag = ITA
+			FROM = {
+				controls_state = 159 #LOMBARDIA	
+			}
+			ITA_is_northern_designer = yes
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_infantry_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_drum_pattern_sights
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_reinforced_stocks
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_bolt_action
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_semi_auto
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_medium_machineguns
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_barrel_forging
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_mass_rifle_production
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_quality_materials
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_small_arms_bullet_design
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_armor_piercing_rounds
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_heavy_anti_armor_ammunition
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_vehicle_mounted_capabilities
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_rubber_cushioned_buttpad
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_anti_vechicle_land_mines
+		ai_will_do = {
+			base = 1
+		}
+	}
+}
+
+ITA_lancia_organization = {
+	include = generic_motorized_mechanized_organization
+	icon = GFX_idea_lancia
+	
+	allowed = {	 
+		OR = {
+			tag = ITA 
+			AND = {
+				tag = BUL 
+				has_dlc = "Battle for the Bosporus"
+			}
+		}
+	}
+	
+	available = {
+		# When in a Foreign MIO, countries need to be at peace with original country
+		IF = {
+			limit = {
+				FROM = { NOT = { original_tag = ITA } }
+			}
+			FROM = { NOT = { has_war_with = ITA } }
+		}
+		ELSE = { #original_tag = ITA
+			FROM = { controls_state = 159 } #LOMBARDIA
+			ITA_is_northern_designer = yes
+		}
+		
+		IF = {
+			limit = { FROM = { original_tag = BUL } }
+			custom_trigger_tooltip = {
+				tooltip = has_invited_mio_tt
+				FROM = {
+					has_country_flag = has_invited_lancia_mio_flag
+				}
+			}
+			FROM = {
+				OR = {
+					is_subject = no
+					is_subject_of = ITA
+				}
+				#is_in_faction_with = ITA
+				NOT = { has_completed_focus = BUL_nationalization }
+			}
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_motorized_mechanized_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_composite_cargo_bed
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_steel_cargo_bed
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_all_wheel_drive
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_attached_wood_gas_generator
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_powered_engine
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_medium_machinegun_mounts
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_armored_pulpit_mount
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_artillery_racks
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_heavy_machinegun_mount
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_mounted_light_anti_tank_gun
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_open_chassi
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_closed_chassi
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_bulletproof_panels
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_light_flame_projectors
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_land_mine_racks
+		ai_will_do = {
+			base = 410
+		}
+	}
+}
+
+ITA_breda_organization = {
+	include = generic_artillery_organization
+	icon = GFX_idea_breda
+	allowed = {	 
+		OR = {
+			tag = ITA 
+			AND = {
+				tag = ETH
+				has_dlc = "By Blood Alone"
+			}
+		}
+	}
+
+	visible = {
+		IF = {
+			limit = { FROM = { original_tag = ETH } }
+			FROM = { has_country_flag = ETH_ITA_sends_army_designers }
+		}
+	}
+	
+	available = {
+		# When in a Foreign MIO, countries need to be at peace with original country
+		IF = {
+			limit = {
+				FROM = { NOT = { original_tag = ITA } }
+			}
+			FROM = { NOT = { has_war_with = ITA } }
+		}
+		ELSE = { #original_tag = ITA
+			FROM = {
+				controls_state = 159 #LOMBARDIA
+			}
+			ITA_is_northern_designer = yes
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_artillery_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_mobile_limbers
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_stable_platforms
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_hydraulic_recoil_system
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_direct_fire_targeting
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_anti_air_targeting
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_trajectory_calculations
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_sliding_breech_block
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_rapid_fire
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_barrel_forging
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_big_guns
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_gun_mass_production
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_super_charges
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_light_weight_barrels
+		ai_will_do = {
+			base = 420
+		}
+	}
+}
+
+ITA_brescia_arsenal_organization = {
+	include = generic_support_equipment_organization
+	icon = GFX_idea_ITA_brescia_arsenal
+	
+	allowed = {	 
+		tag = ITA
+	}
+	
+	available = {
+		FROM = {
+			controls_state = 159 #LOMBARDIA
+		}
+		ITA_is_northern_designer = yes
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_industrialization_program
+		name = ITA_new_industrialization_program
+		icon = GFX_generic_mio_department_icon_infantry_production
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_industrialization_program
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.1
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_material_recycling
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_scrap_melting
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_quality_material_blend
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_mass_production
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_research_program
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_efficient_scale_up
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_private_scientists_program
+		ai_will_do = {
+			base = 500
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_private_tenders
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_anti_tank_rifle
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_single_shot_man_portable_anti_tank_system
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_small_sidearms
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_light_mortar
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_pontoons
+		ai_will_do = {
+			base = 420
+		}
+	}
+}
+
+ITA_officine_meccaniche_organization = {
+	include = generic_motorized_mechanized_organization
+	icon = GFX_idea_ITA_officine_meccaniche
+	
+	allowed = {
+		original_tag = ITA
+		has_dlc = "By Blood Alone"
+	}
+	
+	available = {
+		FROM = {
+			has_completed_focus = ITA_new_ricostruzione_industriale
+		}
+	}
+
+	equipment_type = {
+		motorized_equipment
+		mechanized_equipment
+		motorized_rocket_equipment
+		train_equipment
+	}
+	
+	research_categories = {
+		mio_cat_tech_all_motorized_mechanized
+		train_equipment
+	}
+
+	initial_trait = {
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.15
+		}
+	}
+
+	#research_bonus = 0.2 #Intended to be a total of 20% Research for the MIO at start
+
+	override_trait = { #Traits with no limits in the archetype need the limit to exclude the additional equipment in this MIO (train)
+		token = generic_mio_trait_medium_machinegun_mounts
+
+		limit_to_equipment_type = {
+			motorized_equipment
+			mechanized_equipment
+			motorized_rocket_equipment
+		}
+	
+		ai_will_do = {
+			base = 450
+		}
+	}
+
+	override_trait = { #Traits with no limits in the archetype need the limit to exclude the additional equipment in this MIO (train)
+		token = generic_mio_trait_armored_pulpit_mount
+
+		limit_to_equipment_type = {
+			motorized_equipment
+			mechanized_equipment
+			motorized_rocket_equipment
+		}
+	
+		ai_will_do = {
+			base = 440
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_ricostruzione_iundustriale_motorized
+		name = ITA_new_ricostruzione_industriale_motorized
+		icon = GFX_generic_mio_department_icon_motorized_production
+		special_trait_background = yes
+
+		position = { x=1 y=0 }
+		relative_position_id = generic_mio_trait_steel_cargo_bed
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_ricostruzione_industriale
+			}
+		}
+
+		limit_to_equipment_type = {
+			motorized_equipment
+			motorized_rocket_equipment
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.05
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 500
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_ricostruzione_iundustriale_mechanized
+		name = ITA_new_ricostruzione_industriale_mechanized
+		icon = GFX_generic_mio_department_icon_mechanized_production
+		special_trait_background = yes
+
+		position = { x=-1 y=0 }
+		relative_position_id = generic_mio_trait_open_chassi
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_ricostruzione_industriale
+			}
+		}
+
+		limit_to_equipment_type = {
+			mechanized_equipment
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.05
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 490
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_ricostruzione_iundustriale_train
+		name = ITA_new_ricostruzione_industriale_train
+		icon = GFX_military_industrial_organization_train
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_ricostruzione_industriale
+			}
+		}
+
+		limit_to_equipment_type = {
+			train_equipment
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.05
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.1
+		}
+	
+		ai_will_do = {
+			base = 1
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_composite_cargo_bed
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_steel_cargo_bed
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_all_wheel_drive
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_attached_wood_gas_generator
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_high_powered_engine
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_advanced_artillery_racks
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_heavy_machinegun_mount
+		ai_will_do = {
+			base = 430
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_mounted_light_anti_tank_gun
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_open_chassi
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_closed_chassi
+		ai_will_do = {
+			base = 420
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_bulletproof_panels
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_light_flame_projectors
+		ai_will_do = {
+			base = 400
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_land_mine_racks
+		ai_will_do = {
+			base = 1
+		}
+	}
+}
+
+ITA_ansaldo_train_organization = {
+	include = generic_train_organization
+	icon = GFX_idea_AUS_ansaldo
+	allowed = {
+		original_tag = ITA
+	}
+
+	equipment_type = { train_equipment railway_gun_equipment support_equipment armor }
+	research_categories = { train_tech support_tech }
+
+	tree_header_text = {
+		text = mio_header_tank_production
+		x = 0.11
+	}
+
+	tree_header_text = {
+		text = mio_header_design_and_production
+		x = 5
+	}
+
+	tree_header_text = {
+		text = mio_header_support
+		x = 2
+	}
+
+	tree_header_text = {
+		text = mio_header_weapons
+		x = 8
+	}
+
+	initial_trait = {
+		name = generic_mio_initial_trait_generic_train_manufacturer
+		limit_to_equipment_type = { 
+			train_equipment 
+			#support_equipment
+		}
+
+		production_bonus = {
+			production_efficiency_cap_factor = 0.03
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0 #5%
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_material_improvements
+
+		position = { x=4 y=0 }
+	
+		ai_will_do = {
+			base = 420
+		}
+	}
+
+	override_trait = {
+		token = generic_mio_trait_joint_stock_scheme
+
+		position = { x=6 y=0 }
+	
+		ai_will_do = {
+			base = 500
+		}
+	}
+
+	
+	# override_trait = {
+	# 	token = generic_mio_trait_improved_wagon_design
+	#
+	# 	position = { x=-2 y=1 }
+	# 	relative_position_id = generic_mio_trait_improved_axle_fitting
+	# }
+
+	add_trait = {
+		token = generic_mio_trait_compulsory_tank_designer
+		name = generic_mio_trait_compulsory_tank_designer
+		icon = GFX_generic_mio_department_icon_tank_general_production
+		special_trait_background = yes
+
+		position = { x=0 y=0 }
+
+		visible = {
+			FROM = { 
+				original_tag = ITA
+			}
+		}
+
+		available = {
+			FROM = {
+				has_completed_focus = ITA_self_propelled_guns
+			}
+		}
+
+		limit_to_equipment_type = { armor }
+
+		equipment_bonus = {
+			maximum_speed = 0.05
+			reliability = -0.05
+			armor_value = 0.05
+		}
+
+		production_bonus = {
+			production_efficiency_gain_factor = 0.02
+		}
+	
+		ai_will_do = {
+			base = 1
+		}
+	}
+
+	add_trait = {
+		token = generic_mio_trait_off_the_board_designs
+		name = generic_mio_trait_off_the_board_designs
+		icon = GFX_generic_mio_department_icon_tank_general_line_efficiency
+		special_trait_background = yes
+
+		position = { x=0 y=1 }
+		relative_position_id = generic_mio_trait_compulsory_tank_designer
+
+		visible = {
+			FROM = { 
+				original_tag = ITA
+			}
+		}
+
+		all_parents = { generic_mio_trait_compulsory_tank_designer }
+
+		limit_to_equipment_type = { armor }
+
+		production_bonus = {
+			production_capacity_factor = 0.03
+			production_efficiency_gain_factor = 0.03
+		}
+	
+		ai_will_do = {
+			base = 1
+		}
+	}
+
+	add_trait = {
+		token = generic_mio_trait_armor_improvements
+		name = generic_mio_trait_armor_improvements
+		icon = GFX_generic_mio_department_icon_tank_general_armor
+		special_trait_background = yes
+
+		position = { x=0 y=1 }
+		relative_position_id = generic_mio_trait_off_the_board_designs
+
+		visible = {
+			FROM = { 
+				original_tag = ITA
+			}
+		}
+
+		all_parents = { generic_mio_trait_off_the_board_designs }
+
+		limit_to_equipment_type = { armor }
+
+		equipment_bonus = {
+			defense = 0.05
+			armor_value = 0.05
+		}
+	
+		ai_will_do = {
+			base = 1
+		}
+	}
+
+	add_trait = {
+		token = generic_mio_trait_improved_tracks
+		name = generic_mio_trait_improved_tracks
+		icon = GFX_generic_mio_department_icon_tank_general_engine
+		special_trait_background = yes
+
+		position = { x=0 y=1 }
+		relative_position_id = generic_mio_trait_armor_improvements
+
+		visible = {
+			FROM = { 
+				original_tag = ITA
+			}
+		}
+
+		all_parents = { generic_mio_trait_armor_improvements }
+
+		limit_to_equipment_type = { armor }
+
+		equipment_bonus = {
+			maximum_speed = 0.05
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.02
+		}
+	
+		ai_will_do = {
+			base = 1
+		}
+	}
+
+	add_trait = {
+		token = generic_mio_trait_additional_anti_aircraft_machine_guns
+		name =  generic_mio_trait_additional_anti_aircraft_machine_guns
+		icon = GFX_generic_mio_department_icon_tank_general_aa
+		special_trait_background = yes
+
+		position = { x=0 y=1 }
+		relative_position_id = generic_mio_trait_improved_tracks
+
+		visible = {
+			FROM = { 
+				original_tag = ITA
+			}
+		}
+
+		all_parents = { generic_mio_trait_improved_tracks }
+
+		limit_to_equipment_type = { armor }
+
+		equipment_bonus = {
+			defense = 0.05
+			air_attack = 0.10
+		}
+	
+		ai_will_do = {
+			base = 1
+		}
+	}
+
+	add_trait = { 
+		token = ITA_mio_trait_new_ricostruzione_iundustriale
+		name = ITA_new_ricostruzione_industriale
+		icon = GFX_military_industrial_organization_train
+		special_trait_background = yes
+
+		position = { x=9 y=0 }
+		
+		available = {
+			FROM = {
+				has_completed_focus = ITA_new_ricostruzione_industriale
+				has_completed_focus = ITA_strengthen_northern_industry
+			}
+		}
+
+		limit_to_equipment_type = {
+			train_equipment armor
+		}
+
+		organization_modifier = {
+			military_industrial_organization_research_bonus = 0.10
+		}
+
+		production_bonus = {
+			production_capacity_factor = 0.10
+		}
+	
+		ai_will_do = {
+			base = 400
+		}
+	}
+
+	override_trait = {
+		token = generic_rapid_production_upscaling
+		ai_will_do = {
+			base = 490
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_additional_flak_wagons
+		ai_will_do = {
+			base = 410
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_axle_fitting
+		ai_will_do = {
+			base = 480
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_wagon_design
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_loading
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = CZE_mio_trait_minimalist_wagon_design
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_ugly_ducklings
+		ai_will_do = {
+			base = 460
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_armor_plating
+		ai_will_do = {
+			base = 0
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_simplified_rail_carrier
+		ai_will_do = {
+			base = 470
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_improved_barrel_lining
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_quick_design_turnarounds
+		ai_will_do = {
+			base = 450
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_salavage_destoryed_locomotives
+		ai_will_do = {
+			base = 1
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_train_production_at_scale
+		ai_will_do = {
+			base = 440
+		}
+	}
+	override_trait = {
+		token = generic_mio_trait_machine_assembly
+		ai_will_do = {
+			base = 430
+		}
+	}
+}

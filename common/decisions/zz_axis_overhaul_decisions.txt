@@ -1,0 +1,888 @@
+GER_polycracy_category = {
+
+	GER_poly_empower_generalstab = {
+		icon = GFX_ger_fac_wehrmacht
+		cost = 40
+		days_re_enable = 90
+
+		complete_effect = {
+			add_to_variable = { ger_weh_inf = 10 }
+			add_to_variable = { ger_ss_inf = -5 }
+			add_to_variable = { ger_sa_inf = -5 }
+			add_to_variable = { ger_weh_loy = 8 }
+			add_to_variable = { ger_ss_loy = -5 }
+			army_experience = 25
+			ger_recalc_polycracy_modifiers = yes
+		}
+
+		ai_will_do = { factor = 15 }
+	}
+
+	GER_poly_expand_waffen_ss = {
+		icon = GFX_ger_fac_ss
+		cost = 50
+		days_re_enable = 120
+
+		available = {
+			has_manpower > 15000
+			64 = { is_controlled_by = ROOT }
+		}
+
+		complete_effect = {
+			add_to_variable = { ger_ss_inf = 10 }
+			add_to_variable = { ger_weh_inf = -5 }
+			add_to_variable = { ger_nsdap_inf = -5 }
+			add_to_variable = { ger_ss_loy = 5 }
+			add_to_variable = { ger_weh_loy = -8 }
+			if = {
+				limit = { NOT = { has_template = "Waffen-SS Panzerverband" } }
+				division_template = {
+					name = "Waffen-SS Panzerverband"
+					division_names_group = GER_Arm_01
+					priority = 2
+					regiments = {
+						medium_armor = { x = 0 y = 0 }
+						medium_armor = { x = 0 y = 1 }
+						medium_armor = { x = 0 y = 2 }
+						medium_armor = { x = 0 y = 3 }
+						motorized = { x = 1 y = 0 }
+						motorized = { x = 1 y = 1 }
+						motorized = { x = 1 y = 2 }
+						motorized = { x = 1 y = 3 }
+						mot_artillery_brigade = { x = 2 y = 0 }
+					}
+					support = {
+						engineer = { x = 0 y = 0 }
+						logistics_company = { x = 0 y = 1 }
+						anti_air = { x = 0 y = 2 }
+					}
+				}
+			}
+			64 = {
+				create_unit = {
+					division = "division_template = \"Waffen-SS Panzerverband\" start_experience_factor = 0.70"
+					owner = ROOT
+				}
+			}
+			ger_recalc_polycracy_modifiers = yes
+		}
+
+		ai_will_do = { factor = 12 }
+	}
+
+	GER_poly_rsha_foreign_legions = {
+		icon = GFX_ger_fac_ss
+		cost = 50
+		days_re_enable = 180
+
+		available = {
+			OR = {
+				has_war_with = SOV
+				has_war_with = ENG
+			}
+		}
+
+		complete_effect = {
+			add_manpower = 60000
+			add_war_support = 0.03
+			add_to_variable = { ger_ss_inf = 6 }
+			add_to_variable = { ger_weh_inf = -3 }
+			add_to_variable = { ger_speer_inf = -3 }
+			ger_recalc_polycracy_modifiers = yes
+		}
+
+		ai_will_do = { factor = 20 }
+	}
+
+	GER_poly_bormann_gauleiter_decree = {
+		icon = GFX_ger_fac_nsdap
+		cost = 35
+		days_re_enable = 90
+
+		complete_effect = {
+			add_stability = 0.05
+			add_war_support = 0.05
+			add_to_variable = { ger_nsdap_inf = 10 }
+			add_to_variable = { ger_speer_inf = -5 }
+			add_to_variable = { ger_weh_inf = -5 }
+			add_to_variable = { ger_nsdap_loy = 8 }
+			add_to_variable = { ger_speer_loy = -4 }
+			ger_recalc_polycracy_modifiers = yes
+		}
+
+		ai_will_do = { factor = 8 }
+	}
+
+	GER_poly_sa_wehrertuechtigung = {
+		icon = GFX_ger_fac_sa
+		cost = 45
+		days_re_enable = 120
+
+		available = {
+			64 = { is_controlled_by = ROOT }
+		}
+
+		complete_effect = {
+			add_to_variable = { ger_sa_inf = 12 }
+			add_to_variable = { ger_ss_inf = -6 }
+			add_to_variable = { ger_weh_inf = -6 }
+			add_to_variable = { ger_sa_loy = 10 }
+			add_to_variable = { ger_ss_loy = -5 }
+			add_to_variable = { ger_weh_loy = -5 }
+			if = {
+				limit = { NOT = { has_country_flag = ger_sa_feldherrnhalle_formed } }
+				set_country_flag = ger_sa_feldherrnhalle_formed
+				division_template = {
+					name = "SA-Sturm-Korps"
+					division_names_group = GER_Inf_01
+					priority = 2
+					regiments = {
+						motorized = { x = 0 y = 0 }
+						motorized = { x = 0 y = 1 }
+						motorized = { x = 0 y = 2 }
+						motorized = { x = 1 y = 0 }
+						motorized = { x = 1 y = 1 }
+						motorized = { x = 1 y = 2 }
+						mot_artillery_brigade = { x = 2 y = 0 }
+						mot_artillery_brigade = { x = 2 y = 1 }
+					}
+					support = {
+						engineer = { x = 0 y = 0 }
+						anti_air = { x = 0 y = 1 }
+					}
+				}
+				64 = {
+					create_unit = {
+						division = "division_template = \"SA-Sturm-Korps\" start_experience_factor = 0.65"
+						owner = ROOT
+					}
+				}
+			}
+			ger_recalc_polycracy_modifiers = yes
+		}
+
+		ai_will_do = { factor = 4 }
+	}
+
+	GER_poly_sa_second_revolution = {
+		icon = GFX_ger_fac_sa
+		fire_only_once = yes
+		cost = 100
+
+		visible = {
+			check_variable = { ger_sa_inf > 24 }
+		}
+
+		available = {
+			check_variable = { ger_sa_inf > 44 }
+			has_template = "SA-Sturm-Korps"
+			64 = { is_controlled_by = ROOT }
+		}
+
+		complete_effect = {
+			add_stability = -0.05
+			add_war_support = 0.10
+			add_to_variable = { ger_sa_inf = 15 }
+			add_to_variable = { ger_ss_inf = -10 }
+			add_to_variable = { ger_weh_inf = -5 }
+			add_to_variable = { ger_sa_loy = 25 }
+			64 = {
+				create_unit = {
+					division = "division_template = \"SA-Sturm-Korps\" start_experience_factor = 0.75"
+					owner = ROOT
+				}
+				create_unit = {
+					division = "division_template = \"SA-Sturm-Korps\" start_experience_factor = 0.75"
+					owner = ROOT
+				}
+			}
+			ger_recalc_polycracy_modifiers = yes
+		}
+
+		ai_will_do = { factor = 0 }
+	}
+
+	GER_poly_speer_ruestungswunder = {
+		icon = GFX_ger_fac_speer
+		cost = 60
+		days_re_enable = 120
+
+		complete_effect = {
+			add_to_variable = { ger_speer_inf = 12 }
+			add_to_variable = { ger_nsdap_inf = -6 }
+			add_to_variable = { ger_sa_inf = -6 }
+			add_to_variable = { ger_speer_loy = 10 }
+			add_to_variable = { ger_nsdap_loy = -6 }
+			ger_recalc_polycracy_modifiers = yes
+			country_event = { id = axis_overhaul.2 hours = 0 }
+		}
+
+		ai_will_do = { factor = 25 }
+	}
+
+	GER_poly_fuehrer_arbitration = {
+		icon = GFX_ger_fac_nsdap
+		cost = 50
+		days_re_enable = 150
+
+		complete_effect = {
+			country_event = { id = axis_overhaul.1 hours = 0 }
+		}
+
+		ai_will_do = { factor = 10 }
+	}
+}
+
+GER_pve_reichsordnung_cat = {
+
+	GER_axis_establish_ordensstaat_burgund = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 75
+
+		visible = {
+			has_government = fascism
+			OR = {
+				check_variable = { ger_ss_inf > 19 }
+				has_completed_focus = GER_form_the_reichskommissariats
+			}
+		}
+
+		available = {
+			is_subject = no
+			OCC = { exists = no }
+			18 = { is_controlled_by_ROOT_or_subject = yes }
+			27 = { is_controlled_by_ROOT_or_subject = yes }
+			20 = { is_controlled_by_ROOT_or_subject = yes }
+			785 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 18 state = 20 state = 27 state = 785 }
+		}
+
+		complete_effect = {
+			set_country_flag = GER_axis_burgund_created
+			every_state = {
+				limit = {
+					OR = { state = 18 state = 20 state = 27 state = 785 }
+					is_controlled_by_ROOT_or_subject = yes
+				}
+				add_core_of = OCC
+				transfer_state_to = OCC
+				set_compliance = 65
+			}
+			if = {
+				limit = { 845 = { is_controlled_by_ROOT_or_subject = yes owner = { NOT = { original_tag = FRA } } } }
+				845 = { add_core_of = OCC transfer_state_to = OCC }
+			}
+			set_autonomy = { target = OCC autonomy_state = autonomy_integrated_puppet }
+			OCC = {
+				set_cosmetic_tag = OCC_SS_ORDENSSTAAT_BURGUND
+				set_politics = { ruling_party = fascism elections_allowed = no }
+				set_popularities = { fascism = 100 }
+				create_country_leader = {
+					name = "Theodor Eicke"
+					picture = GFX_portrait_GER_heinrich_himmler
+					expire = "1965.1.1"
+					ideology = nazism
+					traits = { GER_reichskommissar_trait }
+				}
+				inherit_technology = GER
+				add_manpower = 45000
+				add_offsite_building = { type = arms_factory level = 3 }
+				add_offsite_building = { type = industrial_complex level = 2 }
+			}
+			if = {
+				limit = { is_faction_leader = yes OCC = { NOT = { is_in_faction_with = ROOT } } }
+				add_to_faction = OCC
+			}
+			country_event = { id = axis_overhaul.3 hours = 0 }
+		}
+
+		ai_will_do = { factor = 0 }
+	}
+
+	GER_axis_british_isles_settlement = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 75
+
+		visible = {
+			OR = {
+				126 = { is_controlled_by_ROOT_or_subject = yes }
+				ENG = { has_capitulated = yes }
+			}
+		}
+
+		available = {
+			126 = { is_controlled_by_ROOT_or_subject = yes }
+			125 = { is_controlled_by_ROOT_or_subject = yes }
+			127 = { is_controlled_by_ROOT_or_subject = yes }
+			OR = {
+				126 = { is_owned_by = ROOT }
+				ENG = { has_capitulated = yes }
+				ENG = { exists = no }
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 126 state = 125 state = 127 }
+		}
+
+		complete_effect = {
+			add_political_power = 100
+			add_stability = 0.05
+			58 = {
+				if = {
+					limit = { is_owned_and_controlled_by = ROOT }
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				}
+			}
+			126 = { set_compliance = 75 set_resistance = 0 }
+			125 = { set_compliance = 75 set_resistance = 0 }
+			127 = { set_compliance = 75 set_resistance = 0 }
+		}
+
+		ai_will_do = { factor = 25 }
+	}
+
+	GER_axis_middle_east_oil_pact = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 60
+
+		visible = {
+			OR = {
+				IRQ = { exists = yes NOT = { has_war_with = ROOT } }
+				PER = { exists = yes NOT = { has_war_with = ROOT } }
+			}
+		}
+
+		available = {
+			OR = {
+				453 = { is_controlled_by_ROOT_or_subject = yes }
+				447 = { controller = { is_in_faction_with = ROOT } }
+				229 = { is_controlled_by_ROOT_or_subject = yes }
+			}
+		}
+
+		complete_effect = {
+			add_fuel = 100000
+			676 = {
+				add_resource = { type = oil amount = 18 }
+			}
+			if = {
+				limit = { IRQ = { exists = yes is_subject = no NOT = { has_war_with = ROOT } } }
+				IRQ = {
+					set_rule = { can_join_factions = yes }
+					give_resource_rights = { receiver = ROOT state = 676 resources = { oil } }
+				}
+				if = {
+					limit = { is_faction_leader = yes IRQ = { is_in_faction = no } }
+					add_to_faction = IRQ
+				}
+			}
+		}
+
+		ai_will_do = { factor = 20 }
+	}
+}
+
+ITA_pve_imperium_cat = {
+
+	ITA_axis_reform_binary_divisions = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 50
+
+		available = {
+			has_army_experience > 34
+		}
+
+		complete_effect = {
+			army_experience = -35
+			add_to_variable = { ita_rf_org = 0.10 }
+			add_to_variable = { ita_rf_attack = 0.08 }
+			add_to_variable = { ita_rf_orgloss = -0.10 }
+		}
+
+		ai_will_do = { factor = 40 }
+	}
+
+	ITA_axis_mvsn_assault_legions = {
+		icon = generic_military
+		fire_only_once = yes
+		cost = 50
+
+		available = {
+			2 = { is_controlled_by = ROOT }
+			has_manpower > 20000
+		}
+
+		complete_effect = {
+			add_war_support = 0.05
+			add_to_variable = { ita_rf_breakthrough = 0.06 }
+			division_template = {
+				name = "Camicie Nere Scelte"
+				division_names_group = ITA_INF_01
+				priority = 2
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+					infantry = { x = 1 y = 2 }
+					infantry = { x = 2 y = 0 }
+					infantry = { x = 2 y = 1 }
+					infantry = { x = 2 y = 2 }
+					artillery_brigade = { x = 3 y = 0 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+					anti_air = { x = 0 y = 1 }
+					artillery = { x = 0 y = 2 }
+				}
+			}
+			2 = {
+				create_unit = {
+					division = "division_template = \"Camicie Nere Scelte\" start_experience_factor = 0.65"
+					owner = ROOT
+				}
+				create_unit = {
+					division = "division_template = \"Camicie Nere Scelte\" start_experience_factor = 0.65"
+					owner = ROOT
+				}
+			}
+		}
+
+		ai_will_do = { factor = 30 }
+	}
+
+	ITA_axis_modernize_regia_marina = {
+		icon = generic_naval
+		fire_only_once = yes
+		cost = 50
+
+		available = {
+			has_navy_experience > 24
+			115 = { is_owned_and_controlled_by = ROOT }
+		}
+
+		complete_effect = {
+			navy_experience = -25
+			add_to_variable = { ita_rf_dock = 0.15 }
+			add_to_variable = { ita_rf_nav_night = 0.10 }
+			add_to_variable = { ita_rf_refit = -0.10 }
+			115 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = dockyard level = 2 instant_build = yes }
+			}
+		}
+
+		ai_will_do = { factor = 30 }
+	}
+
+	ITA_axis_decima_mas_raid = {
+		icon = generic_naval
+		cost = 40
+		days_re_enable = 180
+
+		visible = {
+			has_war_with = ENG
+		}
+
+		available = {
+			has_war_with = ENG
+		}
+
+		complete_effect = {
+			navy_experience = 40
+			add_timed_idea = { idea = ITA_decima_mas_triumph days = 180 }
+			ENG = {
+				add_timed_idea = { idea = ENG_harbor_sabotaged_by_mas days = 120 }
+			}
+			country_event = { id = axis_overhaul.4 hours = 0 }
+		}
+
+		ai_will_do = { factor = 25 }
+	}
+
+	ITA_axis_viceroyalty_of_egypt = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 60
+
+		visible = {
+			446 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		available = {
+			EGY = { exists = no }
+			446 = { is_controlled_by_ROOT_or_subject = yes }
+			447 = { is_controlled_by_ROOT_or_subject = yes }
+			453 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 446 state = 447 state = 453 }
+		}
+
+		complete_effect = {
+			every_state = {
+				limit = {
+					is_core_of = EGY
+					is_controlled_by_ROOT_or_subject = yes
+				}
+				transfer_state_to = EGY
+				set_compliance = 70
+			}
+			set_autonomy = { target = EGY autonomy_state = autonomy_integrated_puppet }
+			EGY = {
+				set_cosmetic_tag = EGY_ITA_PROTECTORATE
+				set_politics = { ruling_party = fascism elections_allowed = no }
+				set_popularities = { fascism = 75 neutrality = 25 }
+			}
+			add_offsite_building = { type = industrial_complex level = 2 }
+		}
+
+		ai_will_do = { factor = 40 }
+	}
+
+	ITA_axis_south_tyrol_accord = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 35
+
+		visible = {
+			is_in_faction_with = GER
+			39 = { is_owned_and_controlled_by = ROOT }
+		}
+
+		available = {
+			is_in_faction_with = GER
+			39 = { is_owned_and_controlled_by = ROOT }
+		}
+
+		complete_effect = {
+			add_political_power = 50
+			add_offsite_building = { type = arms_factory level = 2 }
+			GER = { add_manpower = 25000 }
+		}
+
+		ai_will_do = { factor = 20 }
+	}
+}
+
+JAP_axis_gozen_kaigi_category = {
+
+	JAP_axis_convene_gozen_kaigi = {
+		icon = jap_pacific_guardian
+		cost = 40
+		days_re_enable = 180
+
+		complete_effect = {
+			country_event = { id = axis_overhaul.5 hours = 0 }
+		}
+
+		ai_will_do = { factor = 35 }
+	}
+
+	JAP_axis_establish_far_east_protectorate = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 65
+
+		visible = {
+			408 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		available = {
+			FER = { exists = no }
+			408 = { is_controlled_by_ROOT_or_subject = yes }
+			409 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 408 state = 409 state = 655 }
+		}
+
+		complete_effect = {
+			if = {
+				limit = { 655 = { is_controlled_by_ROOT_or_subject = yes } }
+				655 = {
+					add_core_of = JAP
+					transfer_state_to = JAP
+					add_resource = { type = oil amount = 18 }
+				}
+			}
+			every_state = {
+				limit = {
+					is_core_of = FER
+					NOT = { state = 655 }
+					is_controlled_by_ROOT_or_subject = yes
+				}
+				transfer_state_to = FER
+				set_compliance = 75
+			}
+			set_autonomy = { target = FER autonomy_state = autonomy_integrated_puppet }
+			FER = {
+				set_cosmetic_tag = FER_JAP_KYOKUTO
+				set_politics = { ruling_party = fascism elections_allowed = no }
+				set_popularities = { fascism = 80 neutrality = 20 }
+				inherit_technology = JAP
+				add_offsite_building = { type = arms_factory level = 2 }
+			}
+			if = {
+				limit = { is_faction_leader = yes FER = { NOT = { is_in_faction_with = ROOT } } }
+				add_to_faction = FER
+			}
+		}
+
+		ai_will_do = { factor = 40 }
+	}
+
+	JAP_axis_proclaim_azad_hind = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 50
+
+		visible = {
+			OR = {
+				has_war_with = ENG
+				has_war_with = RAJ
+			}
+		}
+
+		available = {
+			OR = {
+				288 = { is_controlled_by_ROOT_or_subject = yes }
+				430 = { is_controlled_by_ROOT_or_subject = yes }
+				431 = { is_controlled_by_ROOT_or_subject = yes }
+			}
+		}
+
+		complete_effect = {
+			add_timed_idea = { idea = JAP_azad_hind_offensive days = 365 }
+			division_template = {
+				name = "Azad Hind Fauj"
+				division_names_group = JAP_INF_01
+				priority = 2
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+					infantry = { x = 1 y = 2 }
+					infantry = { x = 2 y = 0 }
+					infantry = { x = 2 y = 1 }
+					infantry = { x = 2 y = 2 }
+					artillery_brigade = { x = 3 y = 0 }
+					artillery_brigade = { x = 3 y = 1 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+					logistics_company = { x = 0 y = 1 }
+					anti_air = { x = 0 y = 2 }
+				}
+			}
+			random_state = {
+				limit = {
+					OR = { state = 430 state = 431 state = 288 }
+					is_controlled_by_ROOT_or_subject = yes
+				}
+				create_unit = {
+					division = "division_template = \"Azad Hind Fauj\" start_experience_factor = 0.65"
+					owner = ROOT
+				}
+				create_unit = {
+					division = "division_template = \"Azad Hind Fauj\" start_experience_factor = 0.65"
+					owner = ROOT
+				}
+				create_unit = {
+					division = "division_template = \"Azad Hind Fauj\" start_experience_factor = 0.65"
+					owner = ROOT
+				}
+			}
+		}
+
+		ai_will_do = { factor = 40 }
+	}
+
+	JAP_axis_southern_resource_extraction = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 50
+
+		visible = {
+			OR = {
+				672 = { is_controlled_by_ROOT_or_subject = yes }
+				334 = { is_controlled_by_ROOT_or_subject = yes }
+			}
+		}
+
+		available = {
+			672 = { is_controlled_by_ROOT_or_subject = yes }
+			334 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		complete_effect = {
+			672 = {
+				add_resource = { type = oil amount = 24 }
+				add_resource = { type = rubber amount = 16 }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
+				add_building_construction = { type = fuel_silo level = 1 instant_build = yes }
+			}
+			334 = {
+				add_resource = { type = oil amount = 16 }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
+				add_building_construction = { type = fuel_silo level = 1 instant_build = yes }
+			}
+		}
+
+		ai_will_do = { factor = 45 }
+	}
+}
+
+AXIS_tripartite_council_category = {
+
+	AXIS_unlock_special_templates_human = {
+		icon = GFX_decision_generic_operation
+		cost = 0
+		days_re_enable = 7
+
+		visible = {
+			is_ai = no
+		}
+
+		complete_effect = {
+			axis_unlock_human_templates = yes
+		}
+
+		ai_will_do = { factor = 0 }
+	}
+
+	AXIS_yanagi_submarine_exchange = {
+		icon = generic_naval
+		cost = 40
+		days_re_enable = 180
+
+		visible = {
+			OR = { original_tag = GER original_tag = JAP }
+			GER = { exists = yes NOT = { has_war_with = JAP } }
+			JAP = { exists = yes }
+		}
+
+		available = {
+			GER = { OR = { has_government = fascism has_government = neutrality } }
+			JAP = { OR = { has_government = fascism has_government = neutrality } }
+			OR = {
+				NOT = { has_global_flag = axis_yanagi_cooldown }
+				has_global_flag = { flag = axis_yanagi_cooldown days > 180 }
+			}
+		}
+
+		complete_effect = {
+			clr_global_flag = axis_yanagi_cooldown
+			set_global_flag = axis_yanagi_cooldown
+			GER = {
+				navy_experience = 35
+				add_timed_idea = { idea = GER_yanagi_rubber_shipments days = 180 }
+				add_tech_bonus = { name = AXIS_yanagi_nav bonus = 1.0 uses = 1 category = naval_equipment }
+				country_event = { id = axis_overhaul.6 hours = 0 }
+			}
+			JAP = {
+				army_experience = 35
+				air_experience = 35
+				add_timed_idea = { idea = JAP_yanagi_german_blueprints days = 180 }
+				add_tech_bonus = { name = AXIS_yanagi_arm bonus = 1.0 uses = 1 category = armor }
+				add_tech_bonus = { name = AXIS_yanagi_air bonus = 1.0 uses = 1 category = air_equipment }
+				country_event = { id = axis_overhaul.6 hours = 0 }
+			}
+		}
+
+		ai_will_do = { factor = 25 }
+	}
+
+	AXIS_berlin_rome_armaments_commission = {
+		icon = ger_military_buildup
+		cost = 35
+		days_re_enable = 180
+
+		visible = {
+			OR = { original_tag = GER original_tag = ITA }
+			GER = { exists = yes is_in_faction_with = ITA }
+		}
+
+		available = {
+			GER = { is_in_faction_with = ITA }
+		}
+
+		complete_effect = {
+			GER = { add_timed_idea = { idea = AXIS_steel_pact_staff_idea days = 180 } }
+			ITA = { add_timed_idea = { idea = AXIS_steel_pact_staff_idea days = 180 } }
+		}
+
+		ai_will_do = { factor = 25 }
+	}
+
+	AXIS_seventieth_meridian_treaty = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 75
+
+		visible = {
+			OR = { original_tag = GER original_tag = JAP }
+			GER = { exists = yes NOT = { has_war_with = JAP } }
+			JAP = { exists = yes }
+		}
+
+		available = {
+			OR = {
+				SOV = { has_capitulated = yes }
+				SOV = { exists = no }
+				AND = {
+					219 = { controller = { OR = { original_tag = GER is_subject_of = GER is_in_faction_with = GER } } }
+					408 = { controller = { OR = { original_tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+				}
+			}
+		}
+
+		complete_effect = {
+			every_state = {
+				limit = {
+					is_core_of = FER
+					NOT = { state = 655 }
+					OR = {
+						is_owned_by = GER
+						owner = { is_subject_of = GER }
+					}
+				}
+				if = {
+					limit = { FER = { exists = yes is_subject_of = JAP } }
+					FER = { transfer_state = PREV }
+				}
+				else = {
+					JAP = { transfer_state = PREV }
+				}
+			}
+			655 = {
+				if = {
+					limit = { OR = { is_owned_by = GER owner = { is_subject_of = GER } } }
+					add_core_of = JAP
+					JAP = { transfer_state = 655 }
+				}
+			}
+			GER = { add_political_power = 100 add_ideas = AXIS_triumphant_new_order }
+			ITA = { add_political_power = 100 add_ideas = AXIS_triumphant_new_order }
+			JAP = { add_political_power = 100 add_ideas = AXIS_triumphant_new_order }
+		}
+
+		ai_will_do = { factor = 35 }
+	}
+}

@@ -1,0 +1,61 @@
+add_namespace = pve_ita_events
+
+country_event = {
+	id = pve_ita_events.1
+	title = pve_ita_events.1.t
+	desc = pve_ita_events.1.desc
+	picture = GFX_report_event_royal_parade
+
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			every_possible_country = {
+				limit = {
+					NOT = { tag = ROOT }
+					has_character = ALB_king_zog
+				}
+				if = {
+					limit = { has_country_leader = { character = ALB_king_zog ruling_only = no } }
+					remove_country_leader_role = {
+						character = ALB_king_zog
+						ideology = despotism
+					}
+				}
+				ALB_king_zog = {
+					set_nationality = ROOT
+				}
+			}
+		}
+	}
+
+	option = {
+		name = pve_ita_events.1.a
+		ai_chance = { base = 50 }
+		add_advisor_role = {
+			character = ALB_king_zog
+			advisor = {
+				slot = political_advisor
+				cost = 100
+				can_be_fired = yes
+				idea_token = pve_ita_king_zog_advisor
+				traits = { PVE_exiled_king_zog_advisor_trait }
+			}
+			activate = no
+		}
+	}
+
+	option = {
+		name = pve_ita_events.1.b
+		ai_chance = { base = 50 }
+		add_field_marshal_role = {
+			character = ALB_king_zog
+			traits = { politically_connected trait_mountaineer trickster inspirational_leader }
+			skill = 3
+			attack_skill = 3
+			defense_skill = 3
+			planning_skill = 3
+			logistics_skill = 3
+		}
+	}
+}

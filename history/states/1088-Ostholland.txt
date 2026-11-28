@@ -1,0 +1,19 @@
+state = {
+	id = 1088
+	name = "STATE_1088"
+	manpower = 864000
+	state_category = town
+	history = {
+		owner = HOL
+		add_core_of = HOL
+		victory_points = { 9363 1 }
+		buildings = {
+			infrastructure = 2
+			industrial_complex = 1
+		}
+	}
+	provinces = {
+		9309 9363 9403 11318
+	}
+	local_supplies = 4.0
+}

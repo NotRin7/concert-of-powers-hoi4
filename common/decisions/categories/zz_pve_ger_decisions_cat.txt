@@ -1,0 +1,12 @@
+GER_pve_reichsordnung_cat = {
+	icon = ger_reichskommissariats
+	priority = 200
+
+	allowed = {
+		original_tag = GER
+	}
+
+	visible = {
+		is_subject = no
+	}
+}

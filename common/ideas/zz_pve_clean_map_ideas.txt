@@ -1,0 +1,34 @@
+ideas = {
+	country = {
+		pve_disabled_country_spirit = {
+			allowed = { always = yes }
+			allowed_civil_war = { always = yes }
+			removal_cost = -1
+			picture = generic_neutrality_drift_bonus
+			modifier = {
+				conscription_factor = -1.0
+				training_time_factor = 10.0
+				industrial_capacity_factory = -2.0
+				industrial_capacity_dockyard = -2.0
+				consumer_goods_factor = 2.0
+				production_speed_buildings_factor = -2.0
+				research_speed_factor = -2.0
+				ai_get_ally_desire_factor = -1000
+				ai_join_ally_desire_factor = -1000
+				ai_call_ally_desire_factor = -1000
+				send_volunteer_size = -20
+			}
+		}
+
+		pve_usa_no_allies_spirit = {
+			allowed = { always = yes }
+			allowed_civil_war = { always = yes }
+			removal_cost = -1
+			picture = generic_democratic_drift_bonus
+			modifier = {
+				ai_join_ally_desire_factor = -1000
+				ai_get_ally_desire_factor = -1000
+			}
+		}
+	}
+}

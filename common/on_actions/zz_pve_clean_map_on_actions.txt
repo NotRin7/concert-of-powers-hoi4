@@ -1,0 +1,631 @@
+on_actions = {
+	on_startup = {
+		effect = {
+			if = { limit = { has_game_rule = { rule = AXIS_RULE_AI_DIV_CAP option = STRICT_PERF } } set_global_flag = axis_cap_strict_perf }
+			if = { limit = { has_game_rule = { rule = AXIS_RULE_AI_DIV_CAP option = VANILLA_UNLIMITED } } set_global_flag = axis_cap_vanilla_unlimited }
+			if = { limit = { has_game_rule = { rule = AXIS_RULE_WORLD_MAP option = CONSOLIDATED_CLEAN_MAP } } set_global_flag = axis_map_clean_consolidated }
+			if = { limit = { has_game_rule = { rule = AXIS_RULE_WORLD_MAP option = FULL_VANILLA_MAP } } set_global_flag = axis_map_full_vanilla }
+			if = { limit = { has_game_rule = { rule = AXIS_RULE_USA_DIPLOMACY option = ISOLATED_USA } } set_global_flag = axis_usa_isolated }
+			if = { limit = { has_game_rule = { rule = AXIS_RULE_EASTER_EGGS option = HISTORICAL_ONLY } } set_global_flag = axis_easter_eggs_off }
+			if = { limit = { has_game_rule = { rule = COP_RULE_STANDALONE_DIPLO option = BRIDGE_ONLY } } set_global_flag = cop_bridge_only }
+			GER = { ger_init_polycracy = yes set_variable = { eu_diplo_partner = ITA } eu_init_or_reset_deal = yes }
+			ITA = { ita_init_regia_riforma = yes set_variable = { eu_diplo_partner = GER } eu_init_or_reset_deal = yes }
+			JAP = { jap_init_gozen_kaigi = yes set_variable = { eu_diplo_partner = GER } eu_init_or_reset_deal = yes }
+			if = {
+				limit = { has_global_flag = axis_map_clean_consolidated }
+				if = { limit = { 100 = { NOT = { is_owned_by = DEN } } } DEN = { transfer_state = 100 } }
+				100 = { add_core_of = DEN }
+				if = { limit = { 275 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 275 } }
+				275 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 278 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 278 } }
+				278 = { add_core_of = BRA }
+				if = { limit = { 279 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 279 } }
+				279 = { add_core_of = BRA }
+				if = { limit = { 283 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 283 } }
+				283 = { add_core_of = CHI }
+				if = { limit = { 284 = { NOT = { is_owned_by = AST } } } AST = { transfer_state = 284 } }
+				284 = { add_core_of = AST }
+				if = { limit = { 287 = { NOT = { is_owned_by = SIK } } } SIK = { transfer_state = 287 } }
+				287 = { add_core_of = SIK }
+				if = { limit = { 288 = { NOT = { is_owned_by = RAJ } } } RAJ = { transfer_state = 288 } }
+				288 = { if = { limit = { NOT = { is_core_of = RAJ } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 293 = { NOT = { is_owned_by = SAU } } } SAU = { transfer_state = 293 } }
+				293 = { add_core_of = SAU }
+				if = { limit = { 294 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 294 } }
+				294 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 295 = { NOT = { is_owned_by = BEL } } } BEL = { transfer_state = 295 } }
+				295 = { if = { limit = { NOT = { is_core_of = BEL } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 298 = { NOT = { is_owned_by = FRA } } } FRA = { transfer_state = 298 } }
+				298 = { if = { limit = { NOT = { is_core_of = FRA } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 300 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 300 } }
+				300 = { add_core_of = BRA }
+				if = { limit = { 301 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 301 } }
+				301 = { add_core_of = BRA }
+				if = { limit = { 302 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 302 } }
+				302 = { add_core_of = BRA }
+				if = { limit = { 303 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 303 } }
+				303 = { add_core_of = BRA }
+				if = { limit = { 304 = { NOT = { is_owned_by = MEX } } } MEX = { transfer_state = 304 } }
+				304 = { add_core_of = MEX }
+				if = { limit = { 305 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 305 } }
+				305 = { add_core_of = BRA }
+				if = { limit = { 306 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 306 } }
+				306 = { add_core_of = BRA }
+				if = { limit = { 307 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 307 } }
+				307 = { add_core_of = BRA }
+				if = { limit = { 312 = { NOT = { is_owned_by = MEX } } } MEX = { transfer_state = 312 } }
+				312 = { add_core_of = MEX }
+				if = { limit = { 313 = { NOT = { is_owned_by = MEX } } } MEX = { transfer_state = 313 } }
+				313 = { add_core_of = MEX }
+				if = { limit = { 314 = { NOT = { is_owned_by = MEX } } } MEX = { transfer_state = 314 } }
+				314 = { add_core_of = MEX }
+				if = { limit = { 315 = { NOT = { is_owned_by = MEX } } } MEX = { transfer_state = 315 } }
+				315 = { add_core_of = MEX }
+				if = { limit = { 316 = { NOT = { is_owned_by = MEX } } } MEX = { transfer_state = 316 } }
+				316 = { add_core_of = MEX }
+				if = { limit = { 317 = { NOT = { is_owned_by = MEX } } } MEX = { transfer_state = 317 } }
+				317 = { add_core_of = MEX }
+				if = { limit = { 318 = { NOT = { is_owned_by = MEX } } } MEX = { transfer_state = 318 } }
+				318 = { add_core_of = MEX }
+				if = { limit = { 319 = { NOT = { is_owned_by = MEX } } } MEX = { transfer_state = 319 } }
+				319 = { add_core_of = MEX }
+				if = { limit = { 323 = { NOT = { is_owned_by = TIB } } } TIB = { transfer_state = 323 } }
+				323 = { add_core_of = TIB }
+				if = { limit = { 324 = { NOT = { is_owned_by = TIB } } } TIB = { transfer_state = 324 } }
+				324 = { add_core_of = TIB }
+				if = { limit = { 325 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 325 } }
+				325 = { add_core_of = CHI }
+				if = { limit = { 329 = { NOT = { is_owned_by = MON } } } MON = { transfer_state = 329 } }
+				329 = { add_core_of = MON }
+				if = { limit = { 333 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 333 } }
+				333 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 336 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 336 } }
+				336 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 454 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 454 } }
+				454 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 455 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 455 } }
+				455 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 486 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 486 } }
+				486 = { add_core_of = BRA }
+				if = { limit = { 487 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 487 } }
+				487 = { add_core_of = BRA }
+				if = { limit = { 488 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 488 } }
+				488 = { add_core_of = BRA }
+				if = { limit = { 489 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 489 } }
+				489 = { add_core_of = BRA }
+				if = { limit = { 490 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 490 } }
+				490 = { add_core_of = BRA }
+				if = { limit = { 491 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 491 } }
+				491 = { add_core_of = BRA }
+				if = { limit = { 492 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 492 } }
+				492 = { add_core_of = BRA }
+				if = { limit = { 493 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 493 } }
+				493 = { add_core_of = BRA }
+				if = { limit = { 494 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 494 } }
+				494 = { add_core_of = BRA }
+				if = { limit = { 506 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 506 } }
+				506 = { add_core_of = BRA }
+				if = { limit = { 507 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 507 } }
+				507 = { add_core_of = BRA }
+				if = { limit = { 508 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 508 } }
+				508 = { add_core_of = BRA }
+				if = { limit = { 509 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 509 } }
+				509 = { add_core_of = BRA }
+				if = { limit = { 510 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 510 } }
+				510 = { add_core_of = BRA }
+				if = { limit = { 511 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 511 } }
+				511 = { add_core_of = BRA }
+				if = { limit = { 512 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 512 } }
+				512 = { add_core_of = BRA }
+				if = { limit = { 538 = { NOT = { is_owned_by = BEL } } } BEL = { transfer_state = 538 } }
+				538 = { if = { limit = { NOT = { is_core_of = BEL } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 541 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 541 } }
+				541 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 553 = { NOT = { is_owned_by = FRA } } } FRA = { transfer_state = 553 } }
+				553 = { if = { limit = { NOT = { is_core_of = FRA } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 554 = { NOT = { is_owned_by = FRA } } } FRA = { transfer_state = 554 } }
+				554 = { if = { limit = { NOT = { is_core_of = FRA } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 591 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 591 } }
+				591 = { add_core_of = CHI }
+				if = { limit = { 592 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 592 } }
+				592 = { add_core_of = CHI }
+				if = { limit = { 593 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 593 } }
+				593 = { add_core_of = CHI }
+				if = { limit = { 594 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 594 } }
+				594 = { add_core_of = CHI }
+				if = { limit = { 597 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 597 } }
+				597 = { add_core_of = CHI }
+				if = { limit = { 599 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 599 } }
+				599 = { add_core_of = CHI }
+				if = { limit = { 604 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 604 } }
+				604 = { add_core_of = CHI }
+				if = { limit = { 605 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 605 } }
+				605 = { add_core_of = CHI }
+				if = { limit = { 608 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 608 } }
+				608 = { add_core_of = CHI }
+				if = { limit = { 611 = { NOT = { is_owned_by = MAN } } } MAN = { transfer_state = 611 } }
+				611 = { add_core_of = MAN }
+				if = { limit = { 612 = { NOT = { is_owned_by = MAN } } } MAN = { transfer_state = 612 } }
+				612 = { add_core_of = MAN }
+				if = { limit = { 614 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 614 } }
+				614 = { add_core_of = CHI }
+				if = { limit = { 615 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 615 } }
+				615 = { add_core_of = CHI }
+				if = { limit = { 616 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 616 } }
+				616 = { add_core_of = CHI }
+				if = { limit = { 621 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 621 } }
+				621 = { add_core_of = CHI }
+				if = { limit = { 640 = { NOT = { is_owned_by = RAJ } } } RAJ = { transfer_state = 640 } }
+				640 = { if = { limit = { NOT = { is_core_of = RAJ } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 649 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 649 } }
+				649 = { add_core_of = BRA }
+				if = { limit = { 656 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 656 } }
+				656 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 677 = { NOT = { is_owned_by = FRA } } } FRA = { transfer_state = 677 } }
+				677 = { if = { limit = { NOT = { is_core_of = FRA } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 680 = { NOT = { is_owned_by = FRA } } } FRA = { transfer_state = 680 } }
+				680 = { if = { limit = { NOT = { is_core_of = FRA } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 681 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 681 } }
+				681 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 688 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 688 } }
+				688 = { add_core_of = BRA }
+				if = { limit = { 718 = { NOT = { is_owned_by = BEL } } } BEL = { transfer_state = 718 } }
+				718 = { if = { limit = { NOT = { is_core_of = BEL } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 719 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 719 } }
+				719 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 723 = { NOT = { is_owned_by = AST } } } AST = { transfer_state = 723 } }
+				723 = { add_core_of = AST }
+				if = { limit = { 726 = { NOT = { is_owned_by = AST } } } AST = { transfer_state = 726 } }
+				726 = { add_core_of = AST }
+				if = { limit = { 744 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 744 } }
+				744 = { add_core_of = CHI }
+				if = { limit = { 746 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 746 } }
+				746 = { add_core_of = CHI }
+				if = { limit = { 747 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 747 } }
+				747 = { add_core_of = CHI }
+				if = { limit = { 751 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 751 } }
+				751 = { add_core_of = CHI }
+				if = { limit = { 752 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 752 } }
+				752 = { add_core_of = CHI }
+				if = { limit = { 753 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 753 } }
+				753 = { add_core_of = CHI }
+				if = { limit = { 754 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 754 } }
+				754 = { add_core_of = CHI }
+				if = { limit = { 755 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 755 } }
+				755 = { add_core_of = CHI }
+				if = { limit = { 756 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 756 } }
+				756 = { add_core_of = CHI }
+				if = { limit = { 759 = { NOT = { is_owned_by = SIK } } } SIK = { transfer_state = 759 } }
+				759 = { add_core_of = SIK }
+				if = { limit = { 768 = { NOT = { is_owned_by = BEL } } } BEL = { transfer_state = 768 } }
+				768 = { if = { limit = { NOT = { is_core_of = BEL } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 769 = { NOT = { is_owned_by = BEL } } } BEL = { transfer_state = 769 } }
+				769 = { if = { limit = { NOT = { is_core_of = BEL } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 799 = { NOT = { is_owned_by = FRA } } } FRA = { transfer_state = 799 } }
+				799 = { if = { limit = { NOT = { is_core_of = FRA } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 888 = { NOT = { is_owned_by = BEL } } } BEL = { transfer_state = 888 } }
+				888 = { if = { limit = { NOT = { is_core_of = BEL } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 889 = { NOT = { is_owned_by = BEL } } } BEL = { transfer_state = 889 } }
+				889 = { if = { limit = { NOT = { is_core_of = BEL } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 890 = { NOT = { is_owned_by = BEL } } } BEL = { transfer_state = 890 } }
+				890 = { if = { limit = { NOT = { is_core_of = BEL } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 893 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 893 } }
+				893 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 894 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 894 } }
+				894 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 895 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 895 } }
+				895 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 945 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 945 } }
+				945 = { add_core_of = BRA }
+				if = { limit = { 946 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 946 } }
+				946 = { add_core_of = BRA }
+				if = { limit = { 947 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 947 } }
+				947 = { add_core_of = BRA }
+				if = { limit = { 948 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 948 } }
+				948 = { add_core_of = BRA }
+				if = { limit = { 949 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 949 } }
+				949 = { add_core_of = BRA }
+				if = { limit = { 950 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 950 } }
+				950 = { add_core_of = BRA }
+				if = { limit = { 951 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 951 } }
+				951 = { add_core_of = BRA }
+				if = { limit = { 952 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 952 } }
+				952 = { add_core_of = BRA }
+				if = { limit = { 953 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 953 } }
+				953 = { add_core_of = BRA }
+				if = { limit = { 954 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 954 } }
+				954 = { add_core_of = BRA }
+				if = { limit = { 955 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 955 } }
+				955 = { add_core_of = BRA }
+				if = { limit = { 956 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 956 } }
+				956 = { add_core_of = BRA }
+				if = { limit = { 957 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 957 } }
+				957 = { add_core_of = BRA }
+				if = { limit = { 958 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 958 } }
+				958 = { add_core_of = BRA }
+				if = { limit = { 959 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 959 } }
+				959 = { add_core_of = BRA }
+				if = { limit = { 960 = { NOT = { is_owned_by = BRA } } } BRA = { transfer_state = 960 } }
+				960 = { add_core_of = BRA }
+				if = { limit = { 993 = { NOT = { is_owned_by = RAJ } } } RAJ = { transfer_state = 993 } }
+				993 = { if = { limit = { NOT = { is_core_of = RAJ } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 994 = { NOT = { is_owned_by = RAJ } } } RAJ = { transfer_state = 994 } }
+				994 = { if = { limit = { NOT = { is_core_of = RAJ } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 995 = { NOT = { is_owned_by = RAJ } } } RAJ = { transfer_state = 995 } }
+				995 = { if = { limit = { NOT = { is_core_of = RAJ } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 996 = { NOT = { is_owned_by = RAJ } } } RAJ = { transfer_state = 996 } }
+				996 = { if = { limit = { NOT = { is_core_of = RAJ } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 997 = { NOT = { is_owned_by = RAJ } } } RAJ = { transfer_state = 997 } }
+				997 = { if = { limit = { NOT = { is_core_of = RAJ } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 998 = { NOT = { is_owned_by = RAJ } } } RAJ = { transfer_state = 998 } }
+				998 = { if = { limit = { NOT = { is_core_of = RAJ } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 999 = { NOT = { is_owned_by = RAJ } } } RAJ = { transfer_state = 999 } }
+				999 = { if = { limit = { NOT = { is_core_of = RAJ } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 1013 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 1013 } }
+				1013 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 1015 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 1015 } }
+				1015 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 1016 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 1016 } }
+				1016 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 1023 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 1023 } }
+				1023 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 1024 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 1024 } }
+				1024 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 1032 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 1032 } }
+				1032 = { add_core_of = CHI }
+				if = { limit = { 1033 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 1033 } }
+				1033 = { add_core_of = CHI }
+				if = { limit = { 1037 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 1037 } }
+				1037 = { add_core_of = CHI }
+				if = { limit = { 1038 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 1038 } }
+				1038 = { add_core_of = CHI }
+				if = { limit = { 1039 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 1039 } }
+				1039 = { add_core_of = CHI }
+				if = { limit = { 1040 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 1040 } }
+				1040 = { add_core_of = CHI }
+				if = { limit = { 1041 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 1041 } }
+				1041 = { add_core_of = CHI }
+				if = { limit = { 1042 = { NOT = { is_owned_by = SIK } } } SIK = { transfer_state = 1042 } }
+				1042 = { add_core_of = SIK }
+				if = { limit = { 1043 = { NOT = { is_owned_by = MAN } } } MAN = { transfer_state = 1043 } }
+				1043 = { add_core_of = MAN }
+				if = { limit = { 1044 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 1044 } }
+				1044 = { add_core_of = CHI }
+				if = { limit = { 1045 = { NOT = { is_owned_by = CHI } } } CHI = { transfer_state = 1045 } }
+				1045 = { add_core_of = CHI }
+				if = { limit = { 1059 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 1059 } }
+				1059 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 1060 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 1060 } }
+				1060 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 1061 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 1061 } }
+				1061 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 1062 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 1062 } }
+				1062 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 1063 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 1063 } }
+				1063 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 1064 = { NOT = { is_owned_by = ENG } } } ENG = { transfer_state = 1064 } }
+				1064 = { if = { limit = { NOT = { is_core_of = ENG } } set_compliance = 85 set_resistance = 0 } }
+				if = { limit = { 1079 = { NOT = { is_owned_by = AST } } } AST = { transfer_state = 1079 } }
+				1079 = { add_core_of = AST }
+				if = { limit = { 1080 = { NOT = { is_owned_by = AST } } } AST = { transfer_state = 1080 } }
+				1080 = { add_core_of = AST }
+				if = { limit = { 1081 = { NOT = { is_owned_by = AST } } } AST = { transfer_state = 1081 } }
+				1081 = { add_core_of = AST }
+				ARG = { delete_unit = { disband = yes } }
+				BHU = { delete_unit = { disband = yes } }
+				BOL = { delete_unit = { disband = yes } }
+				BRM = { delete_unit = { disband = yes } }
+				CHL = { delete_unit = { disband = yes } }
+				COG = { delete_unit = { disband = yes } }
+				COL = { delete_unit = { disband = yes } }
+				COS = { delete_unit = { disband = yes } }
+				CUB = { delete_unit = { disband = yes } }
+				DOM = { delete_unit = { disband = yes } }
+				ECU = { delete_unit = { disband = yes } }
+				ELS = { delete_unit = { disband = yes } }
+				GSM = { delete_unit = { disband = yes } }
+				GUA = { delete_unit = { disband = yes } }
+				HAI = { delete_unit = { disband = yes } }
+				HON = { delete_unit = { disband = yes } }
+				ICE = { delete_unit = { disband = yes } }
+				JOR = { delete_unit = { disband = yes } }
+				KHM = { delete_unit = { disband = yes } }
+				KUW = { delete_unit = { disband = yes } }
+				LEB = { delete_unit = { disband = yes } }
+				LIB = { delete_unit = { disband = yes } }
+				MAL = { delete_unit = { disband = yes } }
+				NEP = { delete_unit = { disband = yes } }
+				NIC = { delete_unit = { disband = yes } }
+				NXM = { delete_unit = { disband = yes } }
+				NZL = { delete_unit = { disband = yes } }
+				OMA = { delete_unit = { disband = yes } }
+				PAL = { delete_unit = { disband = yes } }
+				PAN = { delete_unit = { disband = yes } }
+				PAR = { delete_unit = { disband = yes } }
+				PRU = { delete_unit = { disband = yes } }
+				SAF = { delete_unit = { disband = yes } }
+				SYR = { delete_unit = { disband = yes } }
+				TAN = { delete_unit = { disband = yes } }
+				URG = { delete_unit = { disband = yes } }
+				VEN = { delete_unit = { disband = yes } }
+				YEM = { delete_unit = { disband = yes } }
+				SHX = { delete_unit = { disband = yes } }
+				XSM = { delete_unit = { disband = yes } }
+				YUN = { delete_unit = { disband = yes } }
+				GXC = { delete_unit = { disband = yes } }
+				GDC = { delete_unit = { disband = yes } }
+				HBC = { delete_unit = { disband = yes } }
+				SND = { delete_unit = { disband = yes } }
+				SIC = { delete_unit = { disband = yes } }
+				XIC = { delete_unit = { disband = yes } }
+				MEN = { delete_unit = { disband = yes } }
+				LUX = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				BRA = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				IRE = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				EST = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				LAT = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				LIT = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				IRQ = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				PER = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				SAU = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				AFG = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				AFA = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				MEX = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				CAN = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				AST = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				PHI = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				INS = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				TIB = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				SWI = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				TUR = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				MON = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				SIK = {
+					if = {
+						limit = { is_ai = yes }
+						set_country_flag = axis_clean_map_disabled_flag
+						delete_unit = { disband = yes }
+						country_lock_all_division_template = yes
+						add_ideas = pve_disabled_country_spirit
+						load_focus_tree = { tree = pve_disabled_focus keep_completed = no }
+					}
+				}
+				BRA = { set_cosmetic_tag = BRA_PVE_SUEDAMERIKA }
+				MEX = { set_cosmetic_tag = MEX_PVE_MITTELAMERIKA }
+			}
+			if = {
+				limit = { has_global_flag = axis_usa_isolated }
+				USA = { if = { limit = { is_ai = yes } add_ideas = pve_usa_no_allies_spirit set_rule = { can_join_factions = no } } }
+			}
+			every_country = {
+				axis_update_country_div_cap = yes
+				if = {
+					limit = { is_ai = no }
+					set_country_flag = cop_map_picker_open
+					set_variable = { cop_unread_count = 0 }
+					cop_log_world_tick = yes
+					log = "[COP_SESSION_START]|player=[THIS.GetTag]|date=[GetDateText]"
+				}
+			}
+			GER = { pve_refresh_all_endonyms = yes }
+		}
+	}
+	on_weekly = {
+		effect = {
+			if = {
+				limit = { is_ai = no }
+				cop_log_world_tick = yes
+			}
+		}
+	}
+	on_monthly = {
+		effect = {
+			axis_update_country_div_cap = yes
+			if = { limit = { is_ai = no } cop_monthly_standalone_ai_pulse = yes }
+			GER = { pve_refresh_all_endonyms = yes }
+		}
+	}
+	on_declare_war = {
+		effect = {
+			log = "[COP_WORLD_EVENT]|type=war_declared|actor=[ROOT.GetTag]|target=[FROM.GetTag]|date=[GetDateText]"
+		}
+	}
+	on_capitulation_immediate = {
+		effect = {
+			log = "[COP_WORLD_EVENT]|type=capitulation|loser=[ROOT.GetTag]|winner=[FROM.GetTag]|date=[GetDateText]"
+		}
+	}
+	on_join_faction = {
+		effect = {
+			log = "[COP_WORLD_EVENT]|type=join_faction|actor=[ROOT.GetTag]|leader=[FROM.GetTag]|date=[GetDateText]"
+			if = {
+				limit = { has_global_flag = axis_usa_isolated original_tag = USA is_ai = yes is_in_faction_with = ENG }
+				leave_faction = yes
+			}
+		}
+	}
+	on_state_control_changed = {
+		effect = {
+			FROM.FROM = { pve_apply_state_endonyms = yes }
+		}
+	}
+}

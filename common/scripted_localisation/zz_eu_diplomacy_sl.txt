@@ -1,0 +1,59 @@
+defined_text = {
+	name = GetEuOfferResStatus
+	text = { trigger = { check_variable = { eu_offer_res_flag = 1 } } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
+	name = GetEuDemandResStatus
+	text = { trigger = { check_variable = { eu_demand_res_flag = 1 } } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
+	name = GetEuNapStatus
+	text = { trigger = { check_variable = { eu_c_nap = 1 } } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
+	name = GetEuAccStatus
+	text = { trigger = { check_variable = { eu_c_acc = 1 } } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
+	name = GetEuFacStatus
+	text = { trigger = { check_variable = { eu_c_fac = 1 } } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
+	name = GetEuWarStatus
+	text = { trigger = { check_variable = { eu_c_war = 1 } } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
+	name = GetEuWpStatus
+	text = { trigger = { check_variable = { eu_c_wp = 1 } } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
+	name = GetEuPupStatus
+	text = { trigger = { check_variable = { eu_c_pup = 1 } } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
+	name = GetEuStateOfferLabel
+	text = { trigger = { is_in_array = { array = ROOT.eu_offer_states value = THIS } } localization_key = EU_STATE_IN_OFFER }
+	text = { localization_key = EU_STATE_ADD_OFFER }
+}
+
+defined_text = {
+	name = GetEuStateDemandLabel
+	text = { trigger = { is_in_array = { array = ROOT.eu_demand_states value = THIS } } localization_key = EU_STATE_IN_DEMAND }
+	text = { localization_key = EU_STATE_ADD_DEMAND }
+}

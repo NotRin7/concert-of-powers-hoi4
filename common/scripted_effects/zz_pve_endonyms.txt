@@ -1,0 +1,1056 @@
+pve_apply_state_endonyms = {
+	IF = {
+		limit = { state = 44 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_44_ALB
+			controller = {
+				set_province_name = { id = 9914 name = PVE_VP_9914_ALB }
+				set_province_name = { id = 11767 name = PVE_VP_11767_ALB }
+				set_province_name = { id = 13255 name = PVE_VP_13255_ALB }
+				set_province_name = { id = 6900 name = PVE_VP_6900_ALB }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_44_ITA
+			controller = {
+				set_province_name = { id = 9914 name = PVE_VP_9914_ITA }
+				set_province_name = { id = 11767 name = PVE_VP_11767_ITA }
+				set_province_name = { id = 13255 name = PVE_VP_13255_ITA }
+				set_province_name = { id = 6900 name = PVE_VP_6900_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 9914
+				reset_province_name = 11767
+				reset_province_name = 13255
+				reset_province_name = 6900
+			}
+		}
+	}
+	IF = {
+		limit = { state = 805 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_805_ALB
+			controller = {
+				set_province_name = { id = 914 name = PVE_VP_914_ALB }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_805_ITA
+			controller = {
+				set_province_name = { id = 914 name = PVE_VP_914_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 914
+			}
+		}
+	}
+	IF = {
+		limit = { state = 934 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_934_ALB
+			controller = {
+				set_province_name = { id = 9780 name = PVE_VP_9780_ALB }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_934_ITA
+			controller = {
+				set_province_name = { id = 9780 name = PVE_VP_9780_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 9780
+			}
+		}
+	}
+	IF = {
+		limit = { state = 802 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_802_ALB
+			controller = {
+				set_province_name = { id = 6940 name = PVE_VP_6940_ALB }
+				set_province_name = { id = 9849 name = PVE_VP_9849_ALB }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_802_ITA
+			controller = {
+				set_province_name = { id = 6940 name = PVE_VP_6940_ITA }
+				set_province_name = { id = 9849 name = PVE_VP_9849_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 6940
+				reset_province_name = 9849
+			}
+		}
+	}
+	IF = {
+		limit = { state = 970 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_970_ALB
+			controller = {
+				set_province_name = { id = 833 name = PVE_VP_833_ALB }
+				set_province_name = { id = 867 name = PVE_VP_867_ALB }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_970_ITA
+			controller = {
+				set_province_name = { id = 833 name = PVE_VP_833_ITA }
+				set_province_name = { id = 867 name = PVE_VP_867_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 833
+				reset_province_name = 867
+			}
+		}
+	}
+	IF = {
+		limit = { state = 1085 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_1085_ALB
+			controller = {
+				set_province_name = { id = 9809 name = PVE_VP_9809_ALB }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_1085_ITA
+			controller = {
+				set_province_name = { id = 9809 name = PVE_VP_9809_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 9809
+			}
+		}
+	}
+	IF = {
+		limit = { state = 1086 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_1086_ALB
+			controller = {
+				set_province_name = { id = 3882 name = PVE_VP_3882_ALB }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_1086_ITA
+			controller = {
+				set_province_name = { id = 3882 name = PVE_VP_3882_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 3882
+			}
+		}
+	}
+	IF = {
+		limit = { state = 1084 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_1084_ALB
+			controller = {
+				set_province_name = { id = 3914 name = PVE_VP_3914_ALB }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_1084_ITA
+			controller = {
+				set_province_name = { id = 3914 name = PVE_VP_3914_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 3914
+			}
+		}
+	}
+	IF = {
+		limit = { state = 1083 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_1083_ALB
+			controller = {
+				set_province_name = { id = 10203 name = PVE_VP_10203_ALB }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_1083_ITA
+			controller = {
+				set_province_name = { id = 10203 name = PVE_VP_10203_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 10203
+			}
+		}
+	}
+	IF = {
+		limit = { state = 39 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_39_GER
+			controller = {
+				set_province_name = { id = 11598 name = PVE_VP_11598_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_39_ITA
+			controller = {
+				set_province_name = { id = 11598 name = PVE_VP_11598_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11598
+			}
+		}
+	}
+	IF = {
+		limit = { state = 850 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_850_GER
+			controller = {
+				set_province_name = { id = 9598 name = PVE_VP_9598_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_850_ITA
+			controller = {
+				set_province_name = { id = 9598 name = PVE_VP_9598_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 9598
+			}
+		}
+	}
+	IF = {
+		limit = { state = 736 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_736_GER
+			controller = {
+				set_province_name = { id = 6626 name = PVE_VP_6626_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_736_ITA
+			controller = {
+				set_province_name = { id = 6626 name = PVE_VP_6626_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 6626
+			}
+		}
+	}
+	IF = {
+		limit = { state = 852 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_852_GER
+			controller = {
+				set_province_name = { id = 11564 name = PVE_VP_11564_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_852_ITA
+			controller = {
+				set_province_name = { id = 11564 name = PVE_VP_11564_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11564
+			}
+		}
+	}
+	IF = {
+		limit = { state = 102 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_102_GER
+			controller = {
+				set_province_name = { id = 665 name = PVE_VP_665_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_102_ITA
+			controller = {
+				set_province_name = { id = 665 name = PVE_VP_665_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 665
+			}
+		}
+	}
+	IF = {
+		limit = { state = 853 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_853_GER
+			controller = {
+				set_province_name = { id = 9627 name = PVE_VP_9627_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_853_ITA
+			controller = {
+				set_province_name = { id = 9627 name = PVE_VP_9627_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 9627
+			}
+		}
+	}
+	IF = {
+		limit = { state = 103 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_103_GER
+			controller = {
+				set_province_name = { id = 6889 name = PVE_VP_6889_GER }
+				set_province_name = { id = 3924 name = PVE_VP_3924_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_103_ITA
+			controller = {
+				set_province_name = { id = 6889 name = PVE_VP_6889_ITA }
+				set_province_name = { id = 3924 name = PVE_VP_3924_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 6889
+				reset_province_name = 3924
+			}
+		}
+	}
+	IF = {
+		limit = { state = 163 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_163_GER
+			controller = {
+				set_province_name = { id = 3943 name = PVE_VP_3943_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_163_ITA
+			controller = {
+				set_province_name = { id = 3943 name = PVE_VP_3943_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 3943
+			}
+		}
+	}
+	IF = {
+		limit = { state = 105 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_105_GER
+			controller = {
+				set_province_name = { id = 9821 name = PVE_VP_9821_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_105_ITA
+			controller = {
+				set_province_name = { id = 9821 name = PVE_VP_9821_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 9821
+			}
+		}
+	}
+	IF = {
+		limit = { state = 846 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_846_GER
+			controller = {
+				set_province_name = { id = 9600 name = PVE_VP_9600_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_846_ITA
+			controller = {
+				set_province_name = { id = 9600 name = PVE_VP_9600_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 9600
+			}
+		}
+	}
+	IF = {
+		limit = { state = 1 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_1_GER
+			controller = {
+				set_province_name = { id = 3838 name = PVE_VP_3838_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_1_ITA
+			controller = {
+				set_province_name = { id = 3838 name = PVE_VP_3838_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 3838
+			}
+		}
+	}
+	IF = {
+		limit = { state = 735 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_735_GER
+			controller = {
+				set_province_name = { id = 778 name = PVE_VP_778_GER }
+				set_province_name = { id = 9909 name = PVE_VP_9909_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_735_ITA
+			controller = {
+				set_province_name = { id = 778 name = PVE_VP_778_ITA }
+				set_province_name = { id = 9909 name = PVE_VP_9909_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 778
+				reset_province_name = 9909
+			}
+		}
+	}
+	IF = {
+		limit = { state = 851 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_851_GER
+			controller = {
+				set_province_name = { id = 911 name = PVE_VP_911_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_851_ITA
+			controller = {
+				set_province_name = { id = 911 name = PVE_VP_911_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 911
+			}
+		}
+	}
+	IF = {
+		limit = { state = 21 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_21_GER
+			controller = {
+				set_province_name = { id = 11834 name = PVE_VP_11834_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_21_ITA
+			controller = {
+				set_province_name = { id = 11834 name = PVE_VP_11834_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11834
+			}
+		}
+	}
+	IF = {
+		limit = { state = 32 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_32_GER
+			controller = {
+				set_province_name = { id = 3768 name = PVE_VP_3768_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_32_ITA
+			controller = {
+				set_province_name = { id = 3768 name = PVE_VP_3768_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 3768
+			}
+		}
+	}
+	IF = {
+		limit = { state = 458 }
+		if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_458_ITA
+			controller = {
+				set_province_name = { id = 11969 name = PVE_VP_11969_ITA }
+				set_province_name = { id = 9994 name = PVE_VP_9994_ITA }
+				set_province_name = { id = 11921 name = PVE_VP_11921_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11969
+				reset_province_name = 9994
+				reset_province_name = 11921
+			}
+		}
+	}
+	IF = {
+		limit = { state = 116 }
+		if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_116_ITA
+			controller = {
+				set_province_name = { id = 12003 name = PVE_VP_12003_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 12003
+			}
+		}
+	}
+	IF = {
+		limit = { state = 177 }
+		if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_177_ITA
+			controller = {
+				set_province_name = { id = 9793 name = PVE_VP_9793_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 9793
+			}
+		}
+	}
+	IF = {
+		limit = { state = 86 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_86_GER
+			controller = {
+				set_province_name = { id = 6558 name = PVE_VP_6558_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 6558
+			}
+		}
+	}
+	IF = {
+		limit = { state = 762 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_762_GER
+			controller = {
+				set_province_name = { id = 6464 name = PVE_VP_6464_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 6464
+			}
+		}
+	}
+	IF = {
+		limit = { state = 87 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_87_GER
+			controller = {
+				set_province_name = { id = 9508 name = PVE_VP_9508_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 9508
+			}
+		}
+	}
+	IF = {
+		limit = { state = 98 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_98_GER
+			controller = {
+				set_province_name = { id = 3230 name = PVE_VP_3230_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 3230
+			}
+		}
+	}
+	IF = {
+		limit = { state = 97 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_97_GER
+			controller = {
+				set_province_name = { id = 11301 name = PVE_VP_11301_GER }
+				set_province_name = { id = 3254 name = PVE_VP_3254_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11301
+				reset_province_name = 3254
+			}
+		}
+	}
+	IF = {
+		limit = { state = 814 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_814_GER
+			controller = {
+				set_province_name = { id = 11312 name = PVE_VP_11312_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11312
+			}
+		}
+	}
+	IF = {
+		limit = { state = 9 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_9_GER
+			controller = {
+				set_province_name = { id = 11542 name = PVE_VP_11542_GER }
+				set_province_name = { id = 6418 name = PVE_VP_6418_GER }
+				set_province_name = { id = 9569 name = PVE_VP_9569_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11542
+				reset_province_name = 6418
+				reset_province_name = 9569
+			}
+		}
+	}
+	IF = {
+		limit = { state = 75 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_75_GER
+			controller = {
+				set_province_name = { id = 3569 name = PVE_VP_3569_GER }
+				set_province_name = { id = 6562 name = PVE_VP_6562_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 3569
+				reset_province_name = 6562
+			}
+		}
+	}
+	IF = {
+		limit = { state = 72 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_72_GER
+		}
+		else = {
+			reset_state_name = yes
+		}
+	}
+	IF = {
+		limit = { state = 1090 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_1090_GER
+			controller = {
+				set_province_name = { id = 11516 name = PVE_VP_11516_GER }
+				set_province_name = { id = 3560 name = PVE_VP_3560_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11516
+				reset_province_name = 3560
+			}
+		}
+	}
+	IF = {
+		limit = { state = 980 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_980_GER
+			controller = {
+				set_province_name = { id = 9418 name = PVE_VP_9418_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 9418
+			}
+		}
+	}
+	IF = {
+		limit = { state = 1089 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_1089_GER
+			controller = {
+				set_province_name = { id = 3488 name = PVE_VP_3488_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 3488
+			}
+		}
+	}
+	IF = {
+		limit = { state = 1087 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_1087_GER
+			controller = {
+				set_province_name = { id = 11562 name = PVE_VP_11562_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11562
+			}
+		}
+	}
+	IF = {
+		limit = { state = 1088 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_1088_GER
+			controller = {
+				set_province_name = { id = 9363 name = PVE_VP_9363_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 9363
+			}
+		}
+	}
+	IF = {
+		limit = { state = 6 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_6_GER
+			controller = {
+				set_province_name = { id = 516 name = PVE_VP_516_GER }
+				set_province_name = { id = 6560 name = PVE_VP_6560_GER }
+				set_province_name = { id = 3576 name = PVE_VP_3576_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 516
+				reset_province_name = 6560
+				reset_province_name = 3576
+			}
+		}
+	}
+	IF = {
+		limit = { state = 977 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_977_GER
+			controller = {
+				set_province_name = { id = 6598 name = PVE_VP_6598_GER }
+				set_province_name = { id = 13068 name = PVE_VP_13068_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 6598
+				reset_province_name = 13068
+			}
+		}
+	}
+	IF = {
+		limit = { state = 34 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_34_GER
+			controller = {
+				set_province_name = { id = 11519 name = PVE_VP_11519_GER }
+				set_province_name = { id = 3516 name = PVE_VP_3516_GER }
+				set_province_name = { id = 9536 name = PVE_VP_9536_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11519
+				reset_province_name = 3516
+				reset_province_name = 9536
+			}
+		}
+	}
+	IF = {
+		limit = { state = 29 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_29_GER
+			controller = {
+				set_province_name = { id = 575 name = PVE_VP_575_GER }
+				set_province_name = { id = 11483 name = PVE_VP_11483_GER }
+				set_province_name = { id = 11548 name = PVE_VP_11548_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 575
+				reset_province_name = 11483
+				reset_province_name = 11548
+			}
+		}
+	}
+	IF = {
+		limit = { state = 912 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_912_GER
+			controller = {
+				set_province_name = { id = 13258 name = PVE_VP_13258_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 13258
+			}
+		}
+	}
+	IF = {
+		limit = { state = 137 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_137_GER
+			controller = {
+				set_province_name = { id = 3686 name = PVE_VP_3686_GER }
+				set_province_name = { id = 705 name = PVE_VP_705_GER }
+				set_province_name = { id = 9680 name = PVE_VP_9680_GER }
+				set_province_name = { id = 6704 name = PVE_VP_6704_GER }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 3686
+				reset_province_name = 705
+				reset_province_name = 9680
+				reset_province_name = 6704
+			}
+		}
+	}
+	IF = {
+		limit = { state = 195 }
+		if = {
+			limit = { controller = { OR = { original_tag = GER tag = RKN tag = RKB tag = RKO tag = RKU tag = RKM tag = RKG tag = RKH AND = { tag = CRI has_cosmetic_tag = CRI_SS_ORDENSSTAAT } } } }
+			set_state_name = PVE_ST_195_GER
+			controller = {
+				set_province_name = { id = 3151 name = PVE_VP_3151_GER }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = FIN } }
+			set_state_name = PVE_ST_195_FIN
+			controller = {
+				set_province_name = { id = 3151 name = PVE_VP_3151_FIN }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 3151
+			}
+		}
+	}
+	IF = {
+		limit = { state = 925 }
+		if = {
+			limit = { controller = { original_tag = FIN } }
+			set_state_name = PVE_ST_925_FIN
+		}
+		else = {
+			reset_state_name = yes
+		}
+	}
+}
+
+pve_refresh_all_endonyms = {
+	44 = { pve_apply_state_endonyms = yes }
+	805 = { pve_apply_state_endonyms = yes }
+	934 = { pve_apply_state_endonyms = yes }
+	802 = { pve_apply_state_endonyms = yes }
+	970 = { pve_apply_state_endonyms = yes }
+	1085 = { pve_apply_state_endonyms = yes }
+	1086 = { pve_apply_state_endonyms = yes }
+	1084 = { pve_apply_state_endonyms = yes }
+	1083 = { pve_apply_state_endonyms = yes }
+	39 = { pve_apply_state_endonyms = yes }
+	850 = { pve_apply_state_endonyms = yes }
+	736 = { pve_apply_state_endonyms = yes }
+	852 = { pve_apply_state_endonyms = yes }
+	102 = { pve_apply_state_endonyms = yes }
+	853 = { pve_apply_state_endonyms = yes }
+	103 = { pve_apply_state_endonyms = yes }
+	163 = { pve_apply_state_endonyms = yes }
+	105 = { pve_apply_state_endonyms = yes }
+	846 = { pve_apply_state_endonyms = yes }
+	1 = { pve_apply_state_endonyms = yes }
+	735 = { pve_apply_state_endonyms = yes }
+	851 = { pve_apply_state_endonyms = yes }
+	21 = { pve_apply_state_endonyms = yes }
+	32 = { pve_apply_state_endonyms = yes }
+	458 = { pve_apply_state_endonyms = yes }
+	116 = { pve_apply_state_endonyms = yes }
+	177 = { pve_apply_state_endonyms = yes }
+	86 = { pve_apply_state_endonyms = yes }
+	762 = { pve_apply_state_endonyms = yes }
+	87 = { pve_apply_state_endonyms = yes }
+	98 = { pve_apply_state_endonyms = yes }
+	97 = { pve_apply_state_endonyms = yes }
+	814 = { pve_apply_state_endonyms = yes }
+	9 = { pve_apply_state_endonyms = yes }
+	75 = { pve_apply_state_endonyms = yes }
+	72 = { pve_apply_state_endonyms = yes }
+	1090 = { pve_apply_state_endonyms = yes }
+	980 = { pve_apply_state_endonyms = yes }
+	1089 = { pve_apply_state_endonyms = yes }
+	1087 = { pve_apply_state_endonyms = yes }
+	1088 = { pve_apply_state_endonyms = yes }
+	6 = { pve_apply_state_endonyms = yes }
+	977 = { pve_apply_state_endonyms = yes }
+	34 = { pve_apply_state_endonyms = yes }
+	29 = { pve_apply_state_endonyms = yes }
+	912 = { pve_apply_state_endonyms = yes }
+	137 = { pve_apply_state_endonyms = yes }
+	195 = { pve_apply_state_endonyms = yes }
+	925 = { pve_apply_state_endonyms = yes }
+}

@@ -1,0 +1,6 @@
+scripted_gui = {
+	ger_polycracy_decision_ui = {
+		context_type = decision_category
+		window_name = "ger_polycracy_decision_ui_window"
+	}
+}

@@ -1,0 +1,26 @@
+state = {
+	id = 106
+	name = "STATE_106"
+	manpower = 680650
+	resources = {
+		chromium = 40
+		aluminium = 10
+	}
+	state_category = rural
+	history = {
+		owner = YUG
+		add_core_of = YUG
+		add_core_of = MAC
+		add_claim_by = BUL
+		victory_points = { 3833 2 }
+		buildings = {
+			infrastructure = 2
+			industrial_complex = 1
+			air_base = 2
+		}
+	}
+	provinces = {
+		907 974 3833 6886
+	}
+	local_supplies = 0.0
+}

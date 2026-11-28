@@ -1,0 +1,26 @@
+ITA_pve_imperium_cat = {
+	icon = generic_formable_nations
+	picture = GFX_dec_cat_ita_mare_nostrum
+	priority = 190
+
+	allowed = {
+		original_tag = ITA
+	}
+
+	visible = {
+		is_subject = no
+	}
+}
+
+BUL_pve_unification_cat = {
+	icon = generic_formable_nations
+	priority = 180
+
+	allowed = {
+		original_tag = BUL
+	}
+
+	visible = {
+		exists = yes
+	}
+}

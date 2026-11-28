@@ -1,0 +1,1171 @@
+GER_pve_reichsordnung_cat = {
+
+	GER_pve_core_katowice = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 25
+
+		available = {
+			762 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 762
+			}
+		}
+
+		complete_effect = {
+			if = {
+				limit = { 762 = { owner = { is_subject_of = ROOT } } }
+				ROOT = { transfer_state = 762 }
+			}
+			add_state_core = 762
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = {
+			factor = 50
+		}
+	}
+
+	GER_pve_core_lodz_plock = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 25
+
+		available = {
+			87 = { is_controlled_by_ROOT_or_subject = yes }
+			98 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 87
+				state = 98
+			}
+		}
+
+		complete_effect = {
+			if = {
+				limit = { 87 = { owner = { is_subject_of = ROOT } } }
+				ROOT = { transfer_state = 87 }
+			}
+			add_state_core = 87
+			if = {
+				limit = { 98 = { owner = { is_subject_of = ROOT } } }
+				ROOT = { transfer_state = 98 }
+			}
+			add_state_core = 98
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = {
+			factor = 50
+		}
+	}
+
+	GER_pve_core_bialystok_suduva = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 25
+
+		available = {
+			97 = { is_controlled_by_ROOT_or_subject = yes }
+			814 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 97
+				state = 814
+			}
+		}
+
+		complete_effect = {
+			if = {
+				limit = { 97 = { owner = { is_subject_of = ROOT } } }
+				ROOT = { transfer_state = 97 }
+			}
+			add_state_core = 97
+			if = {
+				limit = { 814 = { owner = { is_subject_of = ROOT } } }
+				ROOT = { transfer_state = 814 }
+			}
+			add_state_core = 814
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = {
+			factor = 50
+		}
+	}
+
+	GER_pve_give_zaolzie_to_protectorate = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 0
+
+		available = {
+			72 = { is_controlled_by_ROOT_or_subject = yes }
+			OR = {
+				RKH = { exists = yes is_subject_of = ROOT }
+				CZE = { exists = yes is_subject_of = ROOT }
+				AND = { 9 = { is_controlled_by = ROOT } 75 = { is_controlled_by = ROOT } }
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 72 state = 9 state = 75 }
+		}
+
+		complete_effect = {
+			set_country_flag = GER_pve_zaolzie_transferred
+			if = {
+				limit = { RKH = { exists = yes is_subject_of = ROOT } }
+				RKH = { add_state_core = 72 transfer_state = 72 }
+			}
+			else_if = {
+				limit = { CZE = { exists = yes is_subject_of = ROOT } }
+				CZE = { add_state_core = 72 transfer_state = 72 }
+			}
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	GER_pve_germanize_bohemia_moravia = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 300
+		days_remove = 180
+
+		visible = { has_country_flag = GER_pve_zaolzie_transferred }
+
+		available = {
+			has_country_flag = GER_pve_zaolzie_transferred
+			9 = { is_controlled_by_ROOT_or_subject = yes }
+			75 = { is_controlled_by_ROOT_or_subject = yes }
+			72 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 9 state = 75 state = 72 }
+		}
+
+		remove_effect = {
+			add_state_core = 9
+			add_state_core = 75
+			add_state_core = 72
+			if = {
+				limit = { RKH = { exists = yes is_subject_of = ROOT } }
+				annex_country = { target = RKH transfer_troops = yes }
+			}
+			if = { limit = { 9 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 9 } }
+			if = { limit = { 75 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 75 } }
+			if = { limit = { 72 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 72 } }
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	GER_pve_core_slovenia = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 25
+
+		available = {
+			102 = {
+				OR = {
+					is_controlled_by_ROOT_or_subject = yes
+					controller = { is_ai = yes is_in_faction_with = ROOT }
+				}
+			}
+			853 = {
+				OR = {
+					is_controlled_by_ROOT_or_subject = yes
+					controller = { is_ai = yes is_in_faction_with = ROOT }
+				}
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 102
+				state = 853
+			}
+		}
+
+		complete_effect = {
+			if = {
+				limit = {
+					102 = {
+						owner = {
+							OR = {
+								is_subject_of = ROOT
+								AND = { is_ai = yes is_in_faction_with = ROOT }
+							}
+						}
+					}
+				}
+				ROOT = { transfer_state = 102 }
+			}
+			add_state_core = 102
+			if = {
+				limit = {
+					853 = {
+						owner = {
+							OR = {
+								is_subject_of = ROOT
+								AND = { is_ai = yes is_in_faction_with = ROOT }
+							}
+						}
+					}
+				}
+				ROOT = { transfer_state = 853 }
+			}
+			add_state_core = 853
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = {
+			factor = 50
+		}
+	}
+
+	GER_pve_core_littoral_istria = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 25
+
+		available = {
+			736 = {
+				OR = {
+					is_controlled_by_ROOT_or_subject = yes
+					controller = { is_ai = yes is_in_faction_with = ROOT }
+				}
+			}
+			852 = {
+				OR = {
+					is_controlled_by_ROOT_or_subject = yes
+					controller = { is_ai = yes is_in_faction_with = ROOT }
+				}
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 736
+				state = 852
+			}
+		}
+
+		complete_effect = {
+			if = {
+				limit = {
+					736 = {
+						owner = {
+							OR = {
+								is_subject_of = ROOT
+								AND = { is_ai = yes is_in_faction_with = ROOT }
+							}
+						}
+					}
+				}
+				ROOT = { transfer_state = 736 }
+			}
+			add_state_core = 736
+			if = {
+				limit = {
+					852 = {
+						owner = {
+							OR = {
+								is_subject_of = ROOT
+								AND = { is_ai = yes is_in_faction_with = ROOT }
+							}
+						}
+					}
+				}
+				ROOT = { transfer_state = 852 }
+			}
+			add_state_core = 852
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = {
+			factor = 50
+		}
+	}
+
+	GER_pve_core_south_tyrol = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 25
+
+		available = {
+			39 = {
+				OR = {
+					is_controlled_by_ROOT_or_subject = yes
+					controller = { is_ai = yes is_in_faction_with = ROOT }
+				}
+			}
+			850 = {
+				OR = {
+					is_controlled_by_ROOT_or_subject = yes
+					controller = { is_ai = yes is_in_faction_with = ROOT }
+				}
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 39
+				state = 850
+			}
+		}
+
+		complete_effect = {
+			if = {
+				limit = {
+					39 = {
+						owner = {
+							OR = {
+								is_subject_of = ROOT
+								AND = { is_ai = yes is_in_faction_with = ROOT }
+							}
+						}
+					}
+				}
+				ROOT = { transfer_state = 39 }
+			}
+			add_state_core = 39
+			if = {
+				limit = {
+					850 = {
+						owner = {
+							OR = {
+								is_subject_of = ROOT
+								AND = { is_ai = yes is_in_faction_with = ROOT }
+							}
+						}
+					}
+				}
+				ROOT = { transfer_state = 850 }
+			}
+			add_state_core = 850
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = {
+			factor = 50
+		}
+	}
+
+	GER_pve_core_maastricht_ostholland = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 25
+
+		available = {
+			1087 = { is_controlled_by_ROOT_or_subject = yes }
+			1088 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 1087
+				state = 1088
+			}
+		}
+
+		complete_effect = {
+			if = {
+				limit = { 1087 = { owner = { is_subject_of = ROOT } } }
+				ROOT = { transfer_state = 1087 }
+			}
+			1087 = { remove_core_of = RKN }
+			add_state_core = 1087
+			if = {
+				limit = { 1088 = { owner = { is_subject_of = ROOT } } }
+				ROOT = { transfer_state = 1088 }
+			}
+			1088 = { remove_core_of = RKN }
+			add_state_core = 1088
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = {
+			factor = 50
+		}
+	}
+
+	GER_pve_core_ardennes = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 25
+
+		available = {
+			980 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 980
+			}
+		}
+
+		complete_effect = {
+			if = {
+				limit = { 980 = { owner = { is_subject_of = ROOT } } }
+				ROOT = { transfer_state = 980 }
+			}
+			980 = { remove_core_of = RKB }
+			add_state_core = 980
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = {
+			factor = 50
+		}
+	}
+
+	GER_pve_core_nancy = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 25
+
+		available = {
+			1090 = {
+				OR = {
+					is_controlled_by_ROOT_or_subject = yes
+					controller = { is_ai = yes is_in_faction_with = ROOT }
+				}
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 1090
+			}
+		}
+
+		complete_effect = {
+			if = {
+				limit = {
+					1090 = {
+						owner = {
+							OR = {
+								is_subject_of = ROOT
+								AND = { is_ai = yes is_in_faction_with = ROOT }
+							}
+						}
+					}
+				}
+				ROOT = { transfer_state = 1090 }
+			}
+			1090 = { remove_core_of = RKB }
+			add_state_core = 1090
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = {
+			factor = 50
+		}
+	}
+
+	GER_pve_seize_nordschleswig_bornholm = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 25
+
+		available = {
+			912 = { is_controlled_by_ROOT_or_subject = yes }
+			910 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 912 state = 910 }
+		}
+
+		complete_effect = {
+			add_state_core = 912
+			add_state_core = 910
+			if = {
+				limit = { 912 = { owner = { OR = { is_subject_of = ROOT tag = DEN } } } }
+				ROOT = { transfer_state = 912 }
+			}
+			if = {
+				limit = { 910 = { owner = { OR = { is_subject_of = ROOT tag = DEN } } } }
+				ROOT = { transfer_state = 910 }
+			}
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 80 }
+	}
+
+	GER_pve_reward_italy_vichy = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 0
+
+		available = {
+			ITA = { exists = yes NOT = { has_war_with = ROOT } }
+			any_country = {
+				original_tag = FRA
+				OR = {
+					has_country_flag = vichy_france
+					has_cosmetic_tag = FRA_VICHY
+					has_focus_tree = vichy_french_focus
+				}
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 32 state = 21 state = 851 state = 735 state = 1 state = 458 state = 665 state = 268
+			}
+		}
+
+		complete_effect = {
+			random_country = {
+				limit = {
+					original_tag = FRA
+					OR = {
+						has_country_flag = vichy_france
+						has_cosmetic_tag = FRA_VICHY
+						has_focus_tree = vichy_french_focus
+					}
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+				set_rule = { can_join_factions = yes can_not_declare_war = no }
+				if = {
+					limit = { ROOT = { is_faction_leader = yes } NOT = { is_in_faction_with = ROOT } }
+					ROOT = { add_to_faction = PREV }
+				}
+			}
+			ITA = {
+				transfer_state = 32
+				transfer_state = 21
+				transfer_state = 851
+				transfer_state = 735
+				transfer_state = 1
+				transfer_state = 458
+				transfer_state = 665
+				transfer_state = 268
+			}
+			32 = { set_compliance = 80 set_resistance = 0 }
+			21 = { set_compliance = 80 set_resistance = 0 }
+			851 = { set_compliance = 80 set_resistance = 0 }
+			735 = { set_compliance = 80 set_resistance = 0 }
+			1 = { set_compliance = 80 set_resistance = 0 }
+			458 = { set_compliance = 80 set_resistance = 0 }
+			665 = { set_compliance = 80 set_resistance = 0 }
+			268 = { set_compliance = 80 set_resistance = 0 }
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	GER_pve_return_occupied_france_to_vichy = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 0
+
+		visible = {
+			any_country = {
+				original_tag = FRA
+				OR = {
+					has_country_flag = vichy_france
+					has_cosmetic_tag = FRA_VICHY
+					has_focus_tree = vichy_french_focus
+				}
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+		}
+
+		available = {
+			any_country = {
+				original_tag = FRA
+				OR = {
+					has_country_flag = vichy_france
+					has_cosmetic_tag = FRA_VICHY
+					has_focus_tree = vichy_french_focus
+				}
+				exists = yes
+				NOT = { has_war_with = ROOT }
+			}
+			OR = {
+				17 = { is_controlled_by_ROOT_or_subject = yes }
+				18 = { is_controlled_by_ROOT_or_subject = yes }
+				785 = { is_controlled_by_ROOT_or_subject = yes }
+				15 = { is_controlled_by_ROOT_or_subject = yes }
+				30 = { is_controlled_by_ROOT_or_subject = yes }
+				14 = { is_controlled_by_ROOT_or_subject = yes }
+				16 = { is_controlled_by_ROOT_or_subject = yes }
+				27 = { is_controlled_by_ROOT_or_subject = yes }
+				24 = { is_controlled_by_ROOT_or_subject = yes }
+				23 = { is_controlled_by_ROOT_or_subject = yes }
+				19 = { is_controlled_by_ROOT_or_subject = yes }
+				806 = { is_controlled_by_ROOT_or_subject = yes }
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 17 state = 18 state = 785 state = 15 state = 30 state = 14
+				state = 16 state = 27 state = 24 state = 23 state = 19 state = 806
+			}
+		}
+
+		complete_effect = {
+			random_country = {
+				limit = {
+					original_tag = FRA
+					OR = {
+						has_country_flag = vichy_france
+						has_cosmetic_tag = FRA_VICHY
+						has_focus_tree = vichy_french_focus
+					}
+					exists = yes
+					NOT = { has_war_with = ROOT }
+				}
+				save_event_target_as = pve_vichy_target
+			}
+			every_state = {
+				limit = {
+					OR = {
+						state = 17 state = 18 state = 785 state = 15 state = 30 state = 14
+						state = 16 state = 27 state = 24 state = 23 state = 19 state = 806
+					}
+					is_controlled_by_ROOT_or_subject = yes
+					owner = {
+						NOT = { original_tag = SPR }
+						NOT = { original_tag = OCC }
+					}
+				}
+				event_target:pve_vichy_target = {
+					add_state_core = PREV
+					transfer_state = PREV
+				}
+			}
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 0 }
+	}
+
+	GER_pve_bribe_franco = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 100
+		days_remove = 365
+		modifier = { civilian_factory_use = 2 }
+
+		visible = {
+			is_faction_leader = yes
+			any_other_country = {
+				original_tag = SPR
+				OR = { has_government = fascism has_government = neutrality }
+				has_civil_war = no
+				exists = yes
+				NOT = { is_in_faction_with = ROOT }
+				NOT = { has_war_with = ROOT }
+			}
+		}
+
+		available = {
+			any_other_country = {
+				original_tag = SPR
+				OR = { has_government = fascism has_government = neutrality }
+				has_civil_war = no
+				exists = yes
+				is_subject = no
+				is_in_faction = no
+				NOT = { has_war_with = ROOT }
+			}
+			num_of_civilian_factories_available_for_projects > 1
+			has_equipment = { infantry_equipment > 999 }
+			has_equipment = { support_equipment > 499 }
+			31 = {
+				OR = {
+					is_controlled_by_ROOT_or_subject = yes
+					controller = { original_tag = FRA NOT = { has_war_with = ROOT } }
+				}
+			}
+			806 = {
+				OR = {
+					is_controlled_by_ROOT_or_subject = yes
+					controller = { original_tag = FRA NOT = { has_war_with = ROOT } }
+				}
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 31 state = 806 }
+		}
+
+		complete_effect = {
+			add_equipment_to_stockpile = { type = infantry_equipment amount = -1000 }
+			add_equipment_to_stockpile = { type = support_equipment amount = -500 }
+			random_other_country = {
+				limit = {
+					original_tag = SPR
+					OR = { has_government = fascism has_government = neutrality }
+					has_civil_war = no
+					exists = yes
+					is_subject = no
+					is_in_faction = no
+				}
+				set_country_flag = pve_hendaye_spain_partner
+				if = { limit = { has_idea = SPA_recovering_from_civil_war } remove_ideas = SPA_recovering_from_civil_war }
+				set_rule = { can_join_factions = yes can_not_declare_war = no }
+				add_offsite_building = { type = industrial_complex level = 2 }
+				add_equipment_to_stockpile = { type = infantry_equipment amount = 1000 producer = GER }
+				add_equipment_to_stockpile = { type = support_equipment amount = 500 producer = GER }
+				add_state_core = 31
+				add_state_core = 806
+				transfer_state = 31
+				transfer_state = 806
+				31 = { set_compliance = 85 set_resistance = 0 }
+				806 = { set_compliance = 85 set_resistance = 0 }
+				ROOT = { add_to_faction = PREV }
+				every_country = {
+					limit = { has_war_with = ROOT }
+					PREV = {
+						add_to_war = {
+							targeted_alliance = ROOT
+							enemy = PREV
+						}
+					}
+				}
+			}
+		}
+
+		remove_effect = {
+			random_other_country = {
+				limit = { has_country_flag = pve_hendaye_spain_partner }
+				add_offsite_building = { type = industrial_complex level = -2 }
+				clr_country_flag = pve_hendaye_spain_partner
+			}
+		}
+
+		ai_will_do = { factor = 0 }
+	}
+
+	GER_pve_bribe_finland_finnmark = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 50
+
+		visible = {
+			is_faction_leader = yes
+			FIN = {
+				exists = yes
+				is_subject = no
+				NOT = { is_in_faction_with = ROOT }
+				NOT = { has_war_with = ROOT }
+			}
+		}
+
+		available = {
+			FIN = {
+				exists = yes
+				is_subject = no
+				is_in_faction = no
+				NOT = { has_war_with = ROOT }
+			}
+			925 = {
+				OR = {
+					is_controlled_by_ROOT_or_subject = yes
+					is_controlled_by = FIN
+				}
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 925 }
+		}
+
+		complete_effect = {
+			925 = {
+				remove_core_of = RKG
+				add_core_of = FIN
+				if = {
+					limit = { NOT = { is_owned_by = FIN } }
+					FIN = { transfer_state = 925 }
+				}
+				set_compliance = 85
+				set_resistance = 0
+			}
+			FIN = {
+				if = { limit = { has_idea = FIN_the_lone_wolf } remove_ideas = FIN_the_lone_wolf }
+				set_rule = { can_join_factions = yes can_not_declare_war = no }
+				ROOT = { add_to_faction = PREV }
+				if = {
+					limit = {
+						ROOT = { has_war_with = SOV }
+						SOV = { exists = yes }
+						NOT = { has_war_with = SOV }
+					}
+					add_to_war = {
+						targeted_alliance = ROOT
+						enemy = SOV
+					}
+				}
+			}
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 0 }
+	}
+
+	GER_pve_establish_ss_ordensstaat_krim = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 25
+
+		visible = {
+			has_completed_focus = GER_uplift_the_rosenberg_office
+			NOT = { has_country_flag = GER_pve_ss_krim_created }
+		}
+
+		available = {
+			is_subject = no
+			OR = {
+				has_completed_focus = GER_heed_von_neuraths_concerns
+				has_completed_focus = GER_reorganize_the_wehrmacht
+			}
+			137 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 137 }
+		}
+
+		complete_effect = {
+			set_country_flag = GER_pve_ss_krim_created
+			137 = {
+				remove_core_of = RKU
+				add_core_of = CRI
+				transfer_state_to = CRI
+				add_compliance = 35
+			}
+			set_autonomy = {
+				target = CRI
+				autonomy_state = autonomy_integrated_puppet
+			}
+			CRI = {
+				set_cosmetic_tag = CRI_SS_ORDENSSTAAT
+				set_politics = {
+					ruling_party = fascism
+					elections_allowed = no
+				}
+				set_popularities = { fascism = 100 }
+				create_country_leader = {
+					name = "Heinrich Himmler"
+					desc = "CRI_SS_ORDENSSTAAT_HIMMLER_DESC"
+					picture = GFX_portrait_GER_heinrich_himmler
+					expire = "1965.1.1"
+					ideology = nazism
+					traits = { prince_of_terror }
+				}
+				inherit_technology = GER
+				add_manpower = 40000
+				add_equipment_to_stockpile = { type = infantry_equipment amount = 4000 producer = GER }
+				add_equipment_to_stockpile = { type = support_equipment amount = 400 producer = GER }
+				add_offsite_building = { type = arms_factory level = 2 }
+				load_oob = "RK_OOB"
+			}
+			137 = { pve_apply_state_endonyms = yes }
+		}
+
+		ai_will_do = { factor = 40 }
+	}
+
+	GER_pve_fate_of_leningrad = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 0
+
+		visible = {
+			NOT = { has_country_flag = GER_pve_decided_leningrad }
+			OR = {
+				has_completed_focus = GER_uplift_the_rosenberg_office
+				SOV = { has_capitulated = yes }
+				SOV = { exists = no }
+			}
+		}
+
+		available = {
+			OR = {
+				SOV = { has_capitulated = yes }
+				SOV = { exists = no }
+				has_completed_focus = GER_the_triumphant_will
+			}
+			195 = {
+				OR = {
+					is_controlled_by_ROOT_or_subject = yes
+					AND = {
+						is_controlled_by = FIN
+						FIN = { is_ai = yes NOT = { has_war_with = ROOT } }
+					}
+				}
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 195 }
+		}
+
+		complete_effect = {
+			set_country_flag = GER_pve_decided_leningrad
+			country_event = { id = pve_ger_events.1 hours = 0 }
+		}
+
+		ai_will_do = { factor = 25 }
+	}
+
+	GER_pve_reward_bulgaria_balkans = {
+		icon = ger_reichskommissariats
+		fire_only_once = yes
+		cost = 0
+
+		visible = {
+			BUL = {
+				exists = yes
+				OR = { is_in_faction_with = ROOT is_subject_of = ROOT }
+			}
+		}
+
+		available = {
+			OR = {
+				106 = { is_controlled_by_ROOT_or_subject = yes }
+				803 = { is_controlled_by_ROOT_or_subject = yes }
+				184 = { is_controlled_by_ROOT_or_subject = yes }
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 106 state = 803 state = 184 }
+		}
+
+		complete_effect = {
+			106 = {
+				if = { limit = { is_controlled_by_ROOT_or_subject = yes NOT = { is_controlled_by = BUL } } BUL = { add_state_core = 106 transfer_state = 106 } }
+			}
+			803 = {
+				if = { limit = { is_controlled_by_ROOT_or_subject = yes NOT = { is_controlled_by = BUL } } BUL = { add_state_core = 803 transfer_state = 803 } }
+			}
+			184 = {
+				if = { limit = { is_controlled_by_ROOT_or_subject = yes NOT = { is_controlled_by = BUL } } BUL = { add_state_core = 184 transfer_state = 184 } }
+			}
+		}
+
+		ai_will_do = { factor = 30 }
+	}
+
+	GER_pve_form_gross_nordgermanisches_reich = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 100
+
+		available = {
+			is_subject = no
+			38 = { is_controlled_by_ROOT_or_subject = yes }
+			124 = { is_controlled_by_ROOT_or_subject = yes }
+			138 = { is_controlled_by_ROOT_or_subject = yes }
+			139 = { is_controlled_by_ROOT_or_subject = yes }
+			140 = { is_controlled_by_ROOT_or_subject = yes }
+			141 = { is_controlled_by_ROOT_or_subject = yes }
+			666 = { is_controlled_by_ROOT_or_subject = yes }
+			913 = { is_controlled_by_ROOT_or_subject = yes }
+			915 = { is_controlled_by_ROOT_or_subject = yes }
+			916 = { is_controlled_by_ROOT_or_subject = yes }
+			917 = { is_controlled_by_ROOT_or_subject = yes }
+			918 = { is_controlled_by_ROOT_or_subject = yes }
+			919 = { is_controlled_by_ROOT_or_subject = yes }
+			111 = { is_controlled_by_ROOT_or_subject = yes }
+			145 = { is_controlled_by_ROOT_or_subject = yes }
+			148 = { is_controlled_by_ROOT_or_subject = yes }
+			149 = { is_controlled_by_ROOT_or_subject = yes }
+			150 = { is_controlled_by_ROOT_or_subject = yes }
+			926 = { is_controlled_by_ROOT_or_subject = yes }
+			927 = { is_controlled_by_ROOT_or_subject = yes }
+			928 = { is_controlled_by_ROOT_or_subject = yes }
+			929 = { is_controlled_by_ROOT_or_subject = yes }
+			930 = { is_controlled_by_ROOT_or_subject = yes }
+			110 = { is_controlled_by_ROOT_or_subject = yes }
+			142 = { is_controlled_by_ROOT_or_subject = yes }
+			143 = { is_controlled_by_ROOT_or_subject = yes }
+			144 = { is_controlled_by_ROOT_or_subject = yes }
+			920 = { is_controlled_by_ROOT_or_subject = yes }
+			921 = { is_controlled_by_ROOT_or_subject = yes }
+			922 = { is_controlled_by_ROOT_or_subject = yes }
+			923 = { is_controlled_by_ROOT_or_subject = yes }
+			924 = { is_controlled_by_ROOT_or_subject = yes }
+			37 = { is_controlled_by_ROOT_or_subject = yes }
+			99 = { is_controlled_by_ROOT_or_subject = yes }
+			910 = { is_controlled_by_ROOT_or_subject = yes }
+			911 = { is_controlled_by_ROOT_or_subject = yes }
+			912 = { is_controlled_by_ROOT_or_subject = yes }
+			7 = { is_controlled_by_ROOT_or_subject = yes }
+			35 = { is_controlled_by_ROOT_or_subject = yes }
+			36 = { is_controlled_by_ROOT_or_subject = yes }
+			1087 = { is_controlled_by_ROOT_or_subject = yes }
+			1088 = { is_controlled_by_ROOT_or_subject = yes }
+			6 = { is_controlled_by_ROOT_or_subject = yes }
+			977 = { is_controlled_by_ROOT_or_subject = yes }
+			1089 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		complete_effect = {
+			if = {
+				limit = { RKN = { exists = yes is_subject_of = ROOT } }
+				annex_country = { target = RKN transfer_troops = yes }
+			}
+			if = {
+				limit = { RKG = { exists = yes is_subject_of = ROOT } }
+				annex_country = { target = RKG transfer_troops = yes }
+			}
+			if = {
+				limit = { DEN = { exists = yes is_subject_of = ROOT } }
+				annex_country = { target = DEN transfer_troops = yes }
+			}
+			if = {
+				limit = { NOR = { exists = yes is_subject_of = ROOT } }
+				annex_country = { target = NOR transfer_troops = yes }
+			}
+			if = {
+				limit = { SWE = { exists = yes is_subject_of = ROOT } }
+				annex_country = { target = SWE transfer_troops = yes }
+			}
+			if = {
+				limit = { FIN = { exists = yes is_subject_of = ROOT } }
+				annex_country = { target = FIN transfer_troops = yes }
+			}
+			if = {
+				limit = { HOL = { exists = yes is_subject_of = ROOT } }
+				annex_country = { target = HOL transfer_troops = yes }
+			}
+			add_state_core = 38
+			if = { limit = { 38 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 38 } }
+			add_state_core = 124
+			if = { limit = { 124 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 124 } }
+			add_state_core = 138
+			if = { limit = { 138 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 138 } }
+			add_state_core = 139
+			if = { limit = { 139 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 139 } }
+			add_state_core = 140
+			if = { limit = { 140 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 140 } }
+			add_state_core = 141
+			if = { limit = { 141 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 141 } }
+			add_state_core = 666
+			if = { limit = { 666 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 666 } }
+			add_state_core = 913
+			if = { limit = { 913 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 913 } }
+			add_state_core = 915
+			if = { limit = { 915 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 915 } }
+			add_state_core = 916
+			if = { limit = { 916 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 916 } }
+			add_state_core = 917
+			if = { limit = { 917 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 917 } }
+			add_state_core = 918
+			if = { limit = { 918 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 918 } }
+			add_state_core = 919
+			if = { limit = { 919 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 919 } }
+			add_state_core = 111
+			if = { limit = { 111 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 111 } }
+			add_state_core = 145
+			if = { limit = { 145 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 145 } }
+			add_state_core = 146
+			if = { limit = { 146 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 146 } }
+			add_state_core = 147
+			if = { limit = { 147 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 147 } }
+			add_state_core = 148
+			if = { limit = { 148 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 148 } }
+			add_state_core = 149
+			if = { limit = { 149 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 149 } }
+			add_state_core = 150
+			if = { limit = { 150 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 150 } }
+			add_state_core = 722
+			if = { limit = { 722 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 722 } }
+			add_state_core = 926
+			if = { limit = { 926 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 926 } }
+			add_state_core = 927
+			if = { limit = { 927 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 927 } }
+			add_state_core = 928
+			if = { limit = { 928 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 928 } }
+			add_state_core = 929
+			if = { limit = { 929 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 929 } }
+			add_state_core = 930
+			if = { limit = { 930 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 930 } }
+			add_state_core = 110
+			if = { limit = { 110 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 110 } }
+			add_state_core = 142
+			if = { limit = { 142 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 142 } }
+			add_state_core = 143
+			if = { limit = { 143 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 143 } }
+			add_state_core = 144
+			if = { limit = { 144 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 144 } }
+			add_state_core = 920
+			if = { limit = { 920 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 920 } }
+			add_state_core = 921
+			if = { limit = { 921 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 921 } }
+			add_state_core = 922
+			if = { limit = { 922 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 922 } }
+			add_state_core = 923
+			if = { limit = { 923 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 923 } }
+			add_state_core = 924
+			if = { limit = { 924 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 924 } }
+			add_state_core = 914
+			if = { limit = { 914 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 914 } }
+			add_state_core = 925
+			if = { limit = { 925 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 925 } }
+			add_state_core = 37
+			if = { limit = { 37 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 37 } }
+			add_state_core = 99
+			if = { limit = { 99 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 99 } }
+			add_state_core = 910
+			if = { limit = { 910 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 910 } }
+			add_state_core = 911
+			if = { limit = { 911 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 911 } }
+			add_state_core = 912
+			if = { limit = { 912 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 912 } }
+			add_state_core = 100
+			if = { limit = { 100 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 100 } }
+			add_state_core = 101
+			if = { limit = { 101 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 101 } }
+			add_state_core = 337
+			if = { limit = { 337 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 337 } }
+			add_state_core = 7
+			if = { limit = { 7 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 7 } }
+			add_state_core = 35
+			if = { limit = { 35 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 35 } }
+			add_state_core = 36
+			if = { limit = { 36 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 36 } }
+			add_state_core = 1087
+			if = { limit = { 1087 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 1087 } }
+			add_state_core = 1088
+			if = { limit = { 1088 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 1088 } }
+			add_state_core = 6
+			if = { limit = { 6 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 6 } }
+			add_state_core = 977
+			if = { limit = { 977 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 977 } }
+			add_state_core = 1089
+			if = { limit = { 1089 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 1089 } }
+			drop_cosmetic_tag = yes
+			set_cosmetic_tag = GER_gross_nordgermanisches_reich
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 0 }
+	}
+}

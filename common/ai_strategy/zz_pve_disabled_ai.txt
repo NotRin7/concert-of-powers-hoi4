@@ -1,0 +1,135 @@
+axis_dynamic_div_cap_stop_building = {
+	allowed = {
+		always = yes
+	}
+
+	enable = {
+		is_ai = yes
+		has_country_flag = axis_ai_at_div_cap
+	}
+
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = build_army
+		id = cavalry
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = camelry
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = motorized
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = armored_car
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = mechanized
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = garrison
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = suppression
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = paratroopers
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = mountaineers
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = marines
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = armor
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = light_armor
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = heavy_armor
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = medium_armor
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = modern_armor
+		value = -9999
+	}
+	ai_strategy = {
+		type = build_army
+		id = infantry
+		value = -9999
+	}
+	ai_strategy = {
+		type = garrison
+		value = -9999
+	}
+}
+
+pve_usa_no_allies_ai = {
+	allowed = {
+		original_tag = USA
+	}
+
+	enable = {
+		is_ai = yes
+		has_global_flag = axis_usa_isolated
+	}
+
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = alliance
+		id = "ENG"
+		value = -9999
+	}
+}
+
+pve_eng_no_usa_ally_ai = {
+	allowed = {
+		original_tag = ENG
+	}
+
+	enable = {
+		USA = { is_ai = yes }
+		has_global_flag = axis_usa_isolated
+	}
+
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = alliance
+		id = "USA"
+		value = -9999
+	}
+}

@@ -1,0 +1,561 @@
+ITA_pve_imperium_cat = {
+
+	ITA_pve_reward_good_friend_arian = {
+		icon = generic_monarchy
+		fire_only_once = yes
+		cost = 25
+
+		visible = {
+			NOT = { has_global_flag = axis_easter_eggs_off }
+		}
+
+		available = {
+			44 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 44 }
+		}
+
+		complete_effect = {
+			set_country_flag = ITA_pve_arian_crowned_zog_exiled
+			if = {
+				limit = { ALB = { exists = no } }
+				44 = { add_core_of = ALB transfer_state_to = ALB }
+				805 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_core_of = ALB transfer_state_to = ALB } }
+				934 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_core_of = ALB transfer_state_to = ALB } }
+				every_state = {
+					limit = {
+						OR = { state = 802 state = 970 state = 1085 state = 1086 state = 1084 state = 1083 }
+						is_owned_and_controlled_by = ROOT
+					}
+					add_core_of = ALB
+					transfer_state_to = ALB
+				}
+			}
+			if = {
+				limit = { NOT = { ALB = { is_subject_of = ROOT } } }
+				set_autonomy = { target = ALB autonomy_state = autonomy_integrated_puppet }
+			}
+			ALB = {
+				set_cosmetic_tag = ALB_KINGDOM_HASHANI
+				set_politics = { ruling_party = neutrality elections_allowed = no }
+				set_popularities = { neutrality = 70 fascism = 30 }
+				create_country_leader = {
+					name = "Arian Hashani"
+					desc = "ALB_KING_ARIAN_HASHANI_DESC"
+					picture = GFX_portrait_ALB_wilhelm_of_wied
+					expire = "1985.1.1"
+					ideology = despotism
+					traits = { skanderbeg_ii PVE_king_arian_hashani_trait }
+				}
+				create_country_leader = {
+					name = "Arian Hashani"
+					desc = "ALB_KING_ARIAN_HASHANI_DESC"
+					picture = GFX_portrait_ALB_wilhelm_of_wied
+					expire = "1985.1.1"
+					ideology = fascism_ideology
+					traits = { skanderbeg_ii PVE_king_arian_hashani_trait }
+				}
+			}
+			hidden_effect = {
+				every_possible_country = {
+					limit = {
+						NOT = { tag = ROOT }
+						has_character = ALB_king_zog
+					}
+					if = {
+						limit = { has_country_leader = { character = ALB_king_zog ruling_only = no } }
+						remove_country_leader_role = {
+							character = ALB_king_zog
+							ideology = despotism
+						}
+					}
+					ALB_king_zog = {
+						set_nationality = ROOT
+					}
+				}
+			}
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 0 }
+	}
+
+	ITA_pve_recruit_exiled_king_zog = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 25
+
+		visible = {
+			has_country_flag = ITA_pve_arian_crowned_zog_exiled
+		}
+
+		available = {
+			has_country_flag = ITA_pve_arian_crowned_zog_exiled
+		}
+
+		complete_effect = {
+			country_event = { id = pve_ita_events.1 hours = 0 }
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	ITA_pve_release_greater_albania = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 0
+
+		visible = {
+			ALB = { exists = no }
+			44 = { is_owned_and_controlled_by = ROOT }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 44 state = 805 state = 934 }
+		}
+
+		complete_effect = {
+			44 = { add_core_of = ALB transfer_state_to = ALB }
+			805 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_core_of = ALB transfer_state_to = ALB } }
+			934 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_core_of = ALB transfer_state_to = ALB } }
+			set_autonomy = { target = ALB autonomy_state = autonomy_integrated_puppet }
+			every_state = {
+				limit = {
+					OR = { state = 802 state = 970 state = 1085 state = 1086 state = 1084 state = 1083 }
+					is_owned_and_controlled_by = ROOT
+				}
+				add_core_of = ALB
+				transfer_state_to = ALB
+			}
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 0 }
+	}
+
+	ITA_pve_cede_kosovo_debar_ulcinj_to_alb = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 0
+
+		visible = {
+			ALB = {
+				exists = yes
+				OR = { is_subject_of = ROOT is_in_faction_with = ROOT }
+			}
+		}
+
+		available = {
+			OR = {
+				802 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } }
+				970 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } }
+				1085 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } }
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 802
+				state = 970
+				state = 1085
+			}
+		}
+
+		complete_effect = {
+			ALB = { add_state_core = 802 }
+			if = { limit = { 802 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } } } ALB = { transfer_state = 802 } }
+			ALB = { add_state_core = 970 }
+			if = { limit = { 970 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } } } ALB = { transfer_state = 970 } }
+			ALB = { add_state_core = 1085 }
+			if = { limit = { 1085 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } } } ALB = { transfer_state = 1085 } }
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	ITA_pve_cede_skopje_to_alb = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 0
+
+		visible = {
+			ALB = {
+				exists = yes
+				OR = { is_subject_of = ROOT is_in_faction_with = ROOT }
+			}
+		}
+
+		available = {
+			OR = {
+				1086 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } }
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 1086
+			}
+		}
+
+		complete_effect = {
+			ALB = { add_state_core = 1086 }
+			if = { limit = { 1086 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } } } ALB = { transfer_state = 1086 } }
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	ITA_pve_cede_ioannina_to_alb = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 0
+
+		visible = {
+			ALB = {
+				exists = yes
+				OR = { is_subject_of = ROOT is_in_faction_with = ROOT }
+			}
+		}
+
+		available = {
+			OR = {
+				1084 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } }
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 1084
+			}
+		}
+
+		complete_effect = {
+			ALB = { add_state_core = 1084 }
+			if = { limit = { 1084 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } } } ALB = { transfer_state = 1084 } }
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	ITA_pve_cede_corfu_to_alb = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 0
+
+		visible = {
+			ALB = {
+				exists = yes
+				OR = { is_subject_of = ROOT is_in_faction_with = ROOT }
+			}
+		}
+
+		available = {
+			OR = {
+				1083 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } }
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 1083
+			}
+		}
+
+		complete_effect = {
+			ALB = { add_state_core = 1083 }
+			if = { limit = { 1083 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } } } ALB = { transfer_state = 1083 } }
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	ITA_pve_core_corsica = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 25
+
+		visible = {
+			OR = {
+			NOT = { 1 = { is_core_of = ROOT } }
+			}
+		}
+
+		available = {
+			1 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 1
+			}
+		}
+
+		complete_effect = {
+			if = { limit = { 1 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 1 } }
+			add_state_core = 1
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	ITA_pve_core_ticino = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 25
+
+		visible = {
+			OR = {
+			NOT = { 846 = { is_core_of = ROOT } }
+			}
+		}
+
+		available = {
+			846 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 846
+			}
+		}
+
+		complete_effect = {
+			if = { limit = { 846 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 846 } }
+			add_state_core = 846
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	ITA_pve_core_french_riviera_alps = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 50
+
+		visible = {
+			OR = {
+			NOT = { 32 = { is_core_of = ROOT } }
+			NOT = { 21 = { is_core_of = ROOT } }
+			NOT = { 851 = { is_core_of = ROOT } }
+			NOT = { 735 = { is_core_of = ROOT } }
+			}
+		}
+
+		available = {
+			32 = { is_controlled_by_ROOT_or_subject = yes }
+			21 = { is_controlled_by_ROOT_or_subject = yes }
+			851 = { is_controlled_by_ROOT_or_subject = yes }
+			735 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 32
+				state = 21
+				state = 851
+				state = 735
+			}
+		}
+
+		complete_effect = {
+			if = { limit = { 32 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 32 } }
+			add_state_core = 32
+			if = { limit = { 21 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 21 } }
+			add_state_core = 21
+			if = { limit = { 851 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 851 } }
+			add_state_core = 851
+			if = { limit = { 735 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 735 } }
+			add_state_core = 735
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	ITA_pve_core_tunisia = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 25
+
+		visible = {
+			OR = {
+			NOT = { 458 = { is_core_of = ROOT } }
+			}
+		}
+
+		available = {
+			458 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 458
+			}
+		}
+
+		complete_effect = {
+			if = { limit = { 458 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 458 } }
+			add_state_core = 458
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	ITA_pve_core_malta = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 25
+
+		visible = {
+			OR = {
+			NOT = { 116 = { is_core_of = ROOT } }
+			}
+		}
+
+		available = {
+			116 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 116
+			}
+		}
+
+		complete_effect = {
+			if = { limit = { 116 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 116 } }
+			add_state_core = 116
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	ITA_pve_core_balearics = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 25
+
+		visible = {
+			OR = {
+			NOT = { 177 = { is_core_of = ROOT } }
+			}
+		}
+
+		available = {
+			177 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 177
+			}
+		}
+
+		complete_effect = {
+			if = { limit = { 177 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 177 } }
+			add_state_core = 177
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	ITA_pve_core_dalmatia_montenegro = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 50
+
+		visible = {
+			OR = {
+			NOT = { 103 = { is_core_of = ROOT } }
+			NOT = { 105 = { is_core_of = ROOT } }
+			NOT = { 163 = { is_core_of = ROOT } }
+			}
+		}
+
+		available = {
+			103 = { is_controlled_by_ROOT_or_subject = yes }
+			105 = { is_controlled_by_ROOT_or_subject = yes }
+			163 = { is_controlled_by_ROOT_or_subject = yes }
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 103
+				state = 105
+				state = 163
+			}
+		}
+
+		complete_effect = {
+			if = { limit = { 103 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 103 } }
+			add_state_core = 103
+			if = { limit = { 105 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 105 } }
+			add_state_core = 105
+			if = { limit = { 163 = { owner = { is_subject_of = ROOT } } } ROOT = { transfer_state = 163 } }
+			add_state_core = 163
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+}
+
+BUL_pve_unification_cat = {
+
+	BUL_pve_core_macedonia_serbia_thrace = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 25
+
+		available = {
+			OR = {
+				106 = { is_controlled_by = ROOT }
+				803 = { is_controlled_by = ROOT }
+				184 = { is_controlled_by = ROOT }
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 106 state = 803 state = 184 }
+		}
+
+		complete_effect = {
+			106 = { if = { limit = { is_controlled_by = ROOT } add_core_of = BUL } }
+			803 = { if = { limit = { is_controlled_by = ROOT } add_core_of = BUL } }
+			184 = { if = { limit = { is_controlled_by = ROOT } add_core_of = BUL } }
+		}
+
+		ai_will_do = { factor = 100 }
+	}
+
+	BUL_pve_core_edirne = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 25
+
+		available = {
+			341 = { is_controlled_by = ROOT }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 341 }
+		}
+
+		complete_effect = {
+			add_state_core = 341
+		}
+
+		ai_will_do = { factor = 100 }
+	}
+}

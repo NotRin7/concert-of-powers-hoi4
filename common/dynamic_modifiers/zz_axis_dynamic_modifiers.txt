@@ -1,0 +1,45 @@
+GER_polycratic_regime_dm = {
+	icon = GFX_ger_fac_nsdap
+	enable = { has_government = fascism }
+	army_org_factor = ger_weh_org_bonus
+	planning_speed = ger_weh_plan_bonus
+	resistance_target = ger_ss_res_bonus
+	compliance_gain = ger_ss_comp_bonus
+	special_forces_attack_factor = ger_ss_sf_bonus
+	political_power_gain = ger_nsdap_pp_bonus
+	war_support_factor = ger_nsdap_ws_bonus
+	consumer_goods_factor = ger_nsdap_cg_penalty
+	conscription = ger_sa_conscript_bonus
+	training_time_factor = ger_sa_train_bonus
+	industrial_capacity_factory = ger_speer_ic_bonus
+	production_factory_max_efficiency_factor = ger_speer_cap_bonus
+	production_speed_buildings_factor = ger_speer_build_bonus
+}
+
+ITA_regia_riforma_dm = {
+	icon = GFX_idea_ITA_regio_esercito_1
+	enable = { original_tag = ITA }
+	army_org_factor = ita_rf_org
+	army_attack_factor = ita_rf_attack
+	org_loss_when_moving = ita_rf_orgloss
+	breakthrough_factor = ita_rf_breakthrough
+	industrial_capacity_dockyard = ita_rf_dock
+	naval_night_attack = ita_rf_nav_night
+	refit_ic_cost = ita_rf_refit
+}
+
+JAP_gozen_kaigi_dm = {
+	icon = GFX_idea_jap_interservice_rivalry_balanced
+	enable = { original_tag = JAP }
+	navy_max_range_factor = jap_gk_range
+	invasion_preparation = jap_gk_inv_prep
+	sortie_efficiency = jap_gk_sortie
+	navy_fuel_consumption_factor = jap_gk_nav_fuel
+	breakthrough_factor = jap_gk_breakthrough
+	winter_attrition_factor = jap_gk_winter
+	land_reinforce_rate = jap_gk_reinforce
+	industrial_capacity_factory = jap_gk_ic
+	industrial_capacity_dockyard = jap_gk_dock
+	fuel_gain_factor_from_states = jap_gk_fuel_gain
+	production_speed_buildings_factor = jap_gk_build
+}

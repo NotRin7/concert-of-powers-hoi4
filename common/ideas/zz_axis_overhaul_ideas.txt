@@ -1,0 +1,90 @@
+ideas = {
+	country = {
+		ITA_decima_mas_triumph = {
+			allowed = { always = yes }
+			allowed_civil_war = { always = yes }
+			removal_cost = -1
+			picture = generic_navy_bonus
+			modifier = {
+				naval_invasion_capacity = 10
+				naval_torpedo_hit_chance_factor = 0.12
+				naval_strike_attack_factor = 0.10
+			}
+		}
+
+		ENG_harbor_sabotaged_by_mas = {
+			allowed = { always = yes }
+			allowed_civil_war = { always = yes }
+			removal_cost = -1
+			picture = generic_coastal_defense_ships
+			modifier = {
+				naval_defense_factor = -0.15
+				repair_speed_factor = -0.15
+			}
+		}
+
+		JAP_azad_hind_offensive = {
+			allowed = { always = yes }
+			allowed_civil_war = { always = yes }
+			removal_cost = -1
+			picture = generic_manpower_bonus
+			modifier = {
+				heat_attrition_factor = -0.15
+			}
+			targeted_modifier = {
+				tag = ENG
+				attack_bonus_against = 0.10
+			}
+			targeted_modifier = {
+				tag = RAJ
+				attack_bonus_against = 0.15
+			}
+		}
+
+		GER_yanagi_rubber_shipments = {
+			allowed = { always = yes }
+			allowed_civil_war = { always = yes }
+			removal_cost = -1
+			picture = generic_production_bonus
+			modifier = {
+				local_resources_factor = 0.10
+				naval_torpedo_hit_chance_factor = 0.08
+			}
+		}
+
+		JAP_yanagi_german_blueprints = {
+			allowed = { always = yes }
+			allowed_civil_war = { always = yes }
+			removal_cost = -1
+			picture = german_advisors
+			modifier = {
+				production_factory_efficiency_gain_factor = 0.12
+				research_speed_factor = 0.06
+			}
+		}
+
+		AXIS_steel_pact_staff_idea = {
+			allowed = { always = yes }
+			allowed_civil_war = { always = yes }
+			removal_cost = -1
+			picture = german_advisors
+			modifier = {
+				production_factory_max_efficiency_factor = 0.08
+				planning_speed = 0.10
+				experience_gain_army = 0.08
+			}
+		}
+
+		AXIS_triumphant_new_order = {
+			allowed = { always = yes }
+			allowed_civil_war = { always = yes }
+			removal_cost = -1
+			picture = triumphant_will
+			modifier = {
+				stability_factor = 0.10
+				political_power_gain = 0.15
+				compliance_gain = 0.02
+			}
+		}
+	}
+}

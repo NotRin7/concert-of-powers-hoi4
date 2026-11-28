@@ -1,0 +1,19 @@
+state = {
+	id = 1083
+	name = "STATE_1083"
+	manpower = 110000
+	state_category = small_island
+	history = {
+		owner = GRE
+		add_core_of = GRE
+		victory_points = { 10203 1 }
+		buildings = {
+			infrastructure = 2
+			10203 = { naval_base = 1 }
+		}
+	}
+	provinces = {
+		10203
+	}
+	local_supplies = 0.0
+}

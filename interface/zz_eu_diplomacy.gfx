@@ -1,0 +1,14 @@
+spriteTypes = {
+	spriteType = {
+		name = "GFX_dec_cat_eu_diplo"
+		texturefile = "gfx/interface/decisions/dec_cat_eu_diplo.dds"
+	}
+	spriteType = {
+		name = "GFX_eu_diplo_icon"
+		texturefile = "gfx/interface/eu_diplo_icon.dds"
+	}
+	spriteType = {
+		name = "GFX_eu_topbar_seal"
+		texturefile = "gfx/interface/eu_topbar_seal.dds"
+	}
+}

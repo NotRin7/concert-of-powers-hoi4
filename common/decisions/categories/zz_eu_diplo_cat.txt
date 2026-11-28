@@ -1,0 +1,9 @@
+EU_DIPLO_category = {
+	icon = military_operation
+	picture = GFX_dec_cat_eu_diplo
+	priority = 230
+
+	allowed = { always = yes }
+
+	visible = { is_ai = no }
+}
