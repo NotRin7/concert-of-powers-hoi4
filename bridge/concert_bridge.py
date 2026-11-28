@@ -21,9 +21,9 @@ from typing import Callable
 import requests
 from PIL import Image, ImageDraw
 
-from install_mod import discover_docs_dirs, discover_game_dir
+from install_mod import discover_docs_dirs, discover_game_dir, install_mod_descriptor, resolve_mod_root
 
-MOD_DIR = Path(__file__).resolve().parent.parent
+MOD_DIR = resolve_mod_root()
 CONFIG_DIR = Path.home() / ".config" / "concert_of_powers" if not sys.platform.startswith("win") else (
     Path(os.environ.get("APPDATA", Path.home())) / "concert_of_powers"
 )
@@ -2519,6 +2519,11 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self.resize(1160, 800)
             self.cfg = load_settings()
             self.game_dir, self.docs_dir = resolve_hoi4_paths(self.cfg)
+            if os.environ.get("HOI4_CI_NO_GAME") != "1" and self.docs_dir and (MOD_DIR / "descriptor.mod").exists():
+                try:
+                    install_mod_descriptor(docs_dir=self.docs_dir, repo_root=MOD_DIR)
+                except Exception:
+                    pass
             self.game_log = (self.docs_dir / "logs" / "game.log") if self.docs_dir else None
             self.db = WorldDB(game_dir=self.game_dir, mod_dir=MOD_DIR)
             self.skin = ClausewitzSkin(self.game_dir)

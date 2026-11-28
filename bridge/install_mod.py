@@ -8,7 +8,18 @@ import re
 import sys
 from pathlib import Path
 
-MOD_ROOT = Path(__file__).resolve().parent.parent
+def resolve_mod_root() -> Path:
+    """Resolve the mod root directory both from source and PyInstaller --onefile builds."""
+    if getattr(sys, "frozen", False):
+        exe_dir = Path(sys.executable).resolve().parent
+        if (exe_dir.parent / "descriptor.mod").exists():
+            return exe_dir.parent
+        if (exe_dir / "descriptor.mod").exists():
+            return exe_dir
+    return Path(__file__).resolve().parent.parent
+
+
+MOD_ROOT = resolve_mod_root()
 
 
 def _parse_libraryfolders_vdf(vdf_path: Path) -> list[Path]:

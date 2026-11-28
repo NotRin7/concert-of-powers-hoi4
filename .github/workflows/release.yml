@@ -36,11 +36,22 @@ jobs:
         with:
           python-version: "3.12"
       - name: Build Windows Standalone ConcertBridge.exe
+        shell: pwsh
         run: |
           python -m pip install --upgrade pip
           pip install -r bridge/requirements.txt pyinstaller
-          pyinstaller --onefile --windowed --name ConcertBridge --paths bridge bridge/concert_bridge.py
-          copy dist\ConcertBridge.exe bridge\ConcertBridge.exe
+          pyinstaller --onefile --windowed --name ConcertBridge --paths bridge `
+            --hidden-import install_mod `
+            --hidden-import PySide6.QtCore `
+            --hidden-import PySide6.QtGui `
+            --hidden-import PySide6.QtWidgets `
+            --hidden-import PIL.DdsImagePlugin `
+            --hidden-import PIL.TgaImagePlugin `
+            bridge/concert_bridge.py
+          $env:HOI4_CI_NO_GAME = "1"
+          $p = Start-Process -FilePath "dist\ConcertBridge.exe" -ArgumentList "--self-test" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "ConcertBridge.exe --self-test failed with exit code $($p.ExitCode)" }
+          Copy-Item "dist\ConcertBridge.exe" "bridge\ConcertBridge.exe" -Force
       - name: Package Mod Release Archive
         shell: pwsh
         run: |
@@ -48,6 +59,7 @@ jobs:
           foreach ($dir in @("common","events","gfx","history","interface","localisation","map","bridge")) {
             Copy-Item $dir "$stage\$dir" -Recurse -Force
           }
+          Remove-Item "$stage\bridge\__pycache__" -Recurse -Force -ErrorAction SilentlyContinue
           foreach ($f in @("descriptor.mod","thumbnail.png","README.md","LICENSE","Start_Concert_Windows.bat","Start_Concert_Linux_Mac.sh")) {
             Copy-Item $f "$stage\$f" -Force
           }
@@ -55,4 +67,8 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: Concert_of_Powers_HOI4_Mod.zip
+          name: "Konzert der Mächte (Concert of Powers) ${{ github.ref_name }}"
+          generate_release_notes: true
+          files: |
+            Concert_of_Powers_HOI4_Mod.zip
+            dist/ConcertBridge.exe
