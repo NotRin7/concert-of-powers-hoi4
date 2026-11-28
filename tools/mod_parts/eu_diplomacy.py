@@ -664,7 +664,20 @@ cop_log_world_tick = {
 \t\t\tlimit = { is_subject_of = PREV }
 \t\t\tset_temp_variable = { t_subj = 1 }
 \t\t}
-\t\tlog = "<<COP_COUNTRY_STATUS>>|player=[PREV.GetTag]|tag=[THIS.GetTag]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|ic=[?THIS.num_of_factories|0]|divs=[?THIS.num_divisions|0]"
+\t\tset_temp_variable = { t_gov = 4 }
+\t\tif = {
+\t\t\tlimit = { has_government = fascism }
+\t\t\tset_temp_variable = { t_gov = 1 }
+\t\t}
+\t\telse_if = {
+\t\t\tlimit = { has_government = democratic }
+\t\t\tset_temp_variable = { t_gov = 2 }
+\t\t}
+\t\telse_if = {
+\t\t\tlimit = { has_government = communism }
+\t\t\tset_temp_variable = { t_gov = 3 }
+\t\t}
+\t\tlog = "<<COP_COUNTRY_STATUS>>|player=[PREV.GetTag]|tag=[THIS.GetTag]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|ic=[?THIS.num_of_factories|0]|divs=[?THIS.num_divisions|0]|gov=[?t_gov|0]"
 \t}
 }
 

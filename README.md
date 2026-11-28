@@ -1,7 +1,7 @@
 # Konzert der Mächte: KI-Diplomatie, Staatsverträge & Neue Grenzen (HOI4 v1.20.*)
 ### Concert of Powers — All-in-One Standalone Mod & Cross-Platform AI Chancellery
 
-> **All-in-One Standalone Mod (`v3.0.1`)** — Du brauchst **nur noch diese eine Mod**!
+> **All-in-One Standalone Mod (`v3.1.0`)** — Du brauchst **nur noch diese eine Mod**!
 > Combines custom Balkans/Western Europe borders & claims (`1082`–`1090`, `1085 Podgorica` incl. `6913`), 194+ unlocked division templates, smooth camera defines, EU4 bilateral treaty mechanics, and a seamless **AI Diplomacy & Chancellery System** (100% in-game via Clausewitz events *plus* Live LLM API Overlay).
 
 ---
@@ -55,7 +55,7 @@ Wenn du (optional) die **Live KI-API Staatskanzlei** nutzen möchtest:
 
 ## 🇬🇧 English Summary (`Concert of Powers`)
 
-**Concert of Powers (`v3.0.1`)** is an all-in-one *Hearts of Iron IV (v1.20.\*)* map/border expansion (`1082`–`1090`, incl. province `6913` in `1085 Podgorica`), EU4-style bilateral treaty system, and **AI Diplomacy Chancellery**:
+**Concert of Powers (`v3.1.0`)** is an all-in-one *Hearts of Iron IV (v1.20.\*)* map/border expansion (`1082`–`1090`, incl. province `6913` in `1085 Podgorica`), EU4-style bilateral treaty system, and **AI Diplomacy Chancellery**:
 * **Single-Mod Ready:** Unlocks 194+ vanilla & custom locked division templates, applies smooth camera defines, enables overlord-colored puppets, cleans up historical party/faction localization in German & English across 36+ countries, and caps AI division spam dynamically by factory count via Game Rules.
 * **Standalone In-Game AI Dispatches:** Works out-of-the-box without external tools (`eu_diplo_events.10`–`14`).
 * **Optional Cross-Platform Live LLM Bridge (`bridge/concert_bridge.py`):** Connect OpenRouter, OpenAI, Google Gemini, Anthropic Claude, Ollama, or use the built-in Offline Negotiator directly over your game on Windows, Linux, or macOS.

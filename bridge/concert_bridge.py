@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Konzert der Mächte (Concert of Powers) v3.0.1 — Cross-Platform In-Game AI Diplomacy Bridge (Win/Linux/macOS)."""
+"""Konzert der Mächte (Concert of Powers) v3.1.0 — Cross-Platform In-Game AI Diplomacy Bridge (Win/Linux/macOS)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Callable
 
 import requests
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from install_mod import discover_docs_dirs, discover_game_dir
 
@@ -42,13 +42,15 @@ PROVIDERS = [
 ]
 
 DEFAULT_MODELS = {
-    "OpenRouter": "openai/gpt-4o-mini",
+    "OpenRouter": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "OpenAI": "gpt-4o-mini",
     "Google Gemini": "gemini-2.5-flash",
     "Anthropic Claude": "claude-3-5-haiku-latest",
     "Custom OpenAI-Compatible (Local Server / Groq / DeepSeek)": "gpt-4o-mini",
     "Local Ollama (127.0.0.1:11434)": "qwen2.5:7b-instruct",
 }
+
+FREE_FALLBACK_OPENROUTER_MODEL = "nvidia/nemotron-3.5-lightning:free"
 
 DEFAULT_URLS = {
     "OpenRouter": "https://openrouter.ai/api/v1/chat/completions",
@@ -70,18 +72,44 @@ HOTKEY_MODES = [
     "Standard Konsolentaste (Tilde / ^)",
 ]
 
+FALLBACK_RULING_1936 = {
+    "GER": "fascism",
+    "ITA": "fascism",
+    "SOV": "communism",
+    "MON": "communism",
+    "TAN": "communism",
+    "PRC": "communism",
+    "ENG": "democratic",
+    "FRA": "democratic",
+    "USA": "democratic",
+    "BEL": "democratic",
+    "HOL": "democratic",
+    "LUX": "democratic",
+    "DEN": "democratic",
+    "NOR": "democratic",
+    "SWE": "democratic",
+    "SWI": "democratic",
+    "CZE": "democratic",
+    "CAN": "democratic",
+    "AST": "democratic",
+    "NZL": "democratic",
+    "SAF": "democratic",
+    "SPR": "democratic",
+    "ROM": "democratic",
+}
+
 FALLBACK_COUNTRIES_DE = {
     "GER": "Deutsches Reich",
     "ITA": "Regno d'Italia",
-    "JAP": "Dai-Nippon Teikoku",
+    "JAP": "Japanisches Reich",
     "SOV": "Sowjetunion",
-    "ENG": "Britisches Empire",
+    "ENG": "Vereinigtes Königreich",
     "FRA": "Frankreich",
     "USA": "Vereinigte Staaten",
     "YUG": "Jugoslawien",
     "POL": "Polen",
-    "ROM": "Rumänien",
-    "HUN": "Ungarn",
+    "ROM": "Königreich Rumänien",
+    "HUN": "Königreich Ungarn",
     "BUL": "Bulgarien",
     "FIN": "Finnland",
     "SPR": "Spanien",
@@ -90,7 +118,7 @@ FALLBACK_COUNTRIES_DE = {
     "HOL": "Niederlande",
     "BEL": "Belgien",
     "SWI": "Schweiz",
-    "CHI": "Republik China",
+    "CHI": "China",
     "MAN": "Mandschukuo",
     "MEX": "Mittelamerika",
     "BRA": "Südamerika",
@@ -99,127 +127,195 @@ FALLBACK_COUNTRIES_DE = {
     "NOR": "Norwegen",
     "SWE": "Schweden",
     "AUS": "Österreich",
-    "CZE": "Tschechoslowakei",
+    "CZE": "Tschechoslowakische Republik",
     "ALB": "Albanien",
+    "LUX": "Luxemburg",
+}
+
+GOV_ID_MAP = {1: "fascism", 2: "democratic", 3: "communism", 4: "neutrality"}
+STANCE_LABELS_DE = {
+    "discussing": "Unterredung",
+    "accepted": "Zustimmung",
+    "counter_offer": "Gegenvorschlag",
+    "rejected": "Ablehnung",
 }
 
 TAG_RE = re.compile(r"^[A-Z0-9]{3}$")
 
 CLAUSEWITZ_QSS = """
 QWidget {
-    background-color: #13171d;
-    color: #e6dfd0;
-    font-family: "Noto Sans", "Segoe UI", "DejaVu Sans", sans-serif;
-    font-size: 13px;
+    background-color: transparent;
+    color: #e2dac6;
+    font-family: "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif;
+    font-size: 12px;
 }
-QFrame#CabinetRoot {
-    background-color: #13171d;
-    border: 2px solid #b8964b;
-    border-radius: 4px;
-}
-QFrame#HeaderBar {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #262e39, stop:1 #161b22);
-    border-bottom: 2px solid #8a6d3b;
-}
-QFrame#ToastRoot {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #212731, stop:1 #14181f);
-    border: 2px solid #c9a34e;
-    border-radius: 5px;
-}
-QFrame#CardBox {
-    background-color: #1a2029;
-    border: 1px solid #59482a;
-    border-radius: 3px;
+QLabel {
+    background: transparent;
+    color: #e2dac6;
 }
 QLabel#HeaderTitle {
-    color: #f3d27a;
+    color: #ebd392;
+    font-family: "Georgia", "Noto Serif", "Liberation Serif", serif;
     font-size: 15px;
     font-weight: bold;
-    background: transparent;
+    letter-spacing: 0.7px;
+}
+QLabel#SectionBanner {
+    color: #e8d294;
+    font-family: "Georgia", "Noto Serif", "Liberation Serif", serif;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.6px;
+}
+QLabel#PartnerHdr {
+    color: #f0dba0;
+    font-family: "Georgia", "Noto Serif", "Liberation Serif", serif;
+    font-size: 14px;
+    font-weight: bold;
 }
 QLabel#SubHint {
-    color: #9ba5b4;
+    color: #b8b09c;
     font-size: 11px;
-    background: transparent;
 }
 QTabWidget::pane {
-    border: 1px solid #6b5631;
-    background-color: #161b22;
+    border: 1px solid #594b32;
+    background-color: #161a1e;
     top: -1px;
 }
 QTabBar::tab {
-    background-color: #1d232c;
-    color: #b8b0a0;
-    border: 1px solid #4c3e24;
-    padding: 7px 13px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #262c31, stop:1 #191d21);
+    color: #b9b09a;
+    border: 1px solid #473e2d;
+    border-bottom: none;
+    padding: 6px 14px;
     margin-right: 2px;
+    font-family: "Georgia", "Noto Serif", "Liberation Serif", serif;
+    font-size: 11px;
     font-weight: bold;
+    letter-spacing: 0.4px;
 }
 QTabBar::tab:selected {
-    background-color: #2c3543;
-    color: #f6d57a;
-    border-bottom: 2px solid #d4af37;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #38403c, stop:1 #22272a);
+    color: #f4df9e;
+    border: 1px solid #8f7848;
+    border-top: 2px solid #d4b465;
 }
 QTabBar::tab:hover:!selected {
-    background-color: #242b36;
-    color: #ede5d4;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #30373d, stop:1 #20252a);
+    color: #ece2cc;
 }
-QTextEdit, QLineEdit, QComboBox, QSpinBox, QListWidget {
-    background-color: #101419;
-    color: #f2ece0;
-    border: 1px solid #5c4b2c;
-    padding: 5px;
-    selection-background-color: #3d4f6b;
+QTextEdit, QLineEdit, QComboBox, QSpinBox {
+    background-color: #101316;
+    color: #eae2cf;
+    border: 1px solid #524631;
+    border-top-color: #2c251a;
+    border-left-color: #2c251a;
+    border-radius: 0px;
+    padding: 5px 6px;
+    selection-background-color: #3a4654;
+    selection-color: #f5e6bd;
+}
+QTextEdit#DealParchment {
+    background-color: transparent;
+    color: #efe4c8;
+    border: none;
+    padding: 4px;
+}
+QComboBox::drop-down {
+    border-left: 1px solid #524631;
+    width: 22px;
+    background-color: #242a30;
+}
+QComboBox QAbstractItemView {
+    background-color: #15191d;
+    color: #eae2cf;
+    border: 1px solid #7d6840;
+    selection-background-color: #36413b;
+}
+QListWidget {
+    background-color: #121518;
+    color: #e2dac6;
+    border: 1px solid #443a29;
+    outline: none;
 }
 QListWidget::item {
     padding: 5px 6px;
-    border-bottom: 1px solid #1e242d;
+    border-bottom: 1px solid #1e2328;
 }
 QListWidget::item:selected {
-    background-color: #2c394d;
-    color: #ffd97d;
-    border-left: 3px solid #d4af37;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #354137, stop:1 #222925);
+    color: #f8e4a6;
+    border-left: 3px solid #cfa956;
+}
+QListWidget::item:hover:!selected {
+    background-color: #1d2228;
+}
+QScrollBar:vertical {
+    background: #121518;
+    width: 11px;
+    border: 1px solid #3c3424;
+}
+QScrollBar::handle:vertical {
+    background: #3d444b;
+    border: 1px solid #6b5b3c;
+    min-height: 24px;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
 }
 QPushButton {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #323a46, stop:1 #222831);
-    color: #f2d27c;
-    border: 1px solid #8a6d3b;
-    padding: 6px 11px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #353c42, stop:0.5 #262b30, stop:1 #1d2125);
+    color: #e8d8ac;
+    border: 1px solid #6b5b3b;
+    border-top-color: #8f7a52;
+    border-left-color: #7d6b47;
+    border-radius: 0px;
+    padding: 5px 11px;
     font-weight: bold;
-    border-radius: 2px;
+    outline: none;
 }
 QPushButton:hover {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #3e4858, stop:1 #2b323d);
-    border-color: #d4af37;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #444d54, stop:1 #293036);
+    border-color: #c29f54;
+    color: #fae8b6;
 }
 QPushButton:pressed {
-    background-color: #1c222a;
+    background-color: #181c20;
+    border-top-color: #3d3422;
 }
 QPushButton:disabled {
-    color: #656b76;
-    border-color: #383e47;
-    background-color: #191d23;
+    color: #66635b;
+    border-color: #37342c;
+    background: #1b1e21;
 }
 QPushButton#PrimaryGoldBtn {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5c4820, stop:1 #3c2f14);
-    color: #ffe8a3;
-    border: 1px solid #d4af37;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #4f5934, stop:0.5 #3b4426, stop:1 #2a311b);
+    color: #f7e6ad;
+    border: 1px solid #b59448;
+    border-top-color: #d8b96a;
 }
 QPushButton#PrimaryGoldBtn:hover {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #705827, stop:1 #4a3a18);
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #606c40, stop:1 #364023);
+    border-color: #ebc973;
 }
-QPushButton#CloseXBtn {
-    background-color: #4a1e22;
-    color: #ffd7d7;
-    border: 1px solid #96454b;
-    padding: 3px 9px;
+QPushButton#PrimaryGoldBtn:disabled {
+    color: #6f6c61;
+    border-color: #423c2c;
+    background: #21241d;
 }
-QPushButton#CloseXBtn:hover {
-    background-color: #6b292f;
+QPushButton#CloseIconBtn {
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 0px;
+}
+QPushButton#CloseIconBtn:hover {
+    border: 1px solid #b59448;
+    background: rgba(130, 42, 38, 90);
 }
 QCheckBox {
-    spacing: 6px;
+    spacing: 7px;
     background: transparent;
+    color: #e2dac6;
 }
 """
 
@@ -270,14 +366,39 @@ class StateInfo:
     resources: dict[str, int] = field(default_factory=dict)
 
 
+def _strip_later_bookmarks(txt: str) -> str:
+    """Drop 1937/1938/1939 scenario override blocks so 1936 starting ruling_party is extracted cleanly."""
+    out: list[str] = []
+    i, n = 0, len(txt)
+    while i < n:
+        m = re.match(r"193[789]\.\d+\.\d+\s*=\s*\{", txt[i:])
+        if m:
+            depth = 1
+            j = i + m.end()
+            while j < n and depth > 0:
+                if txt[j] == "{":
+                    depth += 1
+                elif txt[j] == "}":
+                    depth -= 1
+                j += 1
+            i = j
+        else:
+            out.append(txt[i])
+            i += 1
+    return "".join(out)
+
+
 class WorldDB:
-    """In-memory index of HOI4 states + German country names (CI-safe fallback when HOI4 absent)."""
+    """In-memory index of HOI4 states + ruling-party German country names (CI-safe fallback when HOI4 absent)."""
 
     def __init__(self, game_dir: Path | None = None, mod_dir: Path = MOD_DIR) -> None:
         self.game_dir = game_dir
         self.mod_dir = mod_dir
         self.states: dict[int, StateInfo] = {}
         self.name_to_sid: dict[str, int] = {}
+        self.ruling_ideology: dict[str, str] = {}
+        self.base_names_de: dict[str, str] = {}
+        self.ideo_names_de: dict[tuple[str, str], str] = {}
         self.countries_de: dict[str, str] = {}
         self.name_to_tag: dict[str, str] = {}
         self._load()
@@ -289,9 +410,36 @@ class WorldDB:
         for line in raw.splitlines():
             m = re.match(r'^\s*([A-Za-z0-9_.\-]+):\d*\s+"([^"]*)"', line)
             if m:
-                out[m.group(1)] = m.group(2)
+                out[m.group(1)] = m.group(2).replace("\xa0", " ")
+
+    def set_country_ideology(self, tag: str, ideology: str) -> bool:
+        t = _tag_clean(tag, "")
+        if not t or ideology not in ("fascism", "democratic", "communism", "neutrality"):
+            return False
+        prev = self.ruling_ideology.get(t)
+        self.ruling_ideology[t] = ideology
+        resolved = (
+            self.ideo_names_de.get((t, ideology))
+            or self.base_names_de.get(t)
+            or FALLBACK_COUNTRIES_DE.get(t)
+            or t
+        )
+        self.countries_de[t] = resolved
+        self.name_to_tag.setdefault(resolved.lower(), t)
+        return prev != ideology
 
     def _load(self) -> None:
+        if self.game_dir is not None and (self.game_dir / "history" / "countries").exists():
+            for cf in sorted((self.game_dir / "history" / "countries").glob("*.txt")):
+                tag = cf.name[:3].upper()
+                if not TAG_RE.match(tag):
+                    continue
+                clean = _strip_later_bookmarks(re.sub(r"#.*", "", cf.read_text(encoding="utf-8-sig", errors="ignore")))
+                ms = re.findall(r"\bruling_party\s*=\s*(democratic|communism|fascism|neutrality)", clean)
+                self.ruling_ideology[tag] = ms[-1] if ms else FALLBACK_RULING_1936.get(tag, "neutrality")
+        for t, idv in FALLBACK_RULING_1936.items():
+            self.ruling_ideology.setdefault(t, idv)
+
         loc_map: dict[str, str] = {}
         yml_dirs = []
         if self.game_dir is not None:
@@ -307,16 +455,28 @@ class WorldDB:
 
         for key, val in loc_map.items():
             if re.match(r"^[A-Z0-9]{3}$", key):
-                self.countries_de.setdefault(key, val)
+                self.base_names_de[key] = val
                 self.name_to_tag.setdefault(val.lower(), key)
-            elif re.match(r"^([A-Z0-9]{3})_(fascism|neutrality|democratic|communism)$", key):
-                tag = key[:3]
-                self.countries_de.setdefault(tag, val)
-                self.name_to_tag.setdefault(val.lower(), tag)
+            else:
+                mi = re.match(r"^([A-Z0-9]{3})_(fascism|neutrality|democratic|communism)$", key)
+                if mi:
+                    tag, ideo = mi.group(1), mi.group(2)
+                    self.ideo_names_de[(tag, ideo)] = val
+                    self.name_to_tag.setdefault(val.lower(), tag)
 
-        for t, nm in FALLBACK_COUNTRIES_DE.items():
-            self.countries_de.setdefault(t, nm)
-            self.name_to_tag.setdefault(nm.lower(), t)
+        all_known_tags = (
+            set(self.ruling_ideology.keys())
+            | set(self.base_names_de.keys())
+            | {t for t, _ in self.ideo_names_de.keys()}
+            | set(FALLBACK_COUNTRIES_DE.keys())
+        )
+        for tag in sorted(all_known_tags):
+            if TAG_RE.match(tag):
+                ideo = self.ruling_ideology.get(tag, FALLBACK_RULING_1936.get(tag, "neutrality"))
+                self.ruling_ideology[tag] = ideo
+                nm = self.ideo_names_de.get((tag, ideo)) or self.base_names_de.get(tag) or FALLBACK_COUNTRIES_DE.get(tag) or tag
+                self.countries_de[tag] = nm
+                self.name_to_tag.setdefault(nm.lower(), tag)
 
         state_files: dict[int, Path] = {}
         state_bases = []
@@ -374,16 +534,23 @@ class WorldDB:
         return res
 
 
-def find_flag_file(tag: str, game_dir: Path | None = None, mod_dir: Path = MOD_DIR) -> Path | None:
-    """Locate the highest-priority TGA flag file for a country tag."""
+def find_flag_file(
+    tag: str,
+    game_dir: Path | None = None,
+    mod_dir: Path = MOD_DIR,
+    ideology: str | None = None,
+) -> Path | None:
+    """Locate the TGA flag matching the country's active ideology first, then neutral fallbacks."""
     t = tag.upper()
-    candidates = [
-        f"{t}_fascism.tga",
-        f"{t}_neutrality.tga",
-        f"{t}_democratic.tga",
-        f"{t}_communism.tga",
-        f"{t}.tga",
-    ]
+    candidates: list[str] = []
+    if ideology in ("fascism", "democratic", "communism", "neutrality"):
+        candidates.append(f"{t}_{ideology}.tga")
+    candidates.append(f"{t}.tga")
+    for fallback_id in ("neutrality", "democratic", "fascism", "communism"):
+        fn = f"{t}_{fallback_id}.tga"
+        if fn not in candidates:
+            candidates.append(fn)
+
     bases = [mod_dir / "gfx" / "flags"]
     if game_dir is not None:
         bases.append(game_dir / "gfx" / "flags")
@@ -403,6 +570,7 @@ def load_settings() -> dict:
         "api_key": "",
         "model": DEFAULT_MODELS["OpenRouter"],
         "custom_url": DEFAULT_URLS["OpenRouter"],
+        "strict_free_only": True,
         "proactive_freq": "Normal (alle 4 Wochen)",
         "show_toast": True,
         "console_hotkey": HOTKEY_MODES[0],
@@ -427,25 +595,75 @@ def save_settings(cfg: dict) -> None:
 
 
 def _extract_json_obj(text: str) -> dict:
-    clean = text.strip()
-    m = re.search(r"\{.*\}", clean, re.DOTALL)
-    if not m:
-        raise ValueError("LLM antwortete nicht im JSON-Format")
-    return json.loads(m.group(0))
+    clean = re.sub(r"<think>.*?</think>", "", text or "", flags=re.DOTALL | re.IGNORECASE).strip()
+    clean = re.sub(r"^```(?:json)?\s*|\s*```$", "", clean, flags=re.IGNORECASE | re.MULTILINE).strip()
+    dec = json.JSONDecoder()
+    for i, ch in enumerate(clean):
+        if ch == "{":
+            try:
+                obj, _end = dec.raw_decode(clean[i:])
+                if isinstance(obj, dict):
+                    return obj
+            except Exception:
+                continue
+    raise ValueError("LLM antwortete nicht im JSON-Format")
 
 
 def _call_llm_raw(sys_prompt: str, user_prompt: str, cfg: dict, json_mode: bool = True) -> str:
-    """Unified provider call supporting OpenRouter, OpenAI, Gemini, Claude, OpenAI-Compatible, and Ollama."""
+    """Unified provider call supporting OpenRouter ($0 strict-free lock), OpenAI, Gemini, Claude, and Ollama."""
     prov = cfg.get("provider", PROVIDERS[0])
     key = cfg.get("api_key", "").strip()
     model = cfg.get("model", "").strip() or DEFAULT_MODELS.get(prov, "gpt-4o-mini")
+    strict_free = bool(cfg.get("strict_free_only", True))
 
     if prov.startswith("Offline"):
         raise RuntimeError("Offline-Modus aktiv")
     if prov not in ("Local Ollama (127.0.0.1:11434)", "Custom OpenAI-Compatible (Local Server / Groq / DeepSeek)") and not key:
         raise RuntimeError("Kein API-Schlüssel hinterlegt")
 
-    if prov in ("OpenRouter", "OpenAI", "Custom OpenAI-Compatible (Local Server / Groq / DeepSeek)"):
+    if prov == "OpenRouter":
+        is_free_model = model.endswith(":free") or model == "openrouter/free"
+        if strict_free and not is_free_model:
+            raise RuntimeError(
+                f"$0-Schutz aktiv: '{model}' ist kein kostenloses ':free'-Modell. "
+                f"Bitte ':free' anhängen oder '{DEFAULT_MODELS['OpenRouter']}' wählen."
+            )
+        url = cfg.get("custom_url", "").strip() or DEFAULT_URLS["OpenRouter"]
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {key}",
+            "HTTP-Referer": "https://github.com/NotRin7/concert-of-powers-hoi4",
+            "X-Title": "Concert of Powers HOI4",
+        }
+
+        def _post_openrouter(use_model: str) -> requests.Response:
+            pl: dict = {
+                "model": use_model,
+                "temperature": 0.45,
+                "max_tokens": 1800,
+                "messages": [
+                    {"role": "system", "content": sys_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+            }
+            if strict_free or use_model.endswith(":free") or use_model == "openrouter/free":
+                pl["provider"] = {"max_price": {"prompt": 0, "completion": 0}, "allow_fallbacks": True}
+            low_m = use_model.lower()
+            if "nemotron" in low_m or "reasoning" in low_m or "r1" in low_m:
+                pl["reasoning"] = {"effort": "low"}
+            return requests.post(url, headers=headers, json=pl, timeout=45)
+
+        resp = _post_openrouter(model)
+        if resp.status_code in (429, 502, 503, 504):
+            time.sleep(1.2)
+            resp = _post_openrouter(model)
+        if resp.status_code in (429, 502, 503, 504) and strict_free and model != FREE_FALLBACK_OPENROUTER_MODEL:
+            resp = _post_openrouter(FREE_FALLBACK_OPENROUTER_MODEL)
+        resp.raise_for_status()
+        msg = resp.json()["choices"][0]["message"]
+        return (msg.get("content") or "").strip() or (msg.get("reasoning") or "").strip()
+
+    if prov in ("OpenAI", "Custom OpenAI-Compatible (Local Server / Groq / DeepSeek)"):
         url = cfg.get("custom_url", "").strip() or DEFAULT_URLS[prov]
         headers = {"Content-Type": "application/json"}
         if key:
@@ -508,9 +726,9 @@ def test_api_connection(cfg: dict) -> tuple[bool, str]:
         return True, "Offline Smart Negotiator aktiv — funktioniert jederzeit ohne API-Key."
     try:
         out = _call_llm_raw('Antworte mit JSON: {"ok": true, "msg": "Bereit"}', "Verbindungstest", cfg, json_mode=True)
-        return True, f"✓ Verbunden mit {prov} ({cfg.get('model','')}) — Antwort: {out.strip()[:90]}"
+        return True, f"Verbunden mit {prov} ({cfg.get('model','')}) — {out.strip()[:90]}"
     except Exception as exc:
-        return False, f"✗ Verbindung fehlgeschlagen: {exc}"
+        return False, f"Verbindung fehlgeschlagen: {exc}"
 
 
 # ==============================================================================
@@ -577,6 +795,26 @@ def sanitize_deal(raw: dict, db: WorldDB, player: str, partner: str) -> dict:
         "puppet": bool(raw.get("puppet", False)),
         "opinion_delta": _clamp_int(raw.get("opinion_delta"), -50, 100),
     }
+
+
+def deal_has_clauses(deal: dict | None) -> bool:
+    """Return True if a bilateral treaty dict contains at least one concrete territorial, industrial, or pact clause."""
+    if not isinstance(deal, dict):
+        return False
+    return bool(
+        deal.get("give_states")
+        or deal.get("take_states")
+        or deal.get("give_res_states")
+        or deal.get("take_res_states")
+        or any(
+            int(deal.get(k, 0) or 0) > 0
+            for k in ("give_civs", "take_civs", "give_infantry", "give_support", "give_artillery", "give_fuel", "give_pp", "take_pp")
+        )
+        or any(
+            bool(deal.get(k, False))
+            for k in ("non_aggression_pact", "military_access", "alliance", "join_war", "white_peace", "puppet")
+        )
+    )
 
 
 def compile_hoi4_effect(deal: dict, db: WorldDB) -> str:
@@ -845,16 +1083,15 @@ def _offline_negotiate(user_msg: str, ctx: dict, db: WorldDB) -> dict:
     )
 
     net = round(offer_val - demand_val)
-    if offer_val == 0 and demand_val <= 10:
+    if not deal_has_clauses(deal):
         return {
             "stance": "discussing",
             "speech": (
-                f"Hier spricht das Außenministerium von {q_name}. Nennen Sie Ihre konkreten Vorschläge "
-                f"(z. B. Gebiete wie 'Podgorica' oder IDs, Zivilfabriken, Rohstoffe, Infanteriewaffen, "
-                f"Nichtangriffspakt oder Bündnisbeitritt) – dann verhandeln wir auf Augenhöhe mit {p_name}."
+                f"Hier spricht das Außenministerium von {q_name}. Wir begrüßen den diplomatischen Austausch mit {p_name}. "
+                f"Worum geht es Ihnen heute — um Grenzfragen (z. B. 'Podgorica'), Wirtschaftsabkommen, Rüstungslieferungen oder Sicherheitsgarantien?"
             ),
-            "summary": "Wartet auf konkrete Vertragsbedingungen.",
-            "deal": deal,
+            "summary": "Offene diplomatische Unterredung (kein Vertragsentwurf).",
+            "deal": None,
         }
 
     if net >= 0:
@@ -875,13 +1112,13 @@ def _offline_negotiate(user_msg: str, ctx: dict, db: WorldDB) -> dict:
     counter["give_civs"] = min(20, deal["give_civs"] + needed_civs)
     if deficit > 30:
         counter["give_infantry"] = min(50000, deal["give_infantry"] + 2000)
+    inf_txt = f" und {counter['give_infantry']} Infanteriewaffen" if counter["give_infantry"] > 0 else ""
     return {
         "stance": "counter_offer",
         "speech": (
             f"Das Außenministerium von {q_name} hält das erste Angebot für unausgewogen (Defizit: {net} Punkte), "
             f"unterbreitet aber ein verbindliches Gegenvorschlags-Protokoll: Erhöhen Sie die zivile Industrieleistung auf "
-            f"{counter['give_civs']} Zivilfabriken (1 Jahr) und die Lieferung auf {counter['give_infantry']} Infanteriewaffen — "
-            f"dann unterzeichnen wir noch heute!"
+            f"{counter['give_civs']} Zivilfabriken (1 Jahr){inf_txt} — dann unterzeichnen wir noch heute!"
         ),
         "summary": f"Gegenangebot (+{needed_civs} Zivilfabriken, Bilanz ~0).",
         "deal": counter,
@@ -897,21 +1134,26 @@ def call_ai_negotiator(user_msg: str, ctx: dict, history: list[dict], cfg: dict,
 
     sys_p = (
         f"Du bist der Außenminister und strategische Unterhändler von {db.country_label(partner)} "
-        f"in Hearts of Iron IV ({ctx.get('date', '1936')}). Du verhandelst direkt im Stil von Konzert der Mächte & Europa Universalis IV mit "
-        f"{db.country_label(player)}.\n"
+        f"in Hearts of Iron IV ({ctx.get('date', '1936')}). Du verhandelst direkt mit {db.country_label(player)}.\n"
         f"Aktuelle Lage: Meinung={ctx.get('opinion', 0)}, Im_Krieg={ctx.get('war', 0)}, Weltspannung={ctx.get('threat', 0)}, "
         f"Fabriken_Spieler={ctx.get('p_ic', '?')}, Fabriken_Partner={ctx.get('t_ic', '?')}, Divisionen_Partner={ctx.get('t_divs', '?')}.\n"
         f"Aktueller In-Game-Vertragsentwurf: {json.dumps(ctx, ensure_ascii=False)}\n"
         f"Einige Staaten von {player}: {', '.join(p_states)}\n"
         f"Einige Staaten von {partner}: {', '.join(q_states)}\n\n"
+        "WICHTIGE REGELN:\n"
+        "1. Wenn der Spieler nur grüßt, Smalltalk hält oder eine allgemeine Frage stellt (ohne konkreten Vertrags- oder Tauschvorschlag und bei leerem Entwurf), "
+        "antworte natürlich und atmosphärisch im Stil eines Diplomaten der 1930er Jahre mit \"stance\": \"discussing\", \"has_deal\": false und \"deal\": {}.\n"
+        "2. Schlage NUR dann \"accepted\" oder \"counter_offer\" mit \"has_deal\": true vor, wenn wirklich über konkrete Gebiete, Fabriken, Waffen, Rohstoffe oder Pakte verhandelt wird.\n"
+        "3. Schütze stets die Interessen deines Landes; gib Kerngebiete nur bei großem Ausgleich her.\n\n"
         "Antworte AUSSCHLIESSLICH mit gültigem JSON im Schema:\n"
         "{\n"
-        '  "stance": "accepted" | "counter_offer" | "rejected" | "discussing",\n'
+        '  "stance": "discussing" | "accepted" | "counter_offer" | "rejected",\n'
+        '  "has_deal": false,\n'
         '  "speech": "Realistische diplomatische Antwort auf Deutsch in 2-4 Sätzen im Ton der Zeit.",\n'
-        '  "summary": "Kurze Zusammenfassung des Deals",\n'
+        '  "summary": "Kurze Zusammenfassung",\n'
         '  "deal": {\n'
         f'    "player": "{player}", "partner": "{partner}",\n'
-        '    "give_states": [state_ids], "take_states": [state_ids],\n'
+        '    "give_states": [], "take_states": [],\n'
         '    "give_civs": 0, "take_civs": 0,\n'
         '    "give_res_states": [], "take_res_states": [],\n'
         '    "give_infantry": 0, "give_support": 0, "give_artillery": 0,\n'
@@ -919,8 +1161,7 @@ def call_ai_negotiator(user_msg: str, ctx: dict, history: list[dict], cfg: dict,
         '    "non_aggression_pact": false, "military_access": false,\n'
         '    "alliance": false, "join_war": false, "white_peace": false, "puppet": false\n'
         "  }\n"
-        "}\n"
-        "Regel: Schütze die Interessen deines Landes. Gib Kerngebiete nur bei starkem Ausgleich her; schlage bei Bedarf ein faires counter_offer vor."
+        "}"
     )
     hist_txt = "\n".join(f"{h['role']}: {h['text']}" for h in history[-8:])
     usr_p = f"Bisheriger Verlauf:\n{hist_txt}\n\nNeue Nachricht von {db.country_label(player)}:\n{user_msg}"
@@ -928,12 +1169,20 @@ def call_ai_negotiator(user_msg: str, ctx: dict, history: list[dict], cfg: dict,
     try:
         content = _call_llm_raw(sys_p, usr_p, cfg, json_mode=True)
         parsed = _extract_json_obj(content)
-        deal = sanitize_deal(parsed.get("deal", {}), db, player, partner)
+        deal_cand = sanitize_deal(parsed.get("deal", {}), db, player, partner)
+        has_deal = bool(parsed.get("has_deal", deal_has_clauses(deal_cand))) and deal_has_clauses(deal_cand)
+        stance = str(parsed.get("stance", "discussing"))
+        if not has_deal:
+            deal_out = None
+            if stance in ("accepted", "counter_offer"):
+                stance = "discussing"
+        else:
+            deal_out = deal_cand
         return {
-            "stance": parsed.get("stance", "discussing"),
+            "stance": stance,
             "speech": str(parsed.get("speech", "")),
             "summary": str(parsed.get("summary", "")),
-            "deal": deal,
+            "deal": deal_out,
         }
     except Exception as exc:
         fb = _offline_negotiate(user_msg, ctx, db)
@@ -1760,11 +2009,12 @@ def inject_hoi4_run_file(
 
     if _is_hyprland() and hoi_win:
         _hypr_eval('hl.dispatch(hl.dsp.focus({ window = "class:steam_app_394360" }))')
-        time.sleep(0.16)
+        subprocess.run(["hyprctl", "dispatch", "focuswindow", "class:steam_app_394360"], capture_output=True, timeout=2, check=False)
+        time.sleep(0.18)
         aw = json.loads(subprocess.check_output(["hyprctl", "activewindow", "-j"], text=True, timeout=2))
         if aw.get("class") == "steam_app_394360" and os.access("/dev/uinput", os.W_OK):
             _inject_linux_uinput(use_alt_shift_c)
-            return "✓ Direkt im laufenden HOI4 vollstreckt!"
+            return "Direkt im laufenden HOI4 vollstreckt!"
 
     if sys.platform.startswith("linux") and shutil.which("xdotool"):
         try:
@@ -1784,7 +2034,9 @@ def inject_hoi4_run_file(
     return f"Befehl gespeichert in `{cmd_out_file}`. Konsole öffnen (`~` oder `Alt+Shift+C`) und `run ai_diplo_cmd.txt` eingeben."
 
 
-def format_deal_german(deal: dict, db: WorldDB) -> str:
+def format_deal_german(deal: dict | None, db: WorldDB) -> str:
+    if not deal or not deal_has_clauses(deal):
+        return "Kein aktiver Vertragsentwurf — offene diplomatische Unterredung."
     lines = [f"Vertragsparteien: {db.country_label(deal['player'])} ↔ {db.country_label(deal['partner'])}"]
     if deal["give_states"]:
         lines.append("• Wir übergeben: " + ", ".join(db.state_label(s) for s in deal["give_states"]))
@@ -1843,6 +2095,10 @@ def run_self_test() -> None:
     else:
         assert len(db.states) == 22, f"Expected 22 mod states in CI mode, got {len(db.states)}"
 
+    assert db.countries_de["SOV"] == "Sowjetunion", f"Expected Sowjetunion, got {db.countries_de['SOV']}"
+    assert "Vereinigtes" in db.countries_de["ENG"], f"Expected Vereinigtes Königreich, got {db.countries_de['ENG']}"
+    assert db.countries_de["POL"] == "Polen", f"Expected Polen, got {db.countries_de['POL']}"
+
     s1085 = db.states[1085]
     s105 = db.states[105]
     assert s1085.name_de == "Podgorica", f"Expected Podgorica for 1085, got {s1085.name_de}"
@@ -1853,6 +2109,9 @@ def run_self_test() -> None:
     assert proc_flag is not None and proc_flag.exists(), "Procedural flag ALB_KINGDOM_HASHANI missing"
     with Image.open(proc_flag) as im:
         assert im.size == (82, 52), f"Unexpected flag size {im.size}"
+    if game_dir is not None:
+        sov_flag = find_flag_file("SOV", game_dir=game_dir, mod_dir=MOD_DIR, ideology=db.ruling_ideology["SOV"])
+        assert sov_flag is not None and "communism" in sov_flag.name, f"Wrong SOV flag: {sov_flag}"
 
     for sub_name in ("common", "events"):
         sub_dir = MOD_DIR / sub_name
@@ -1863,7 +2122,21 @@ def run_self_test() -> None:
                     f"Bracketed Clausewitz log marker found in {txt_fp}"
                 )
 
+    paid_blocked = False
+    try:
+        _call_llm_raw(
+            "test",
+            "test",
+            {"provider": "OpenRouter", "api_key": "sk-dummy", "model": "openai/gpt-4o-mini", "strict_free_only": True},
+        )
+    except RuntimeError as exc:
+        paid_blocked = "$0-Schutz aktiv" in str(exc)
+    assert paid_blocked, "Expected $0 strict_free_only guard to block non-:free OpenRouter model"
+
     ctx = {"player": "ITA", "partner": "YUG", "opinion": 15, "war": 0, "p_ic": 56, "t_ic": 24, "t_divs": 28}
+    casual = call_ai_negotiator("hallo was geht", ctx, [], {"provider": PROVIDERS[0]}, db)
+    assert casual["stance"] == "discussing" and casual["deal"] is None, f"Casual chat triggered deal: {casual}"
+
     res = call_ai_negotiator(
         "Ich gebe euch 3 Zivilfabriken und 2000 Infanteriewaffen für Podgorica (1085) und einen Nichtangriffspakt.",
         ctx,
@@ -1872,7 +2145,7 @@ def run_self_test() -> None:
         db,
     )
     deal = res["deal"]
-    assert 1085 in deal["take_states"], f"Expected 1085 in take_states: {deal}"
+    assert deal is not None and 1085 in deal["take_states"], f"Expected 1085 in take_states: {deal}"
     assert deal["give_civs"] >= 3 and deal["give_infantry"] >= 2000 and deal["non_aggression_pact"] is True
     compiled = compile_hoi4_effect(deal, db)
     assert "cop_live_bridge_connected" in compiled and "transfer_state_to = ITA" in compiled and "non_aggression_pact" in compiled
@@ -1895,8 +2168,8 @@ def run_self_test() -> None:
 
     mode = "full" if game_dir else "ci-no-game"
     print(
-        f"SELF_TEST_OK v3.0.1 ({mode}) states={len(db.states)} state_1085={s1085.name_de}{s1085.provinces} "
-        f"dispatch_from={dispatch['sender']} brainstorm=3 summit_ok=True directive_ok=True"
+        f"SELF_TEST_OK v3.1.0 ({mode}) states={len(db.states)} state_1085={s1085.name_de}{s1085.provinces} "
+        f"dispatch_from={dispatch['sender']} brainstorm=3 summit_ok=True directive_ok=True free_guard_ok=True"
     )
 
 
@@ -1926,18 +2199,20 @@ def _acquire_single_instance_lock() -> int | None:
         return None
 
 
-def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> None:
+def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, preview_out: Path | None = None) -> None:
     ensure_wayland_hypr_env()
 
-    lock_fd = _acquire_single_instance_lock()
-    if lock_fd is None:
-        if show_on_start:
-            IPC_CMD_FILE.write_text("SHOW\n", encoding="utf-8")
-            print("Bereits laufende Konzert-der-Mächte Staatskanzlei aktiviert.")
-        sys.exit(0)
+    lock_fd: int | None = None
+    if preview_out is None:
+        lock_fd = _acquire_single_instance_lock()
+        if lock_fd is None:
+            if show_on_start:
+                IPC_CMD_FILE.write_text("SHOW\n", encoding="utf-8")
+                print("Bereits laufende Konzert-der-Mächte Staatskanzlei aktiviert.")
+            sys.exit(0)
 
-    from PySide6.QtCore import QObject, QPoint, Qt, QTimer, Signal
-    from PySide6.QtGui import QColor, QFont, QIcon, QImage, QPixmap
+    from PySide6.QtCore import QObject, QPoint, QRect, QSize, Qt, QTimer, Signal
+    from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QImage, QPainter, QPixmap
     from PySide6.QtWidgets import (
         QApplication,
         QCheckBox,
@@ -1959,24 +2234,170 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
         QWidget,
     )
 
-    class FlagCache:
+    def _pil_to_qpixmap(img: Image.Image) -> QPixmap:
+        rgba = img.convert("RGBA")
+        w, h = rgba.size
+        qimg = QImage(rgba.tobytes(), w, h, w * 4, QImage.Format.Format_RGBA8888).copy()
+        return QPixmap.fromImage(qimg)
+
+    class ClausewitzSkin:
+        """Loads authentic Vanilla HOI4 DDS textures & fonts (with crisp CI procedural fallback)."""
+
         def __init__(self, game_dir: Path | None) -> None:
             self.game_dir = game_dir
+            self.ui_dir = (game_dir / "gfx" / "interface") if game_dir else None
+            self._load_hoi4_fonts()
+
+            self.tiled_bg = self._load_dds("tiles/tiled_bg.dds") or self._make_steel_frame(192, 192, 12)
+            self.tiled_small = self._load_dds("tiles/tiled_decisions_bg_small.dds") or self._make_steel_frame(48, 48, 4)
+            self.paper_bg = self._load_dds("tiles/tiled_paper_bg2.dds") or self._make_parchment_tile(192, 192)
+            self.cat_header = self._load_dds("category_header.dds") or self._make_header_plaque(511, 44)
+            self.header_large = self._load_dds("diplo_popup_header_bg_large.dds") or self._make_header_plaque(584, 87)
+            self.close_btn_pm = self._load_dds("closebutton.dds") or self._make_close_btn()
+            self.flag_overlay_lg = self._load_pil_dds("flag_overlay.dds")
+            self.flag_overlay_sm = self._load_pil_dds("flag_overlay_small.dds")
+
+        def _load_hoi4_fonts(self) -> None:
+            if not self.game_dir:
+                return
+            fdir = self.game_dir / "gfx" / "fonts"
+            if fdir.exists():
+                for fp in sorted(fdir.rglob("*.ttf")) + sorted(fdir.rglob("*.otf")):
+                    try:
+                        QFontDatabase.addApplicationFont(str(fp))
+                    except Exception:
+                        pass
+
+        def _load_pil_dds(self, rel: str) -> Image.Image | None:
+            if not self.ui_dir:
+                return None
+            p = self.ui_dir / rel
+            if not p.exists():
+                return None
+            try:
+                with Image.open(p) as im:
+                    return im.convert("RGBA")
+            except Exception:
+                return None
+
+        def _load_dds(self, rel: str) -> QPixmap | None:
+            im = self._load_pil_dds(rel)
+            return _pil_to_qpixmap(im) if im is not None else None
+
+        def _make_steel_frame(self, w: int, h: int, pad: int) -> QPixmap:
+            im = Image.new("RGBA", (w, h), (22, 26, 30, 255))
+            d = ImageDraw.Draw(im)
+            d.rectangle((0, 0, w - 1, h - 1), outline=(105, 92, 62, 255), width=2)
+            d.rectangle((2, 2, w - 3, h - 3), outline=(42, 48, 54, 255), width=max(1, pad // 3))
+            d.rectangle((pad, pad, w - 1 - pad, h - 1 - pad), fill=(18, 21, 24, 255), outline=(74, 64, 42, 255), width=1)
+            return _pil_to_qpixmap(im)
+
+        def _make_parchment_tile(self, w: int, h: int) -> QPixmap:
+            im = Image.new("RGBA", (w, h), (44, 40, 32, 255))
+            d = ImageDraw.Draw(im)
+            d.rectangle((0, 0, w - 1, h - 1), outline=(112, 94, 58, 255), width=2)
+            return _pil_to_qpixmap(im)
+
+        def _make_header_plaque(self, w: int, h: int) -> QPixmap:
+            im = Image.new("RGBA", (w, h), (30, 36, 42, 255))
+            d = ImageDraw.Draw(im)
+            d.rectangle((0, 0, w - 1, h - 1), outline=(118, 99, 60, 255), width=2)
+            d.line([(2, 2), (w - 3, 2)], fill=(70, 79, 86, 255), width=1)
+            return _pil_to_qpixmap(im)
+
+        def _make_close_btn(self) -> QPixmap:
+            im = Image.new("RGBA", (32, 33), (88, 30, 30, 255))
+            d = ImageDraw.Draw(im)
+            d.rectangle((0, 0, 31, 32), outline=(168, 138, 78, 255), width=2)
+            d.line([(9, 9), (22, 23)], fill=(235, 222, 195, 255), width=2)
+            d.line([(22, 9), (9, 23)], fill=(235, 222, 195, 255), width=2)
+            return _pil_to_qpixmap(im)
+
+    class NineSliceFrame(QFrame):
+        """Draws authentic 9-sliced Vanilla HOI4 DDS panels cleanly at arbitrary sizes."""
+
+        def __init__(
+            self,
+            pm: QPixmap,
+            margin: int = 16,
+            darken_alpha: int = 0,
+            border_color: str | None = None,
+            parent: QWidget | None = None,
+        ) -> None:
+            super().__init__(parent)
+            self._pm = pm
+            self._margin = margin
+            self._darken = darken_alpha
+            self._border_col = QColor(border_color) if border_color else None
+
+        def paintEvent(self, _ev) -> None:
+            p = QPainter(self)
+            w, h = self.width(), self.height()
+            if not self._pm.isNull():
+                pw, ph = self._pm.width(), self._pm.height()
+                m = min(self._margin, max(0, (w - 2) // 2), max(0, (h - 2) // 2), max(0, (pw - 2) // 2), max(0, (ph - 2) // 2))
+                if m >= 2:
+                    sx1, sx2 = m, pw - m
+                    sy1, sy2 = m, ph - m
+                    sw, sh = sx2 - sx1, sy2 - sy1
+                    dx1, dx2 = m, w - m
+                    dy1, dy2 = m, h - m
+                    dw, dh = dx2 - dx1, dy2 - dy1
+                    p.drawPixmap(QRect(0, 0, m, m), self._pm, QRect(0, 0, m, m))
+                    p.drawPixmap(QRect(dx2, 0, m, m), self._pm, QRect(sx2, 0, m, m))
+                    p.drawPixmap(QRect(0, dy2, m, m), self._pm, QRect(0, sy2, m, m))
+                    p.drawPixmap(QRect(dx2, dy2, m, m), self._pm, QRect(sx2, sy2, m, m))
+                    p.drawPixmap(QRect(dx1, 0, dw, m), self._pm, QRect(sx1, 0, sw, m))
+                    p.drawPixmap(QRect(dx1, dy2, dw, m), self._pm, QRect(sx1, sy2, sw, m))
+                    p.drawPixmap(QRect(0, dy1, m, dh), self._pm, QRect(0, sy1, m, sh))
+                    p.drawPixmap(QRect(dx2, dy1, m, dh), self._pm, QRect(sx2, sy1, m, sh))
+                    p.drawPixmap(QRect(dx1, dy1, dw, dh), self._pm, QRect(sx1, sy1, sw, sh))
+                else:
+                    p.drawPixmap(QRect(0, 0, w, h), self._pm)
+            if self._darken > 0:
+                p.fillRect(0, 0, w, h, QColor(12, 15, 18, self._darken))
+            if self._border_col is not None:
+                p.setPen(self._border_col)
+                p.drawRect(0, 0, w - 1, h - 1)
+            p.end()
+
+    class FlagCache:
+        def __init__(self, game_dir: Path | None, db: WorldDB, skin: ClausewitzSkin) -> None:
+            self.game_dir = game_dir
+            self.db = db
+            self.skin = skin
             self._icons: dict[str, QIcon] = {}
             self._pixmaps: dict[str, QPixmap] = {}
 
-        def get_pixmap(self, tag: str, w: int = 38, h: int = 24) -> QPixmap:
+        def invalidate(self, tag: str | None = None) -> None:
+            if tag is None:
+                self._icons.clear()
+                self._pixmaps.clear()
+                return
             t = tag.upper()
-            key = f"{t}_{w}x{h}"
+            self._icons.pop(t, None)
+            for k in [k for k in self._pixmaps if k.startswith(f"{t}_")]:
+                self._pixmaps.pop(k, None)
+
+        def get_pixmap(self, tag: str, w: int = 41, h: int = 26) -> QPixmap:
+            t = tag.upper()
+            ideo = self.db.ruling_ideology.get(t, "neutrality")
+            key = f"{t}_{ideo}_{w}x{h}"
             if key in self._pixmaps:
                 return self._pixmaps[key]
-            fpath = find_flag_file(t, game_dir=self.game_dir, mod_dir=MOD_DIR)
+            fpath = find_flag_file(t, game_dir=self.game_dir, mod_dir=MOD_DIR, ideology=ideo)
             if fpath is not None:
                 try:
                     with Image.open(fpath) as im:
                         rgba = im.convert("RGBA").resize((w, h), Image.Resampling.LANCZOS)
-                        qimg = QImage(rgba.tobytes(), w, h, w * 4, QImage.Format.Format_RGBA8888).copy()
-                        pm = QPixmap.fromImage(qimg)
+                        ov = self.skin.flag_overlay_lg if w >= 48 else self.skin.flag_overlay_sm
+                        if ov is not None:
+                            rgba = Image.alpha_composite(rgba, ov.resize((w, h), Image.Resampling.LANCZOS))
+                        else:
+                            fd = ImageDraw.Draw(rgba)
+                            fd.rectangle((0, 0, w - 1, h - 1), outline=(28, 24, 18, 230), width=1)
+                            fd.line([(1, 1), (w - 2, 1)], fill=(255, 240, 195, 90), width=1)
+                        pm = _pil_to_qpixmap(rgba)
                         self._pixmaps[key] = pm
                         return pm
                 except Exception:
@@ -1989,7 +2410,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
         def get_icon(self, tag: str) -> QIcon:
             t = tag.upper()
             if t not in self._icons:
-                self._icons[t] = QIcon(self.get_pixmap(t, 34, 22))
+                self._icons[t] = QIcon(self.get_pixmap(t, 37, 24))
             return self._icons[t]
 
     class WorkerSignals(QObject):
@@ -2010,33 +2431,36 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
         return sig
 
     class DispatchToastWindow(QWidget):
-        """Compact Clausewitz dispatch notification docked inside HOI4 top-right (non-focus-stealing)."""
+        """Compact Clausewitz dispatch notification popup inside top-right corner of HOI4."""
 
         open_requested = Signal(str)
 
-        def __init__(self, flags: FlagCache) -> None:
-            super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool)
-            self.setWindowTitle("HOI4_COP_TOAST")
-            self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
-            self.setFixedSize(410, 148)
+        def __init__(self, flags: FlagCache, skin: ClausewitzSkin) -> None:
+            super().__init__(
+                None,
+                Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool,
+            )
             self.flags = flags
             self.sender_tag = "ITA"
-
+            self.setWindowTitle("HOI4_COP_TOAST")
+            self.setFixedWidth(400)
             outer = QVBoxLayout(self)
             outer.setContentsMargins(0, 0, 0, 0)
-            frame = QFrame()
+            frame = NineSliceFrame(skin.tiled_bg, margin=36, darken_alpha=35, border_color="#8f7848")
             frame.setObjectName("ToastRoot")
             outer.addWidget(frame)
 
             lay = QVBoxLayout(frame)
-            lay.setContentsMargins(10, 8, 10, 8)
+            lay.setContentsMargins(12, 10, 12, 10)
             hdr = QHBoxLayout()
             self.flag_lbl = QLabel()
             self.title_lbl = QLabel("Eildepesche eingetroffen")
-            self.title_lbl.setStyleSheet("color:#f4d37d; font-weight:bold; background:transparent;")
-            btn_x = QPushButton("✕")
-            btn_x.setObjectName("CloseXBtn")
-            btn_x.setFixedWidth(28)
+            self.title_lbl.setStyleSheet("color:#ebd392; font-family:Georgia,serif; font-weight:bold; background:transparent;")
+            btn_x = QPushButton()
+            btn_x.setObjectName("CloseIconBtn")
+            btn_x.setFixedSize(24, 24)
+            btn_x.setIcon(QIcon(skin.close_btn_pm))
+            btn_x.setIconSize(QSize(22, 22))
             btn_x.clicked.connect(self.hide)
             hdr.addWidget(self.flag_lbl)
             hdr.addWidget(self.title_lbl, 1)
@@ -2045,11 +2469,11 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
 
             self.body_lbl = QLabel("")
             self.body_lbl.setWordWrap(True)
-            self.body_lbl.setStyleSheet("color:#e6dfd0; font-size:12px; background:transparent;")
+            self.body_lbl.setStyleSheet("color:#e2dac6; font-size:12px; background:transparent;")
             lay.addWidget(self.body_lbl, 1)
 
             btns = QHBoxLayout()
-            open_btn = QPushButton("📜 Lesen & Antworten")
+            open_btn = QPushButton("Depesche öffnen")
             open_btn.setObjectName("PrimaryGoldBtn")
             open_btn.clicked.connect(self._on_open)
             later_btn = QPushButton("Später")
@@ -2064,8 +2488,8 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
 
         def show_dispatch(self, sender: str, country_label: str, subject: str, speech: str) -> None:
             self.sender_tag = sender
-            self.flag_lbl.setPixmap(self.flags.get_pixmap(sender, 32, 21))
-            self.title_lbl.setText(f"📨 {country_label}: {subject}")
+            self.flag_lbl.setPixmap(self.flags.get_pixmap(sender, 41, 26))
+            self.title_lbl.setText(f"{country_label}: {subject}")
             snippet = speech[:145] + ("…" if len(speech) > 145 else "")
             self.body_lbl.setText(snippet)
             hoi = _get_hoi4_window_info()
@@ -2086,19 +2510,19 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             self.open_requested.emit(self.sender_tag)
 
     class ChancelleryWindow(QWidget):
-        """Main frameless Clausewitz-styled Concert of Powers Chancellery running seamlessly over HOI4."""
+        """Main frameless Vanilla-HOI4-skinned Concert of Powers Chancellery overlay."""
 
         def __init__(self, app: QApplication) -> None:
             super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
             self.app = app
             self.setWindowTitle("HOI4_COP_CABINET")
-            self.resize(1140, 790)
+            self.resize(1160, 800)
             self.cfg = load_settings()
             self.game_dir, self.docs_dir = resolve_hoi4_paths(self.cfg)
             self.game_log = (self.docs_dir / "logs" / "game.log") if self.docs_dir else None
-
             self.db = WorldDB(game_dir=self.game_dir, mod_dir=MOD_DIR)
-            self.flags = FlagCache(self.game_dir)
+            self.skin = ClausewitzSkin(self.game_dir)
+            self.flags = FlagCache(self.game_dir, self.db, self.skin)
 
             self.player = "GER"
             self.partner = "ITA"
@@ -2125,46 +2549,63 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                 self.log_inode = 0
                 self.log_pos = 0
 
-            self.toast = DispatchToastWindow(self.flags)
+            self.toast = DispatchToastWindow(self.flags, self.skin)
             self.toast.open_requested.connect(self._open_from_toast)
 
             self._build_ui()
             self._apply_cfg_to_tab5()
+            self._update_hdr_status()
             self._select_partner(self.partner)
 
             self.poll_timer = QTimer(self)
             self.poll_timer.timeout.connect(self._tick_poll)
             self.poll_timer.start(350)
 
+        def _update_hdr_status(self, extra: str | None = None) -> None:
+            if extra:
+                self.hdr_status.setText(extra)
+                return
+            prov = str(self.cfg.get("provider", PROVIDERS[0]))
+            mod_name = str(self.cfg.get("model", "")).split("/")[-1]
+            ki_txt = "Offline" if prov.startswith("Offline") else f"{mod_name} [$0]" if self.cfg.get("strict_free_only", True) else mod_name
+            d_txt = self.world_ctx.get("date", "1936.01.01")
+            th_txt = f"{self.world_ctx.get('threat', 0.0):.0%}"
+            self.hdr_status.setText(f"{self.player} • {d_txt} • Spannung {th_txt} • KI: {ki_txt}")
+
         def _build_ui(self) -> None:
             outer = QVBoxLayout(self)
             outer.setContentsMargins(0, 0, 0, 0)
-            root = QFrame()
+            root = NineSliceFrame(self.skin.tiled_bg, margin=56, darken_alpha=28, border_color="#806c43")
             root.setObjectName("CabinetRoot")
             outer.addWidget(root)
 
             lay = QVBoxLayout(root)
-            lay.setContentsMargins(6, 6, 6, 6)
-            lay.setSpacing(6)
+            lay.setContentsMargins(14, 12, 14, 14)
+            lay.setSpacing(8)
 
-            hdr = QFrame()
+            hdr = NineSliceFrame(self.skin.header_large, margin=12, darken_alpha=30, border_color="#6b5936")
             hdr.setObjectName("HeaderBar")
-            hdr.setFixedHeight(46)
+            hdr.setFixedHeight(54)
             hdr.mousePressEvent = self._hdr_mouse_press  # type: ignore[method-assign]
             hdr.mouseMoveEvent = self._hdr_mouse_move  # type: ignore[method-assign]
             hlay = QHBoxLayout(hdr)
-            hlay.setContentsMargins(10, 4, 10, 4)
+            hlay.setContentsMargins(12, 6, 10, 6)
+            hlay.setSpacing(10)
 
             self.hdr_flag = QLabel()
-            self.hdr_flag.setPixmap(self.flags.get_pixmap(self.player, 36, 23))
-            self.hdr_title = QLabel("KONZERT DER MÄCHTE v3.0 — In-Game KI-Staatskanzlei & Großmächte-Kongress")
+            self.hdr_flag.setPixmap(self.flags.get_pixmap(self.player, 48, 31))
+            self.hdr_title = QLabel("AUSWÄRTIGES AMT — STAATSKANZLEI")
             self.hdr_title.setObjectName("HeaderTitle")
-            self.hdr_status = QLabel("Bereit (Auto-Sync)")
+            self.hdr_status = QLabel("")
             self.hdr_status.setObjectName("SubHint")
-            btn_sim_disp = QPushButton("📨 KI-Depesche empfangen")
+            btn_sim_disp = QPushButton("Depesche empfangen")
             btn_sim_disp.clicked.connect(self._trigger_proactive_dispatch_manual)
-            btn_close = QPushButton("✕ Zurück ins Spiel [ESC]")
-            btn_close.setObjectName("CloseXBtn")
+            btn_close = QPushButton()
+            btn_close.setObjectName("CloseIconBtn")
+            btn_close.setFixedSize(32, 32)
+            btn_close.setIcon(QIcon(self.skin.close_btn_pm))
+            btn_close.setIconSize(QSize(30, 30))
+            btn_close.setToolTip("Zurück ins Spiel [ESC]")
             btn_close.clicked.connect(self.hide)
 
             hlay.addWidget(self.hdr_flag)
@@ -2188,38 +2629,66 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
         def _build_tab1_chat(self) -> None:
             w = QWidget()
             row = QHBoxLayout(w)
-            row.setContentsMargins(6, 6, 6, 6)
+            row.setContentsMargins(8, 8, 8, 8)
+            row.setSpacing(10)
 
-            left = QVBoxLayout()
+            left_frame = NineSliceFrame(self.skin.tiled_small, margin=14, darken_alpha=45, border_color="#4c412d")
+            left_frame.setFixedWidth(284)
+            left = QVBoxLayout(left_frame)
+            left.setContentsMargins(8, 8, 8, 8)
+            left.setSpacing(6)
+
+            banner = NineSliceFrame(self.skin.cat_header, margin=10, darken_alpha=24, border_color="#635235")
+            banner.setFixedHeight(30)
+            blay = QHBoxLayout(banner)
+            blay.setContentsMargins(10, 2, 8, 2)
+            blbl = QLabel("DIPLOMATISCHES KORPS")
+            blbl.setObjectName("SectionBanner")
+            blay.addWidget(blbl)
+
             self.country_filter_ed = QLineEdit()
-            self.country_filter_ed.setPlaceholderText("Nation suchen (z. B. Italien, SOV, YUG)...")
+            self.country_filter_ed.setPlaceholderText("Nation suchen (z. B. Italien, SOV, POL)...")
             self.country_filter_ed.textChanged.connect(self._refresh_inbox_list)
             self.inbox_list = QListWidget()
+            self.inbox_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            self.inbox_list.setIconSize(QSize(37, 24))
             self.inbox_list.currentItemChanged.connect(self._on_inbox_selected)
-            left.addWidget(QLabel("Diplomatisches Postfach & Länder"))
+            left.addWidget(banner)
             left.addWidget(self.country_filter_ed)
             left.addWidget(self.inbox_list, 1)
-            row.addLayout(left, 2)
+            row.addWidget(left_frame)
 
             right = QVBoxLayout()
-            phdr = QHBoxLayout()
+            right.setSpacing(7)
+
+            phdr_frame = NineSliceFrame(self.skin.cat_header, margin=10, darken_alpha=32, border_color="#655336")
+            phdr_frame.setFixedHeight(46)
+            phdr = QHBoxLayout(phdr_frame)
+            phdr.setContentsMargins(10, 4, 8, 4)
+            phdr.setSpacing(10)
             self.partner_flag_lbl = QLabel()
             self.partner_hdr_lbl = QLabel()
-            self.partner_hdr_lbl.setStyleSheet("color:#f3d27a; font-weight:bold; font-size:14px;")
+            self.partner_hdr_lbl.setObjectName("PartnerHdr")
+            self.partner_stats_lbl = QLabel("")
+            self.partner_stats_lbl.setObjectName("SubHint")
             phdr.addWidget(self.partner_flag_lbl)
             phdr.addWidget(self.partner_hdr_lbl, 1)
-            self.btn_sync_eu4 = QPushButton("⚖️ Deal-Baukasten öffnen")
+            phdr.addWidget(self.partner_stats_lbl)
+            self.btn_sync_eu4 = QPushButton("Vertragswerk")
             self.btn_sync_eu4.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
             phdr.addWidget(self.btn_sync_eu4)
-            right.addLayout(phdr)
+            right.addWidget(phdr_frame)
 
             self.chat_view = QTextEdit()
             self.chat_view.setReadOnly(True)
+            self.chat_view.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            self.chat_view.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             self.chat_view.setFont(QFont("Noto Sans", 10))
             right.addWidget(self.chat_view, 3)
 
             bbar = QHBoxLayout()
-            self.brain_btn = QPushButton("💡 Brainstorm (3 Vorschläge)")
+            bbar.setSpacing(6)
+            self.brain_btn = QPushButton("Vorschläge des Außenamts")
             self.brain_btn.clicked.connect(self._run_brainstorm)
             self.sug_btns: list[QPushButton] = []
             bbar.addWidget(self.brain_btn)
@@ -2231,43 +2700,50 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                 bbar.addWidget(sb, 1)
             right.addLayout(bbar)
 
-            deal_box = QFrame()
+            deal_box = NineSliceFrame(self.skin.paper_bg, margin=16, darken_alpha=155, border_color="#78633b")
             deal_box.setObjectName("CardBox")
             dlay = QHBoxLayout(deal_box)
+            dlay.setContentsMargins(10, 8, 10, 8)
+            dlay.setSpacing(10)
             self.deal_preview = QTextEdit()
+            self.deal_preview.setObjectName("DealParchment")
             self.deal_preview.setReadOnly(True)
-            self.deal_preview.setMaximumHeight(112)
-            self.deal_preview.setPlaceholderText("Aktueller Vertragsentwurf erscheint hier nach Verhandlung oder Map-Klicks...")
-            self.sign_btn = QPushButton("✒️ Vertrag im Spiel\nunterzeichnen")
+            self.deal_preview.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            self.deal_preview.setMaximumHeight(106)
+            self.deal_preview.setPlaceholderText("Kein aktiver Vertragsentwurf — offene diplomatische Unterredung.")
+            self.sign_btn = QPushButton("Vertrag\nunterzeichnen")
             self.sign_btn.setObjectName("PrimaryGoldBtn")
             self.sign_btn.setEnabled(False)
-            self.sign_btn.setMinimumHeight(88)
+            self.sign_btn.setMinimumHeight(82)
             self.sign_btn.clicked.connect(self._sign_current_deal)
             dlay.addWidget(self.deal_preview, 3)
             dlay.addWidget(self.sign_btn, 1)
             right.addWidget(deal_box)
 
             inp = QHBoxLayout()
+            inp.setSpacing(6)
             self.msg_ed = QLineEdit()
-            self.msg_ed.setPlaceholderText("Botschaft schreiben (z. B.: 'Wir bieten 2 Zivilfabriken und 2000 Gewehre für Podgorica (1085) und Nichtangriffspakt')...")
+            self.msg_ed.setPlaceholderText("Depesche verfassen (z. B.: 'Wir bieten 2 Zivilfabriken und 2000 Gewehre für Podgorica (1085) und Nichtangriffspakt')...")
             self.msg_ed.returnPressed.connect(self._send_chat)
-            self.send_btn = QPushButton("Absenden")
+            self.send_btn = QPushButton("Depesche senden")
             self.send_btn.setObjectName("PrimaryGoldBtn")
             self.send_btn.clicked.connect(self._send_chat)
             inp.addWidget(self.msg_ed, 4)
             inp.addWidget(self.send_btn, 1)
             right.addLayout(inp)
 
-            row.addLayout(right, 5)
-            self.tabs.addTab(w, "💬 Postfach && Diplomatie")
+            row.addLayout(right, 1)
+            self.tabs.addTab(w, "AUSWÄRTIGE DIPLOMATIE")
 
         # ---------------- TAB 2: MULTI-NATION SUMMIT ----------------
         def _build_tab2_summit(self) -> None:
             w = QWidget()
             lay = QVBoxLayout(w)
+            lay.setContentsMargins(10, 10, 10, 10)
+            lay.setSpacing(8)
 
             top = QHBoxLayout()
-            top.addWidget(QLabel("Gipfel-Teilnehmer (Tags):"))
+            top.addWidget(QLabel("Konferenzmächte (Tags):"))
             self.summit_tags_ed = QLineEdit("ITA, JAP, ROM, HUN")
             btn_axis = QPushButton("Achsenrat")
             btn_axis.clicked.connect(lambda: self.summit_tags_ed.setText("ITA, JAP, ROM, HUN"))
@@ -2284,19 +2760,23 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
 
             self.summit_chat = QTextEdit()
             self.summit_chat.setReadOnly(True)
+            self.summit_chat.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             self.summit_chat.setPlaceholderText("Berufe mehrere Groß- oder Regionalmächte an einen Tisch und verhandle Grenzziehungen, Pakte oder Kriegsbeitritte gleichzeitig...")
             lay.addWidget(self.summit_chat, 3)
 
-            box = QFrame()
+            box = NineSliceFrame(self.skin.paper_bg, margin=16, darken_alpha=155, border_color="#78633b")
             box.setObjectName("CardBox")
             blay = QHBoxLayout(box)
+            blay.setContentsMargins(10, 8, 10, 8)
             self.summit_deal_ed = QTextEdit()
+            self.summit_deal_ed.setObjectName("DealParchment")
             self.summit_deal_ed.setReadOnly(True)
-            self.summit_deal_ed.setMaximumHeight(115)
-            self.summit_exec_btn = QPushButton("✒️ Gipfelakte im Spiel\nratifizieren")
+            self.summit_deal_ed.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            self.summit_deal_ed.setMaximumHeight(110)
+            self.summit_exec_btn = QPushButton("Gipfelakte im Spiel\nratifizieren")
             self.summit_exec_btn.setObjectName("PrimaryGoldBtn")
             self.summit_exec_btn.setEnabled(False)
-            self.summit_exec_btn.setMinimumHeight(88)
+            self.summit_exec_btn.setMinimumHeight(84)
             self.summit_exec_btn.clicked.connect(self._execute_summit)
             blay.addWidget(self.summit_deal_ed, 3)
             blay.addWidget(self.summit_exec_btn, 1)
@@ -2313,20 +2793,22 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             inp.addWidget(self.summit_send_btn, 1)
             lay.addLayout(inp)
 
-            self.tabs.addTab(w, "🌍 Gipfelkonferenz (Gruppenchat)")
+            self.tabs.addTab(w, "GROSSMÄCHTE-KONGRESS")
 
         # ---------------- TAB 3: FREE EXECUTIVE DIRECTIVE ----------------
         def _build_tab3_directive(self) -> None:
             w = QWidget()
             lay = QVBoxLayout(w)
+            lay.setContentsMargins(10, 10, 10, 10)
+            lay.setSpacing(8)
             lay.addWidget(QLabel("Freie Staatsdirektive & Geheimerlass (Der KI-Spielleiter übersetzt jeden Befehl in balancierte Spieleffekte)"))
 
             presets = QHBoxLayout()
             for lbl, prompt in (
-                ("⚙️ Ruhr-Rüstung", "Starte ein geheimes Rüstungsprogramm im Ruhrgebiet (+Industrie & Waffen)."),
-                ("🛢️ Treibstoffreserve", "Baue sofort synthetische Raffinerien für eine strategische Treibstoffreserve."),
-                ("🪖 Blitz-Mobilisierung", "Rufe Reservisten-Jahrgänge ein und erhöhe die Wehrkraft."),
-                ("📜 Grenzanspruch Podgorica", "Erhebe offiziellen territorialen Anspruch auf Podgorica."),
+                ("Ruhr-Rüstung", "Starte ein geheimes Rüstungsprogramm im Ruhrgebiet (+Industrie & Waffen)."),
+                ("Treibstoffreserve", "Baue sofort synthetische Raffinerien für eine strategische Treibstoffreserve."),
+                ("Blitz-Mobilisierung", "Rufe Reservisten-Jahrgänge ein und erhöhe die Wehrkraft."),
+                ("Grenzanspruch Podgorica", "Erhebe offiziellen territorialen Anspruch auf Podgorica."),
             ):
                 pb = QPushButton(lbl)
                 pb.clicked.connect(lambda _=False, p=prompt: self.dir_prompt_ed.setPlainText(p))
@@ -2339,10 +2821,10 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             lay.addWidget(self.dir_prompt_ed)
 
             mid = QHBoxLayout()
-            self.dir_eval_btn = QPushButton("🧠 Durch KI-Spielleiter auswerten")
+            self.dir_eval_btn = QPushButton("Durch Spielleiter prüfen")
             self.dir_eval_btn.setObjectName("PrimaryGoldBtn")
             self.dir_eval_btn.clicked.connect(self._eval_directive)
-            self.dir_exec_btn = QPushButton("⚡ Erlass im Spiel vollstrecken")
+            self.dir_exec_btn = QPushButton("Direktive vollstrecken")
             self.dir_exec_btn.setObjectName("PrimaryGoldBtn")
             self.dir_exec_btn.setEnabled(False)
             self.dir_exec_btn.clicked.connect(self._execute_directive)
@@ -2352,15 +2834,18 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
 
             self.dir_result_view = QTextEdit()
             self.dir_result_view.setReadOnly(True)
+            self.dir_result_view.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             self.dir_result_view.setPlaceholderText("Hier erscheinen Bericht und konkrete Spieleffekte vor der Bestätigung...")
             lay.addWidget(self.dir_result_view, 2)
 
-            self.tabs.addTab(w, "⚡ Freie Staatsdirektive")
+            self.tabs.addTab(w, "STAATSDIREKTIVEN")
 
         # ---------------- TAB 4: EU4 DEAL BUILDER ----------------
         def _build_tab4_eu4_builder(self) -> None:
             w = QWidget()
             lay = QVBoxLayout(w)
+            lay.setContentsMargins(10, 10, 10, 10)
+            lay.setSpacing(8)
 
             srow = QHBoxLayout()
             self.st_search_ed = QLineEdit()
@@ -2432,7 +2917,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             lay.addWidget(self.builder_states_lbl)
 
             brow = QHBoxLayout()
-            btn_apply_chat = QPushButton("In KI-Chat übernehmen & bewerten")
+            btn_apply_chat = QPushButton("Vertragsentwurf an Verhandlungspartner übermitteln")
             btn_apply_chat.setObjectName("PrimaryGoldBtn")
             btn_apply_chat.clicked.connect(self._send_builder_to_chat)
             brow.addWidget(btn_apply_chat)
@@ -2440,13 +2925,15 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             lay.addStretch(1)
 
             self._search_builder_states("Podgorica")
-            self.tabs.addTab(w, "⚖️ EU4-Deal-Baukasten")
+            self.tabs.addTab(w, "VERTRAGSWERK")
 
         # ---------------- TAB 5: IN-GAME API & PATH SETTINGS ----------------
         def _build_tab5_api_settings(self) -> None:
             w = QWidget()
             lay = QVBoxLayout(w)
-            lay.addWidget(QLabel("KI-API, Plattform-Hotkeys & HOI4-Pfade (Lokal mit 0600-Rechten gespeichert)"))
+            lay.setContentsMargins(10, 10, 10, 10)
+            lay.setSpacing(8)
+            lay.addWidget(QLabel("KI-API, $0-Gratis-Schutz & HOI4-Pfade (Lokal mit 0600-Rechten gespeichert)"))
 
             form = QFormLayout()
             self.prov_cb = QComboBox()
@@ -2461,8 +2948,8 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             self.key_ed = QLineEdit()
             self.key_ed.setEchoMode(QLineEdit.EchoMode.Password)
             self.key_ed.setPlaceholderText("API-Schlüssel hier direkt im Spiel eingeben / einfügen...")
-            btn_show_k = QPushButton("👁")
-            btn_show_k.setFixedWidth(36)
+            btn_show_k = QPushButton("Zeigen")
+            btn_show_k.setFixedWidth(70)
             btn_show_k.clicked.connect(
                 lambda: self.key_ed.setEchoMode(
                     QLineEdit.EchoMode.Normal if self.key_ed.echoMode() == QLineEdit.EchoMode.Password else QLineEdit.EchoMode.Password
@@ -2474,6 +2961,9 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
 
             self.url_ed = QLineEdit()
             form.addRow("Endpoint URL:", self.url_ed)
+
+            self.free_guard_cb = QCheckBox("Strikt kostenlos ($0-Schutz: Auf OpenRouter nur ':free'-Modelle mit Preislimit $0.00 erlauben)")
+            form.addRow("Kostenschutz:", self.free_guard_cb)
 
             self.freq_cb = QComboBox()
             self.freq_cb.addItems(list(PROACTIVE_FREQS.keys()))
@@ -2489,8 +2979,8 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             grow = QHBoxLayout()
             self.game_dir_ed = QLineEdit()
             self.game_dir_ed.setPlaceholderText("(Auto-Erkennung über Steam)")
-            btn_browse_g = QPushButton("📂")
-            btn_browse_g.setFixedWidth(38)
+            btn_browse_g = QPushButton("Wählen")
+            btn_browse_g.setFixedWidth(72)
             btn_browse_g.clicked.connect(lambda: self._browse_dir(self.game_dir_ed, "Vanilla HOI4 Ordner wählen"))
             grow.addWidget(self.game_dir_ed, 1)
             grow.addWidget(btn_browse_g)
@@ -2499,8 +2989,8 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             drow = QHBoxLayout()
             self.docs_dir_ed = QLineEdit()
             self.docs_dir_ed.setPlaceholderText("(Auto-Erkennung über Paradox Dokumente)")
-            btn_browse_d = QPushButton("📂")
-            btn_browse_d.setFixedWidth(38)
+            btn_browse_d = QPushButton("Wählen")
+            btn_browse_d.setFixedWidth(72)
             btn_browse_d.clicked.connect(lambda: self._browse_dir(self.docs_dir_ed, "HOI4 Dokumente-Ordner wählen"))
             drow.addWidget(self.docs_dir_ed, 1)
             drow.addWidget(btn_browse_d)
@@ -2509,13 +2999,13 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             lay.addLayout(form)
 
             btns = QHBoxLayout()
-            self.test_api_btn = QPushButton("🔌 API-Verbindung testen")
+            self.test_api_btn = QPushButton("API-Verbindung testen")
             self.test_api_btn.clicked.connect(self._test_api)
-            btn_redetect = QPushButton("🔍 Pfade neu erkennen")
+            btn_redetect = QPushButton("Pfade neu erkennen")
             btn_redetect.clicked.connect(self._redetect_paths)
-            btn_ollama = QPushButton("🖥️ Lokales Ollama starten")
+            btn_ollama = QPushButton("Lokales Ollama starten")
             btn_ollama.clicked.connect(self._start_ollama)
-            btn_save = QPushButton("💾 Einstellungen speichern")
+            btn_save = QPushButton("Einstellungen speichern")
             btn_save.setObjectName("PrimaryGoldBtn")
             btn_save.clicked.connect(self._save_tab5_settings)
             btns.addWidget(self.test_api_btn)
@@ -2529,7 +3019,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             lay.addWidget(self.api_test_lbl)
             lay.addStretch(1)
 
-            self.tabs.addTab(w, "⚙️ KI-API && Einstellungen")
+            self.tabs.addTab(w, "KI-VERBINDUNG")
 
         # ---------------- HEADER DRAG & ESCAPE ----------------
         def _hdr_mouse_press(self, ev) -> None:
@@ -2571,10 +3061,13 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                 return
             self.partner = t
             self.unread[t] = 0
-            self.partner_flag_lbl.setPixmap(self.flags.get_pixmap(t, 42, 27))
+            self.partner_flag_lbl.setPixmap(self.flags.get_pixmap(t, 45, 29))
+            self.partner_hdr_lbl.setText(self.db.country_label(t))
             st = self.world_countries.get(t)
-            extra = f" | Meinung: {st['op']} | Fabriken: {st['ic']} | Divs: {st['divs']}" if st else ""
-            self.partner_hdr_lbl.setText(f"{self.db.country_label(self.player)} ↔ {self.db.country_label(t)}{extra}")
+            if st:
+                self.partner_stats_lbl.setText(f"Beziehung: {st['op']:+d}  •  Fabriken: {st['ic']}  •  Divs: {st['divs']}")
+            else:
+                self.partner_stats_lbl.setText("Beziehung: —  •  Fabriken: —  •  Divs: —")
             self._load_thread_ui(t)
             self._refresh_inbox_list()
 
@@ -2604,7 +3097,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                     continue
                 u = self.unread.get(t, 0)
                 cnt = len(self.threads.get(t, []))
-                badge = f" 🔴({u})" if u > 0 else (f" [{cnt}]" if cnt > 0 else "")
+                badge = f" [{u} NEU]" if u > 0 else (f" [{cnt}]" if cnt > 0 else "")
                 item = QListWidgetItem(self.flags.get_icon(t), f"{lbl}{badge}")
                 item.setData(Qt.ItemDataRole.UserRole, t)
                 self.inbox_list.addItem(item)
@@ -2628,28 +3121,36 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             hist = self.threads.get(tag, [])
             if not hist:
                 self.chat_view.append(
-                    f"<span style='color:#9ba5b4'><i>Diplomatischer Kanal mit <b>{self.db.country_label(tag)}</b> bereit. "
-                    f"Schreiben Sie frei auf Deutsch oder nutzen Sie '💡 Brainstorm'.</i></span>"
+                    f"<span style='color:#b8b09c'><i>Diplomatischer Kanal mit <b>{self.db.country_label(tag)}</b> bereit. "
+                    f"Verfassen Sie eine Depesche auf Deutsch oder nutzen Sie 'Vorschläge des Außenamts'.</i></span>"
                 )
             for h in hist:
                 self._append_msg_html(h["role"], tag, h["text"], h.get("tag_badge", ""))
+            cur = self.chat_view.textCursor()
+            cur.clearSelection()
+            self.chat_view.setTextCursor(cur)
+
             deal = self.active_deals.get(tag)
-            if deal:
+            if deal and deal_has_clauses(deal):
                 self.deal_preview.setPlainText(format_deal_german(deal, self.db))
                 self.sign_btn.setEnabled(True)
             else:
-                self.deal_preview.clear()
+                self.deal_preview.setPlainText("Kein aktiver Vertragsentwurf — offene diplomatische Unterredung.")
                 self.sign_btn.setEnabled(False)
 
         def _append_msg_html(self, role: str, partner: str, text: str, badge: str = "") -> None:
             if role == "player":
-                self.chat_view.append(f"<b style='color:#8ecae6'>Du ({self.player}):</b> {text}")
+                self.chat_view.append(f"<b style='color:#93bad6'>Du ({self.player}):</b> {text}")
             elif role == "system":
-                self.chat_view.append(f"<b style='color:#ffd43b'>[System]</b> {text}")
+                self.chat_view.append(f"<b style='color:#e6c465'>[Staatskanzlei]</b> {text}")
             else:
-                col = "#8ce99a" if "accepted" in badge else "#ffd43b" if "counter" in badge else "#f4a261"
-                b_txt = f" [{badge}]" if badge else ""
+                col = "#90c97e" if badge == "accepted" else "#e6c465" if badge == "counter_offer" else "#d9b48f"
+                disp_badge = STANCE_LABELS_DE.get(badge, badge)
+                b_txt = f" [{disp_badge}]" if disp_badge else ""
                 self.chat_view.append(f"<b style='color:{col}'>{self.db.country_label(partner)}{b_txt}:</b> {text}")
+            cur = self.chat_view.textCursor()
+            cur.clearSelection()
+            self.chat_view.setTextCursor(cur)
 
         def _send_chat(self) -> None:
             txt = self.msg_ed.text().strip()
@@ -2661,7 +3162,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             hist.append({"role": "player", "text": txt})
             self._append_msg_html("player", q, txt)
             self.send_btn.setEnabled(False)
-            self.hdr_status.setText(f"Verhandle mit {q}...")
+            self._update_hdr_status(f"Verhandle mit {q}...")
 
             st = self.world_countries.get(q, {})
             ctx = {
@@ -2680,20 +3181,27 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
 
             def _on_ok(res: dict) -> None:
                 self.send_btn.setEnabled(True)
-                self.hdr_status.setText("Bereit")
+                self._update_hdr_status()
                 stance = res["stance"]
                 speech = res["speech"]
                 self.threads.setdefault(q, []).append({"role": "partner", "text": speech, "tag_badge": stance})
-                self.active_deals[q] = res["deal"]
+                if res.get("deal") and deal_has_clauses(res["deal"]):
+                    self.active_deals[q] = res["deal"]
+                else:
+                    self.active_deals.pop(q, None)
                 if self.partner == q:
                     self._append_msg_html("partner", q, speech, stance)
-                    self.deal_preview.setPlainText(format_deal_german(res["deal"], self.db))
-                    self.sign_btn.setEnabled(stance in ("accepted", "counter_offer"))
+                    if res.get("deal") and deal_has_clauses(res["deal"]):
+                        self.deal_preview.setPlainText(format_deal_german(res["deal"], self.db))
+                        self.sign_btn.setEnabled(stance in ("accepted", "counter_offer"))
+                    else:
+                        self.deal_preview.setPlainText("Kein aktiver Vertragsentwurf — offene diplomatische Unterredung.")
+                        self.sign_btn.setEnabled(False)
 
             sig = run_async(
                 lambda: call_ai_negotiator(txt, ctx, list(hist), self.cfg, self.db),
                 _on_ok,
-                lambda err: (self.send_btn.setEnabled(True), self.hdr_status.setText(f"Fehler: {err}")),
+                lambda err: (self.send_btn.setEnabled(True), self._update_hdr_status(f"Fehler: {err}")),
             )
             self._workers.append(sig)
 
@@ -2708,7 +3216,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                 for idx, sb in enumerate(self.sug_btns):
                     if idx < len(sugs):
                         sb.setProperty("full_text", sugs[idx])
-                        sb.setText(sugs[idx][:36] + ("…" if len(sugs[idx]) > 36 else ""))
+                        sb.setText(sugs[idx][:34] + ("…" if len(sugs[idx]) > 34 else ""))
                         sb.setToolTip(sugs[idx])
                         sb.setVisible(True)
                     else:
@@ -2729,7 +3237,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
 
         def _sign_current_deal(self) -> None:
             deal = self.active_deals.get(self.partner)
-            if not deal:
+            if not deal or not deal_has_clauses(deal):
                 return
             try:
                 script = compile_hoi4_effect(deal, self.db)
@@ -2748,14 +3256,14 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                 return
             self.summit_msg_ed.clear()
             parts = [t.strip().upper() for t in re.split(r"[,;\s]+", self.summit_tags_ed.text()) if t.strip()]
-            self.summit_chat.append(f"<b style='color:#8ecae6'>Vorsitz ({self.player}):</b> {txt}")
+            self.summit_chat.append(f"<b style='color:#93bad6'>Vorsitz ({self.player}):</b> {txt}")
             self.summit_history.append({"role": self.player, "text": txt})
             self.summit_send_btn.setEnabled(False)
 
             def _on_ok(res: dict) -> None:
                 self.summit_send_btn.setEnabled(True)
                 for sp in res["speeches"]:
-                    self.summit_chat.append(f"<b style='color:#ffd43b'>{self.db.country_label(sp['tag'])}:</b> {sp['speech']}")
+                    self.summit_chat.append(f"<b style='color:#e6c465'>{self.db.country_label(sp['tag'])}:</b> {sp['speech']}")
                     self.summit_history.append({"role": sp["tag"], "text": sp["speech"]})
                 self.active_summit_treaty = res["treaty"]
                 self.summit_deal_ed.setPlainText(format_summit_german(res["treaty"], self.db))
@@ -2774,7 +3282,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                 return
             script = compile_summit_effect(self.active_summit_treaty, self.player, self.db)
             status = inject_hoi4_run_file(script, self.docs_dir, cfg=self.cfg, hide_overlay_cb=self._hide_for_exec)
-            self.summit_chat.append(f"<b style='color:#8ce99a'>[Ratifizierung]</b> {status}")
+            self.summit_chat.append(f"<b style='color:#90c97e'>[Ratifizierung]</b> {status}")
             self.summit_exec_btn.setEnabled(False)
             self.show_docked(1)
 
@@ -2784,15 +3292,15 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             if not prompt:
                 return
             self.dir_eval_btn.setEnabled(False)
-            self.dir_result_view.setPlainText("KI-Spielleiter bewertet Durchführbarkeit & Kosten...")
+            self.dir_result_view.setPlainText("Spielleiter prüft Durchführbarkeit & Kosten...")
 
             def _on_ok(res: dict) -> None:
                 self.dir_eval_btn.setEnabled(True)
                 self.active_directive = res
                 self.dir_result_view.setHtml(
-                    f"<b style='color:#f3d27a'>{res['title']}</b><br><br>"
+                    f"<b style='color:#ebd392'>{res['title']}</b><br><br>"
                     f"{res['narrative']}<br><br>"
-                    "<b style='color:#8ce99a'>Geplante Effekte:</b><br>"
+                    "<b style='color:#90c97e'>Geplante Effekte:</b><br>"
                     + format_directive_german(res["effects"], self.db).replace("\n", "<br>")
                 )
                 self.dir_exec_btn.setEnabled(True)
@@ -2809,7 +3317,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                 return
             script = compile_directive_effect(self.active_directive["effects"], self.player, self.db)
             status = inject_hoi4_run_file(script, self.docs_dir, cfg=self.cfg, hide_overlay_cb=self._hide_for_exec)
-            self.dir_result_view.append(f"<br><b style='color:#ffd43b'>{status}</b>")
+            self.dir_result_view.append(f"<br><b style='color:#e6c465'>{status}</b>")
             self.dir_exec_btn.setEnabled(False)
             self.show_docked(2)
 
@@ -2862,10 +3370,11 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                 self.player,
                 self.partner,
             )
-            self.active_deals[self.partner] = deal
             self.tabs.setCurrentIndex(0)
-            self.deal_preview.setPlainText(format_deal_german(deal, self.db))
-            self.sign_btn.setEnabled(True)
+            if deal_has_clauses(deal):
+                self.active_deals[self.partner] = deal
+                self.deal_preview.setPlainText(format_deal_german(deal, self.db))
+                self.sign_btn.setEnabled(True)
             self.msg_ed.setText("Wir schlagen diesen Vertragsentwurf vor. Nehmt ihr ihn an?")
             self._send_chat()
 
@@ -2883,7 +3392,8 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             self.game_dir_ed.setText(str(self.game_dir or ""))
             self.docs_dir_ed.setText(str(self.docs_dir or ""))
             self.db = WorldDB(game_dir=self.game_dir, mod_dir=MOD_DIR)
-            self.flags = FlagCache(self.game_dir)
+            self.skin = ClausewitzSkin(self.game_dir)
+            self.flags = FlagCache(self.game_dir, self.db, self.skin)
             self._refresh_inbox_list()
             self.api_test_lbl.setText(f"Pfade neu erkannt: Spiel={self.game_dir} | Dokumente={self.docs_dir}")
 
@@ -2894,6 +3404,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             self.model_ed.setText(self.cfg.get("model", ""))
             self.key_ed.setText(self.cfg.get("api_key", ""))
             self.url_ed.setText(self.cfg.get("custom_url", ""))
+            self.free_guard_cb.setChecked(bool(self.cfg.get("strict_free_only", True)))
             pf = self.cfg.get("proactive_freq", "Normal (alle 4 Wochen)")
             if pf in PROACTIVE_FREQS:
                 self.freq_cb.setCurrentText(pf)
@@ -2915,6 +3426,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             self.cfg["model"] = self.model_ed.text().strip()
             self.cfg["api_key"] = self.key_ed.text().strip()
             self.cfg["custom_url"] = self.url_ed.text().strip()
+            self.cfg["strict_free_only"] = self.free_guard_cb.isChecked()
             self.cfg["proactive_freq"] = self.freq_cb.currentText()
             self.cfg["show_toast"] = self.toast_cb.isChecked()
             self.cfg["console_hotkey"] = self.hotkey_cb.currentText()
@@ -2923,8 +3435,8 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
             save_settings(self.cfg)
             self.game_dir, self.docs_dir = resolve_hoi4_paths(self.cfg)
             self.game_log = (self.docs_dir / "logs" / "game.log") if self.docs_dir else None
-            self.api_test_lbl.setText("✓ Einstellungen sicher unter 0600-Rechten gespeichert.")
-            self.hdr_status.setText(f"KI: {self.cfg['provider'].split()[0]}")
+            self.api_test_lbl.setText("Einstellungen sicher unter 0600-Rechten gespeichert.")
+            self._update_hdr_status()
 
         def _test_api(self) -> None:
             self._save_tab5_settings()
@@ -2959,7 +3471,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
         def _trigger_proactive_dispatch_manual(self) -> None:
             self._spawn_proactive_dispatch(forced_sender=None)
 
-        def _spawn_proactive_dispatch(self, forced_sender: str | None) -> None:
+        def _spawn_proactive_dispatch(self, forced_sender: str | None = None) -> None:
             self.last_proactive_ts = time.monotonic()
 
             def _on_ok(d: dict) -> None:
@@ -2969,7 +3481,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                     self.recent_proactive = self.recent_proactive[-6:]
                 msg_txt = f"<b>[{d['subject']}]</b><br>{d['speech']}"
                 self.threads.setdefault(sender, []).append({"role": "partner", "text": msg_txt, "tag_badge": "Depesche"})
-                if d.get("deal"):
+                if d.get("deal") and deal_has_clauses(d["deal"]):
                     self.active_deals[sender] = d["deal"]
                 if not (self.isVisible() and self.partner == sender):
                     self.unread[sender] = self.unread.get(sender, 0) + 1
@@ -3023,16 +3535,23 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                 chunk = f.read()
                 self.log_pos = f.tell()
 
+            refresh_list = False
             for line in chunk.splitlines():
                 if "<<COP_SESSION_START>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     self.player = _tag_clean(kv.get("player"), "GER")
-                    self.hdr_flag.setPixmap(self.flags.get_pixmap(self.player, 36, 23))
+                    self.hdr_flag.setPixmap(self.flags.get_pixmap(self.player, 48, 31))
                     self.tick_count = 0
+                    self._update_hdr_status()
                 elif "<<COP_COUNTRY_STATUS>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     tg = _tag_clean(kv.get("tag"), "")
                     if tg:
+                        gov_code = int(float(kv.get("gov", 0)))
+                        if gov_code in GOV_ID_MAP:
+                            if self.db.set_country_ideology(tg, GOV_ID_MAP[gov_code]):
+                                self.flags.invalidate(tg)
+                                refresh_list = True
                         self.world_countries[tg] = {
                             "op": int(float(kv.get("op", 0))),
                             "war": int(float(kv.get("war", 0))),
@@ -3041,6 +3560,13 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                             "ic": int(float(kv.get("ic", 0))),
                             "divs": int(float(kv.get("divs", 0))),
                         }
+                        if tg == self.partner:
+                            st_c = self.world_countries[tg]
+                            self.partner_flag_lbl.setPixmap(self.flags.get_pixmap(tg, 45, 29))
+                            self.partner_hdr_lbl.setText(self.db.country_label(tg))
+                            self.partner_stats_lbl.setText(
+                                f"Beziehung: {st_c['op']:+d}  •  Fabriken: {st_c['ic']}  •  Divs: {st_c['divs']}"
+                            )
                 elif "<<COP_WORLD_TICK>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     self.player = _tag_clean(kv.get("player"), self.player)
@@ -3052,7 +3578,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                         "ic": int(float(kv.get("ic", 0))),
                         "pp": int(float(kv.get("pp", 0))),
                     }
-                    self.hdr_status.setText(f"{self.player} | {self.world_ctx['date']} | Tension {self.world_ctx['threat']:.0%}")
+                    self._update_hdr_status()
                     self.tick_count += 1
                     freq_n = PROACTIVE_FREQS.get(self.cfg.get("proactive_freq", "Normal (alle 4 Wochen)"), 4)
                     if freq_n > 0 and self.tick_count % freq_n == 0 and (time.monotonic() - self.last_proactive_ts) > 45:
@@ -3103,24 +3629,47 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True) -> Non
                 elif "<<COP_OPEN_SETTINGS>>|" in line:
                     self.show_docked(4)
 
+            if refresh_list:
+                self._refresh_inbox_list()
+
     app = QApplication(sys.argv)
     app.setDesktopFileName("concert-of-powers")
     app.setQuitOnLastWindowClosed(not daemon_mode)
     app.setStyleSheet(CLAUSEWITZ_QSS)
-    apply_hypr_overlay_rules()
+    if preview_out is None:
+        apply_hypr_overlay_rules()
 
     win = ChancelleryWindow(app)
+    if preview_out is not None:
+        win.world_countries["ITA"] = {"op": 10, "war": 0, "ally": 0, "subj": 0, "ic": 56, "divs": 46}
+        win.threads["ITA"] = [
+            {"role": "player", "text": "Hallo nach Rom, wie steht es um unsere Zusammenarbeit?"},
+            {"role": "partner", "text": "Buongiorno! Italien begrüßt den Austausch mit Berlin. Nennen Sie Ihre konkreten Vorschläge — sei es zu Afrika, dem Balkan oder der Rüstung.", "tag_badge": "discussing"},
+        ]
+        win._select_partner("ITA")
+        win.show()
+        win.repaint()
+        app.processEvents()
+        win.grab().save(str(preview_out))
+        print(f"PREVIEW_RENDER_OK {preview_out}")
+        sys.exit(0)
+
     if show_on_start:
         win.show_docked(0)
 
     rc = app.exec()
-    os.close(lock_fd)
+    if lock_fd is not None:
+        os.close(lock_fd)
     sys.exit(rc)
 
 
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
         run_self_test()
+    elif "--render-preview" in sys.argv:
+        idx = sys.argv.index("--render-preview")
+        out_p = Path(sys.argv[idx + 1]) if idx + 1 < len(sys.argv) else Path("/tmp/cop_hoi4_ui_check.png")
+        launch_overlay(daemon_mode=False, show_on_start=False, preview_out=out_p)
     elif "--daemon" in sys.argv:
         launch_overlay(daemon_mode=True, show_on_start=("--show" in sys.argv))
     else:
