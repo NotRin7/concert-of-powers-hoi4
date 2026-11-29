@@ -15,20 +15,6 @@ spriteTypes = {
 		name = "GFX_cop_topbar_chancellery"
 		texturefile = "gfx/interface/cop_topbar_chancellery.dds"
 		noOfFrames = 2
-	}
-	spriteType = {
-		name = "GFX_cop_topbar_groups"
-		texturefile = "gfx/interface/cop_topbar_groups.dds"
-		noOfFrames = 2
-	}
-	spriteType = {
-		name = "GFX_cop_topbar_treaty"
-		texturefile = "gfx/interface/cop_topbar_treaty.dds"
-		noOfFrames = 2
-	}
-	spriteType = {
-		name = "GFX_cop_topbar_settings"
-		texturefile = "gfx/interface/cop_topbar_settings.dds"
-		noOfFrames = 2
+		effectFile = "gfx/FX/buttonstate.lua"
 	}
 }

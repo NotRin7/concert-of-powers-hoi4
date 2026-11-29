@@ -225,11 +225,12 @@ def validate_repo(mod_dir: Path = MOD_DIR, game_dir: Path | None = None) -> None
         "GFX_dec_cat_ita_mare_nostrum",
         "GFX_cop_mainmenu_logo",
         "GFX_cop_topbar_chancellery",
-        "GFX_cop_topbar_groups",
-        "GFX_cop_topbar_treaty",
-        "GFX_cop_topbar_settings",
     ):
         assert req_sp in mod_sprites, f"Missing required mod sprite {req_sp}"
+    for old_sp in ("GFX_cop_topbar_groups", "GFX_cop_topbar_treaty", "GFX_cop_topbar_settings"):
+        assert old_sp not in mod_sprites, f"Removed sprite {old_sp} must not be defined"
+    for old_dds in ("cop_topbar_groups.dds", "cop_topbar_treaty.dds", "cop_topbar_settings.dds"):
+        assert not (mod_dir / "gfx" / "interface" / old_dds).exists(), f"Removed sprite file {old_dds} must not exist"
 
     assert not (mod_dir / "interface" / "zz_axis_polycracy.gui").exists(), "Removed Polycracy GUI must not exist"
     assert not (mod_dir / "common" / "decisions" / "categories" / "zz_eu_diplo_cat.txt").exists(), (
@@ -239,9 +240,42 @@ def validate_repo(mod_dir: Path = MOD_DIR, game_dir: Path | None = None) -> None
         "Removed EU diplo decisions must not exist"
     )
     assert (mod_dir / "interface" / "alerts.gui").exists(), "Missing shifted alerts.gui"
+    alerts_txt = (mod_dir / "interface" / "alerts.gui").read_text(encoding="utf-8")
+    assert re.search(r"x\s*=\s*722\s+y\s*=\s*38", alerts_txt), "alerts.gui alerticon_startposition not shifted to 722"
+    assert re.search(r"x\s*=\s*778\s+y\s*=\s*38", alerts_txt), "alerts.gui alerticon_startposition_extended not shifted to 778"
     assert (mod_dir / "interface" / "frontendmainview.gui").exists(), "Missing patched frontendmainview.gui"
+    sg_txt = (mod_dir / "common" / "scripted_guis" / "zz_eu_diplomacy_gui.txt").read_text(encoding="utf-8")
+    assert "cop_topbar_chancellery_btn_click" in sg_txt, "zz_eu_diplomacy_gui.txt missing cop_topbar_chancellery_btn_click"
+    ev_txt = (mod_dir / "events" / "zz_eu_diplo_events.txt").read_text(encoding="utf-8")
+    assert "id = eu_diplo_events.5" in ev_txt, "zz_eu_diplo_events.txt missing incoming civ lease expiry event eu_diplo_events.5"
+    eu_gfx_txt = (mod_dir / "interface" / "zz_eu_diplomacy.gfx").read_text(encoding="utf-8")
+    assert 'effectFile = "gfx/FX/buttonstate.lua"' in eu_gfx_txt, "zz_eu_diplomacy.gfx missing buttonstate.lua shader"
+    eu_gui_txt = (mod_dir / "interface" / "zz_eu_diplomacy.gui").read_text(encoding="utf-8")
+    assert "cop_topbar_chancellery_btn" in eu_gui_txt, "zz_eu_diplomacy.gui missing cop_topbar_chancellery_btn"
+    for removed_w in (
+        "cop_topbar_groups_btn",
+        "cop_topbar_treaty_btn",
+        "cop_topbar_settings_btn",
+        "eu_diplo_main_window",
+        "cop_chancellery_window",
+        "cop_groups_window",
+        "cop_settings_window",
+        "eu_diplo_state_bar_window",
+    ):
+        assert removed_w not in eu_gui_txt, f"Removed GUI element {removed_w} must not exist in zz_eu_diplomacy.gui"
+    eff_txt = (mod_dir / "common" / "scripted_effects" / "zz_eu_diplomacy_effects.txt").read_text(encoding="utf-8")
+    assert "target = var:eu_diplo_partner transfer_troops" not in eff_txt, (
+        "Invalid annex_country target = var:eu_diplo_partner in zz_eu_diplomacy_effects.txt"
+    )
+    for oa_fp in (mod_dir / "common" / "on_actions").glob("*.txt"):
+        assert "cop_map_picker_open" not in oa_fp.read_text(encoding="utf-8", errors="ignore"), (
+            f"cop_map_picker_open must not be auto-enabled in {oa_fp.name}"
+        )
     for yml_fp in (mod_dir / "localisation").rglob("*.yml"):
-        assert "EU4" not in yml_fp.read_text(encoding="utf-8-sig", errors="ignore"), f"Unexpected EU4 wording in {yml_fp}"
+        yml_txt = yml_fp.read_text(encoding="utf-8-sig", errors="ignore")
+        assert "EU4" not in yml_txt, f"Unexpected EU4 wording in {yml_fp}"
+        for bad_tok in ("[AN]", "[AUS]", "[ON]", "[OFF]"):
+            assert bad_tok not in yml_txt, f"Invalid Clausewitz bracket token {bad_tok} in {yml_fp}"
     for gd in ("common", "events"):
         sub_p = mod_dir / gd
         if sub_p.exists():
@@ -253,6 +287,9 @@ def validate_repo(mod_dir: Path = MOD_DIR, game_dir: Path | None = None) -> None
                 assert "country = var:" not in txt_body, f"Invalid variable target syntax 'country = var:' in {txt_fp}"
 
     if game_dir is not None and (game_dir / "interface").exists():
+        assert (mod_dir / "gfx" / "interface" / "topbar" / "background_extended.dds").exists(), (
+            "Missing extended Vanilla topbar background_extended.dds"
+        )
         all_sprites = set(mod_sprites)
         for gfx_fp in (game_dir / "interface").rglob("*.gfx"):
             for sm in re.finditer(r'\bname\s*=\s*"?([A-Za-z0-9_.-]+)"?', gfx_fp.read_text(encoding="utf-8", errors="ignore")):

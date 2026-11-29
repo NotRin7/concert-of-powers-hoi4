@@ -40,6 +40,8 @@ eu_recalc_deal_score = {
 	set_variable = { eu_pos_score = 0 }
 	set_variable = { eu_neg_score = 10 }
 	set_variable = { eu_partner_opinion = 0 }
+	set_variable = { eu_partner_factories = 0 }
+	set_variable = { eu_partner_divs = 0 }
 	set_variable = { eu_at_war = 0 }
 
 	if = {
@@ -47,6 +49,8 @@ eu_recalc_deal_score = {
 		var:eu_diplo_partner = {
 			set_temp_variable = { tmp_op = opinion@ROOT }
 			set_variable = { ROOT.eu_partner_opinion = tmp_op }
+			set_variable = { ROOT.eu_partner_factories = num_of_factories }
+			set_variable = { ROOT.eu_partner_divs = num_divisions }
 		}
 		if = {
 			limit = { has_war_with = var:eu_diplo_partner }
@@ -492,7 +496,7 @@ eu_execute_current_deal = {
 				add_to_variable = { eu_leased_in_civs = 1 }
 				subtract_from_temp_variable = { c_out = 1 }
 			}
-			country_event = { id = eu_diplo_events.2 days = 365 }
+			country_event = { id = eu_diplo_events.5 days = 365 }
 		}
 	}
 
@@ -506,7 +510,7 @@ eu_execute_current_deal = {
 			add_to_variable = { eu_leased_in_civs = 1 }
 			subtract_from_temp_variable = { c_in = 1 }
 		}
-		country_event = { id = eu_diplo_events.2 days = 365 }
+		country_event = { id = eu_diplo_events.5 days = 365 }
 		var:eu_diplo_partner = {
 			add_to_variable = { eu_leased_out_civs = ROOT.eu_demand_civs }
 			if = {
@@ -641,10 +645,23 @@ eu_execute_current_deal = {
 			limit = { has_war_with = var:eu_diplo_partner }
 			white_peace = var:eu_diplo_partner
 		}
-		annex_country = { target = var:eu_diplo_partner transfer_troops = no }
+		var:eu_diplo_partner = {
+			ROOT = { annex_country = { target = PREV transfer_troops = no } }
+		}
 	}
 
 	pve_refresh_all_endonyms = yes
 	country_event = { id = eu_diplo_events.1 hours = 0 }
 	eu_init_or_reset_deal = yes
+}
+
+cop_close_all_topbar_windows = {
+	clr_country_flag = cop_chancellery_window_open
+	clr_country_flag = cop_groups_window_open
+	clr_country_flag = eu_diplo_window_open
+	clr_country_flag = cop_settings_window_open
+	set_variable = { cop_chancellery_btn_frame = 1 }
+	set_variable = { cop_groups_btn_frame = 1 }
+	set_variable = { eu_treaty_btn_frame = 1 }
+	set_variable = { cop_settings_btn_frame = 1 }
 }

@@ -326,7 +326,7 @@ def write_on_actions(consolidated: list[tuple[int, str]]) -> None:
             "\t\t\t\t\t\trandom_other_country = { limit = { is_major = yes } PREV = { set_variable = { eu_diplo_partner = PREV } } }",
             "\t\t\t\t\t\teu_init_or_reset_deal = yes",
             "\t\t\t\t\t}",
-            "\t\t\t\t\tset_country_flag = cop_map_picker_open",
+            "\t\t\t\t\tset_variable = { cop_chancellery_btn_frame = 1 }",
             "\t\t\t\t\tset_variable = { cop_unread_count = 0 }",
             "\t\t\t\t\tcop_log_world_tick = yes",
             '\t\t\t\t\tlog = "<<COP_SESSION_START>>|player=[THIS.GetTag]|date=[GetDateText]"',

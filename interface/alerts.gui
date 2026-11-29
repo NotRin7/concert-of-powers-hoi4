@@ -39,12 +39,12 @@ guiTypes = {
 
 	positionType = {
 		name = "alerticon_startposition"
-		position = { x = 882 y = 38 }
+		position = { x = 722 y = 38 }
 	}
 
 	positionType = {
 		name = "alerticon_startposition_extended"
-		position = { x = 938 y = 38 }
+		position = { x = 778 y = 38 }
 	}
 	
 	positionType = {

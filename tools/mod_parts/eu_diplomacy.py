@@ -7,7 +7,7 @@ import re
 import struct
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 ASSETS_SRC = Path(__file__).resolve().parent.parent / "assets_src"
 
@@ -46,30 +46,103 @@ def _write_bgra_dds(dst_path: Path, img: Image.Image, width: int, height: int) -
     dst_path.write_bytes(header + bytes(bgra))
 
 
-def _make_toolbar_button_strip(draw_icon_fn) -> Image.Image:
-    """Create a 110x41 (2 frames of 55x41) HOI4 topbar toolbar DDS matching Vanilla's dark-steel/gold buttons."""
+def _tint_gold_frame1(icon: Image.Image) -> Image.Image:
+    """Shift an antique-bronze icon into Vanilla HOI4's illuminated hover/active warm gold (Frame 1)."""
+    rgba = icon.convert("RGBA")
+    r, g, b, a = rgba.split()
+    r = r.point(lambda v: min(255, int(v * 1.28 + 14)))
+    g = g.point(lambda v: min(255, int(v * 1.20 + 10)))
+    b = b.point(lambda v: min(255, int(v * 0.86 + 2)))
+    return Image.merge("RGBA", (r, g, b, a))
+
+
+def _make_vanilla_toolbar_button(icon_src: Path) -> Image.Image:
+    """Create a 110x41 (2 frames of 55x41) Vanilla-matched HOI4 topbar button from an antique-bronze PNG."""
+    assert icon_src.exists(), f"Missing toolbar source icon {icon_src}"
     fw, fh = 55, 41
-    s = 4
     strip = Image.new("RGBA", (fw * 2, fh), (0, 0, 0, 0))
-    for frame_idx in range(2):
+    raw_icon = Image.open(icon_src).convert("RGBA")
+    bbox = raw_icon.getbbox()
+    if bbox is not None:
+        raw_icon = raw_icon.crop(bbox)
+    base_icon = ImageOps.contain(raw_icon, (44, 34), method=Image.Resampling.LANCZOS)
+    hi_icon = _tint_gold_frame1(base_icon)
+
+    for frame_idx, icon_layer in enumerate((base_icon, hi_icon)):
         hi = frame_idx == 1
-        canvas = Image.new("RGBA", (fw * s, fh * s), (0, 0, 0, 0))
-        d = ImageDraw.Draw(canvas)
-        # Beveled dark steel plate matching Vanilla toolbar buttons
-        x0, y0, x1, y1 = 2 * s, 2 * s, (fw - 2) * s - 1, (fh - 2) * s - 1
-        bg = (46, 52, 58, 245) if hi else (30, 35, 40, 242)
-        border = (210, 174, 96, 255) if hi else (132, 109, 72, 255)
-        inner_top = (82, 90, 96, 230) if hi else (54, 60, 66, 220)
-        d.rectangle((x0, y0, x1, y1), fill=bg, outline=border, width=s)
-        d.line([(x0 + s, y0 + s), (x1 - s, y0 + s)], fill=inner_top, width=s)
-        d.line([(x0 + s, y1 - s), (x1 - s, y1 - s)], fill=(18, 20, 24, 240), width=s)
-        gold = (242, 210, 128, 255) if hi else (196, 162, 94, 255)
-        gold_dim = (176, 146, 84, 255) if hi else (130, 106, 62, 255)
-        accent = (212, 64, 58, 255) if hi else (168, 42, 38, 255)
-        draw_icon_fn(d, s, fw * s, fh * s, gold, gold_dim, accent)
-        frame = canvas.resize((fw, fh), Image.Resampling.LANCZOS)
-        strip.paste(frame, (frame_idx * fw, 0))
+        slot = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+        px = slot.load()
+        assert px is not None
+
+        # Interior mask matching rounded rect (1, 1)-(53, 39) r=3 so background steel shines through top
+        mask = Image.new("L", (fw, fh), 0)
+        md = ImageDraw.Draw(mask)
+        md.rounded_rectangle((1, 1, fw - 2, fh - 2), radius=3, fill=255)
+        mpx = mask.load()
+        assert mpx is not None
+
+        for y in range(2, fh - 2):
+            if hi:
+                alpha_val = int(round(58 + (y - 2) * 50.0 / 36.0))
+                col = (20, 29, 25)
+            else:
+                alpha_val = int(round(4 + (y - 2) * 96.0 / 36.0))
+                col = (0, 0, 0)
+            for x in range(2, fw - 2):
+                m_a = mpx[x, y]
+                if m_a > 0:
+                    px[x, y] = (col[0], col[1], col[2], int(round(alpha_val * (m_a / 255.0))))
+
+        # 1px outer slot rim matching Vanilla diplomacy_button.dds / production_button.dds
+        border_layer = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(border_layer)
+        border_col = (1, 1, 1, 168) if hi else (0, 0, 0, 168)
+        bd.rounded_rectangle((1, 1, fw - 2, fh - 2), radius=3, outline=border_col, width=1)
+        if hi:
+            # Signature illuminated bottom bevel lip matching Vanilla staff_office_button.dds
+            bd.line([(3, fh - 2), (fw - 4, fh - 2)], fill=(175, 178, 130, 155), width=1)
+            bd.point((2, fh - 2), fill=(160, 164, 120, 135))
+            bd.point((fw - 3, fh - 2), fill=(160, 164, 120, 135))
+        slot = Image.alpha_composite(slot, border_layer)
+
+        # Center icon with subtle 1px blurred cast shadow (crisp Vanilla active frame, no blurred backdrop)
+        ox = (fw - icon_layer.width) // 2
+        oy = (fh - icon_layer.height) // 2
+        shadow_mask = icon_layer.getchannel("A").point(lambda v: int(v * 175 / 255)).filter(
+            ImageFilter.GaussianBlur(0.6)
+        )
+        shadow = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+        shadow.paste(Image.new("RGBA", icon_layer.size, (0, 0, 0, 255)), (ox + 1, oy + 1), shadow_mask)
+        slot = Image.alpha_composite(slot, shadow)
+
+        fg = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+        fg.paste(icon_layer, (ox, oy), icon_layer)
+        slot = Image.alpha_composite(slot, fg)
+        strip.paste(slot, (frame_idx * fw, 0))
+
     return strip
+
+
+def _write_extended_topbar_bg(mod_dir: Path, game_dir: Path | None) -> None:
+    """Extend Vanilla topbar background_extended.dds by +55px to seamlessly seat the single Chancellery button."""
+    if game_dir is None:
+        return
+    src = game_dir / "gfx" / "interface" / "topbar" / "background_extended.dds"
+    if not src.exists():
+        return
+    orig = Image.open(src).convert("RGBA")
+    extended = orig.copy()
+    # Original lower toolbar steel spans x=0..680, diagonal bracket x=680..736; extend steel +55px and shift bracket
+    steel_strip = orig.crop((625, 35, 680, orig.height))
+    end_bracket = orig.crop((680, 35, 736, orig.height))
+    extended.paste(steel_strip, (680, 35))
+    extended.paste(end_bracket, (735, 35))
+    _write_bgra_dds(
+        mod_dir / "gfx" / "interface" / "topbar" / "background_extended.dds",
+        extended,
+        extended.width,
+        extended.height,
+    )
 
 
 def _load_transparent_logo(src_path: Path, width: int = 440, height: int = 124) -> Image.Image:
@@ -138,7 +211,7 @@ def _load_transparent_logo(src_path: Path, width: int = 440, height: int = 124) 
     return out
 
 
-def _write_eu_gfx(mod_dir: Path) -> None:
+def _write_eu_gfx(mod_dir: Path, game_dir: Path | None = None) -> None:
     cover_src = ASSETS_SRC / "cover_tripartite.png"
     ita_src = ASSETS_SRC / "evt_decima_mas.png"
     assert cover_src.exists(), f"Missing artwork {cover_src}"
@@ -173,39 +246,14 @@ def _write_eu_gfx(mod_dir: Path) -> None:
     sd.ellipse((80, 82, 116, 118), fill=(176, 32, 36, 255), outline=(238, 200, 96, 255), width=5)
     _write_bgra_dds(mod_dir / "gfx" / "interface" / "eu_diplo_icon.dds", seal, 38, 38)
 
-    # 4. Four 110x41 (2-frame) Topbar Toolbar Buttons
-    def _draw_chancellery(d: ImageDraw.ImageDraw, sc: int, w: int, h: int, gold, gold_dim, accent) -> None:
-        d.rectangle((12 * sc, 11 * sc, 43 * sc, 30 * sc), fill=(48, 42, 32, 255), outline=gold, width=2 * sc)
-        d.line([(12 * sc, 11 * sc), (27 * sc, 22 * sc), (43 * sc, 11 * sc)], fill=gold, width=2 * sc)
-        d.ellipse((23 * sc, 18 * sc, 32 * sc, 27 * sc), fill=accent, outline=gold, width=sc)
-
-    def _draw_groups(d: ImageDraw.ImageDraw, sc: int, w: int, h: int, gold, gold_dim, _accent) -> None:
-        for cx, cy, col in ((16, 15, gold_dim), (39, 15, gold_dim), (27, 13, gold)):
-            d.ellipse(((cx - 4) * sc, (cy - 4) * sc, (cx + 4) * sc, (cy + 4) * sc), fill=col)
-            d.chord(((cx - 7) * sc, (cy + 4) * sc, (cx + 7) * sc, (cy + 16) * sc), 180, 360, fill=col)
-
-    def _draw_treaty(d: ImageDraw.ImageDraw, sc: int, w: int, h: int, gold, gold_dim, accent) -> None:
-        d.rectangle((15 * sc, 9 * sc, 37 * sc, 31 * sc), fill=(48, 42, 32, 255), outline=gold, width=2 * sc)
-        for ry in (14, 19, 24):
-            d.line([(19 * sc, ry * sc), (33 * sc, ry * sc)], fill=gold_dim, width=2 * sc)
-        d.ellipse((30 * sc, 22 * sc, 41 * sc, 33 * sc), fill=accent, outline=gold, width=sc)
-
-    def _draw_settings(d: ImageDraw.ImageDraw, sc: int, w: int, h: int, gold, gold_dim, _accent) -> None:
-        import math
-
-        cx, cy = 27 * sc, 20 * sc
-        for i in range(8):
-            ang = i * math.pi / 4
-            tx = cx + math.cos(ang) * 10 * sc
-            ty = cy + math.sin(ang) * 10 * sc
-            d.ellipse((tx - 2.5 * sc, ty - 2.5 * sc, tx + 2.5 * sc, ty + 2.5 * sc), fill=gold)
-        d.ellipse((cx - 8 * sc, cy - 8 * sc, cx + 8 * sc, cy + 8 * sc), fill=gold_dim, outline=gold, width=2 * sc)
-        d.ellipse((cx - 4 * sc, cy - 4 * sc, cx + 4 * sc, cy + 4 * sc), fill=(30, 35, 40, 255), outline=gold, width=sc)
-
-    _write_bgra_dds(mod_dir / "gfx" / "interface" / "cop_topbar_chancellery.dds", _make_toolbar_button_strip(_draw_chancellery), 110, 41)
-    _write_bgra_dds(mod_dir / "gfx" / "interface" / "cop_topbar_groups.dds", _make_toolbar_button_strip(_draw_groups), 110, 41)
-    _write_bgra_dds(mod_dir / "gfx" / "interface" / "cop_topbar_treaty.dds", _make_toolbar_button_strip(_draw_treaty), 110, 41)
-    _write_bgra_dds(mod_dir / "gfx" / "interface" / "cop_topbar_settings.dds", _make_toolbar_button_strip(_draw_settings), 110, 41)
+    # 4. Extended Vanilla Topbar background_extended.dds + single 110x41 Chancellery Toolbar Button
+    _write_extended_topbar_bg(mod_dir, game_dir)
+    _write_bgra_dds(
+        mod_dir / "gfx" / "interface" / "cop_topbar_chancellery.dds",
+        _make_vanilla_toolbar_button(ASSETS_SRC / "btn_chancellery.png"),
+        110,
+        41,
+    )
 
     logo_src = ASSETS_SRC / "mainmenu_logo.png"
     assert logo_src.exists(), f"Missing artwork {logo_src}"
@@ -232,21 +280,7 @@ def _write_eu_gfx(mod_dir: Path) -> None:
 \t\tname = "GFX_cop_topbar_chancellery"
 \t\ttexturefile = "gfx/interface/cop_topbar_chancellery.dds"
 \t\tnoOfFrames = 2
-\t}
-\tspriteType = {
-\t\tname = "GFX_cop_topbar_groups"
-\t\ttexturefile = "gfx/interface/cop_topbar_groups.dds"
-\t\tnoOfFrames = 2
-\t}
-\tspriteType = {
-\t\tname = "GFX_cop_topbar_treaty"
-\t\ttexturefile = "gfx/interface/cop_topbar_treaty.dds"
-\t\tnoOfFrames = 2
-\t}
-\tspriteType = {
-\t\tname = "GFX_cop_topbar_settings"
-\t\ttexturefile = "gfx/interface/cop_topbar_settings.dds"
-\t\tnoOfFrames = 2
+\t\teffectFile = "gfx/FX/buttonstate.lua"
 \t}
 }
 """,
@@ -291,7 +325,7 @@ def _write_patched_frontend_main_gui(mod_dir: Path, game_dir: Path | None) -> No
 
 
 def _write_patched_alerts_gui(mod_dir: Path, game_dir: Path | None) -> None:
-    """Shift topbar alert icon start positions right by 220px so they never overlap the 4 Concert of Powers buttons."""
+    """Shift topbar alert icon start positions right to 722/778 to clear the single Chancellery button."""
     if game_dir is None:
         return
     src = game_dir / "interface" / "alerts.gui"
@@ -300,13 +334,13 @@ def _write_patched_alerts_gui(mod_dir: Path, game_dir: Path | None) -> None:
     txt = src.read_text(encoding="utf-8-sig", errors="ignore")
     txt, n1 = re.subn(
         r'(name\s*=\s*"alerticon_startposition"\s*\n\s*position\s*=\s*\{\s*x\s*=\s*)662(\s+y\s*=\s*38\s*\})',
-        r"\g<1>882\g<2>",
+        r"\g<1>722\g<2>",
         txt,
         count=1,
     )
     txt, n2 = re.subn(
         r'(name\s*=\s*"alerticon_startposition_extended"\s*\n\s*position\s*=\s*\{\s*x\s*=\s*)718(\s+y\s*=\s*38\s*\})',
-        r"\g<1>938\g<2>",
+        r"\g<1>778\g<2>",
         txt,
         count=1,
     )
@@ -360,6 +394,22 @@ country_event = {
 \t\t\tlimit = { has_dynamic_modifier = { modifier = eu_civ_lease_payment_dm } }
 \t\t\tremove_dynamic_modifier = { modifier = eu_civ_lease_payment_dm }
 \t\t}
+\t}
+
+\toption = {
+\t\tname = eu_diplo_events.2.a
+\t}
+}
+
+country_event = {
+\tid = eu_diplo_events.5
+\ttitle = eu_diplo_events.2.t
+\tdesc = eu_diplo_events.2.desc
+\tpicture = GFX_report_event_generic_factory
+\tis_triggered_only = yes
+\thidden = yes
+
+\timmediate = {
 \t\twhile_loop_effect = {
 \t\t\tlimit = { check_variable = { eu_leased_in_civs > 0 } }
 \t\t\tadd_offsite_building = { type = industrial_complex level = -1 }
@@ -482,7 +532,7 @@ country_event = {
 \t\t\t\tdiplomatic_relation = { country = ROOT relation = military_access active = yes }
 \t\t\t\tadd_offsite_building = { type = industrial_complex level = 1 }
 \t\t\t\tadd_to_variable = { eu_leased_in_civs = 1 }
-\t\t\t\tcountry_event = { id = eu_diplo_events.2 days = 365 }
+\t\t\t\tcountry_event = { id = eu_diplo_events.5 days = 365 }
 \t\t\t}
 \t\t}
 \t}
@@ -533,7 +583,7 @@ country_event = {
 \t\tadd_political_power = 40
 \t\tadd_offsite_building = { type = industrial_complex level = 1 }
 \t\tadd_to_variable = { eu_leased_in_civs = 1 }
-\t\tcountry_event = { id = eu_diplo_events.2 days = 365 }
+\t\tcountry_event = { id = eu_diplo_events.5 days = 365 }
 \t}
 
 \toption = {
@@ -645,6 +695,8 @@ eu_recalc_deal_score = {
 \tset_variable = { eu_pos_score = 0 }
 \tset_variable = { eu_neg_score = 10 }
 \tset_variable = { eu_partner_opinion = 0 }
+\tset_variable = { eu_partner_factories = 0 }
+\tset_variable = { eu_partner_divs = 0 }
 \tset_variable = { eu_at_war = 0 }
 
 \tif = {
@@ -652,6 +704,8 @@ eu_recalc_deal_score = {
 \t\tvar:eu_diplo_partner = {
 \t\t\tset_temp_variable = { tmp_op = opinion@ROOT }
 \t\t\tset_variable = { ROOT.eu_partner_opinion = tmp_op }
+\t\t\tset_variable = { ROOT.eu_partner_factories = num_of_factories }
+\t\t\tset_variable = { ROOT.eu_partner_divs = num_divisions }
 \t\t}
 \t\tif = {
 \t\t\tlimit = { has_war_with = var:eu_diplo_partner }
@@ -1097,7 +1151,7 @@ eu_execute_current_deal = {
 \t\t\t\tadd_to_variable = { eu_leased_in_civs = 1 }
 \t\t\t\tsubtract_from_temp_variable = { c_out = 1 }
 \t\t\t}
-\t\t\tcountry_event = { id = eu_diplo_events.2 days = 365 }
+\t\t\tcountry_event = { id = eu_diplo_events.5 days = 365 }
 \t\t}
 \t}
 
@@ -1111,7 +1165,7 @@ eu_execute_current_deal = {
 \t\t\tadd_to_variable = { eu_leased_in_civs = 1 }
 \t\t\tsubtract_from_temp_variable = { c_in = 1 }
 \t\t}
-\t\tcountry_event = { id = eu_diplo_events.2 days = 365 }
+\t\tcountry_event = { id = eu_diplo_events.5 days = 365 }
 \t\tvar:eu_diplo_partner = {
 \t\t\tadd_to_variable = { eu_leased_out_civs = ROOT.eu_demand_civs }
 \t\t\tif = {
@@ -1246,12 +1300,25 @@ eu_execute_current_deal = {
 \t\t\tlimit = { has_war_with = var:eu_diplo_partner }
 \t\t\twhite_peace = var:eu_diplo_partner
 \t\t}
-\t\tannex_country = { target = var:eu_diplo_partner transfer_troops = no }
+\t\tvar:eu_diplo_partner = {
+\t\t\tROOT = { annex_country = { target = PREV transfer_troops = no } }
+\t\t}
 \t}
 
 \tpve_refresh_all_endonyms = yes
 \tcountry_event = { id = eu_diplo_events.1 hours = 0 }
 \teu_init_or_reset_deal = yes
+}
+
+cop_close_all_topbar_windows = {
+\tclr_country_flag = cop_chancellery_window_open
+\tclr_country_flag = cop_groups_window_open
+\tclr_country_flag = eu_diplo_window_open
+\tclr_country_flag = cop_settings_window_open
+\tset_variable = { cop_chancellery_btn_frame = 1 }
+\tset_variable = { cop_groups_btn_frame = 1 }
+\tset_variable = { eu_treaty_btn_frame = 1 }
+\tset_variable = { cop_settings_btn_frame = 1 }
 }
 """,
         encoding="utf-8",
@@ -1264,11 +1331,11 @@ def _write_eu_gui_and_scripted_gui(mod_dir: Path) -> None:
     (ui_dir / "zz_eu_diplomacy.gui").write_text(
         """guiTypes = {
 
-\t# 0. Persistent Topbar Concert of Powers Toolbar Buttons (4 x 55x41 directly right of officer_corp_button)
+\t# 0. Persistent Topbar Concert of Powers Chancellery Button (55x41 directly right of officer_corp_button)
 \tcontainerWindowType = {
 \t\tname = "eu_diplo_topbar_window"
 \t\tposition = { x = 680 y = 36 }
-\t\tsize = { width = 220 height = 41 }
+\t\tsize = { width = 55 height = 41 }
 
 \t\tbuttonType = {
 \t\t\tname = "cop_topbar_chancellery_btn"
@@ -1278,421 +1345,23 @@ def _write_eu_gui_and_scripted_gui(mod_dir: Path) -> None:
 \t\t\tclicksound = click_ok
 \t\t\toversound = ui_menu_over
 \t\t}
-
-\t\tbuttonType = {
-\t\t\tname = "cop_topbar_groups_btn"
-\t\t\tposition = { x = 55 y = 0 }
-\t\t\tquadTextureSprite = "GFX_cop_topbar_groups"
-\t\t\tpdx_tooltip = "COP_TOPBAR_GROUPS_TT"
-\t\t\tclicksound = click_ok
-\t\t\toversound = ui_menu_over
-\t\t}
-
-\t\tbuttonType = {
-\t\t\tname = "cop_topbar_treaty_btn"
-\t\t\tposition = { x = 110 y = 0 }
-\t\t\tquadTextureSprite = "GFX_cop_topbar_treaty"
-\t\t\tpdx_tooltip = "COP_TOPBAR_TREATY_TT"
-\t\t\tclicksound = click_ok
-\t\t\toversound = ui_menu_over
-\t\t}
-
-\t\tbuttonType = {
-\t\t\tname = "cop_topbar_settings_btn"
-\t\t\tposition = { x = 165 y = 0 }
-\t\t\tquadTextureSprite = "GFX_cop_topbar_settings"
-\t\t\tpdx_tooltip = "COP_TOPBAR_SETTINGS_TT"
-\t\t\tclicksound = click_ok
-\t\t\toversound = ui_menu_over
-\t\t}
 \t}
 
-\t# 1. Button embedded inside foreign diplomacy panel
+\t# 1. Button embedded inside foreign diplomacy panel (left of National Spirits strip)
 \tcontainerWindowType = {
 \t\tname = "eu_diplo_country_btn_window"
-\t\tposition = { x = 274 y = 315 }
-\t\tsize = { width = 262 height = 38 }
+\t\tposition = { x = 16 y = 314 }
+\t\tsize = { width = 148 height = 36 }
 
 \t\tbuttonType = {
 \t\t\tname = "eu_open_from_country_btn"
 \t\t\tposition = { x = 0 y = 0 }
-\t\t\tquadTextureSprite = "GFX_button_261x34"
+\t\t\tquadTextureSprite = "GFX_button_148x34"
 \t\t\tbuttonFont = "hoi_16mbs"
 \t\t\tbuttonText = "EU_DIPLO_OPEN_BTN"
 \t\t\tpdx_tooltip = "EU_DIPLO_OPEN_BTN_TT"
 \t\t\tclicksound = click_ok
-\t\t}
-\t}
-
-\t# 2. Floating state picker bar on selected map state
-\tcontainerWindowType = {
-\t\tname = "eu_diplo_state_bar_window"
-\t\tposition = { x = 6 y = -700 }
-\t\torientation = lower_left
-\t\tsize = { width = 424 height = 44 }
-
-\t\tbackground = {
-\t\t\tname = "Background"
-\t\t\tquadTextureSprite = "GFX_tiled_window_thin_border2"
-\t\t}
-
-\t\ticonType = {
-\t\t\tname = "eu_state_bar_icon"
-\t\t\tspriteType = "GFX_eu_diplo_icon"
-\t\t\tposition = { x = 6 y = 3 }
-\t\t}
-
-\t\tbuttonType = {
-\t\t\tname = "eu_toggle_offer_state_btn"
-\t\t\tposition = { x = 52 y = 5 }
-\t\t\tquadTextureSprite = "GFX_button_221x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_STATE_TOGGLE_OFFER"
-\t\t\tclicksound = click_default
-\t\t}
-
-\t\tbuttonType = {
-\t\t\tname = "eu_toggle_demand_state_btn"
-\t\t\tposition = { x = 52 y = 5 }
-\t\t\tquadTextureSprite = "GFX_button_221x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_STATE_TOGGLE_DEMAND"
-\t\t\tclicksound = click_default
-\t\t}
-
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_state_bar_status_text"
-\t\t\tposition = { x = 280 y = 12 }
-\t\t\tfont = "hoi_16mbs"
-\t\t\ttext = "EU_STATE_BAR_STATUS"
-\t\t\tformat = left
-\t\t\tmaxWidth = 136
-\t\t\tmaxHeight = 22
-\t\t}
-\t}
-
-\t# 3. Movable Bilateral State Treaty & KI-API Dialog Window
-\tcontainerWindowType = {
-\t\tname = "eu_diplo_main_window"
-\t\tposition = { x = 560 y = 90 }
-\t\tsize = { width = 640 height = 720 }
-\t\tmoveable = yes
-\t\tclipping = no
-
-\t\tbackground = {
-\t\t\tname = "Background"
-\t\t\tquadTextureSprite = "GFX_tiled_window_1b_border"
-\t\t}
-
-\t\ticonType = {
-\t\t\tname = "eu_header_seal"
-\t\t\tspriteType = "GFX_eu_diplo_icon"
-\t\t\tposition = { x = 14 y = 12 }
-\t\t}
-
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_title_text"
-\t\t\tposition = { x = 60 y = 18 }
-\t\t\tfont = "hoi_20b"
-\t\t\ttext = "EU_DIPLO_WIN_TITLE"
-\t\t\tformat = left
-\t\t\tmaxWidth = 520
-\t\t\tmaxHeight = 28
-\t\t}
-
-\t\tbuttonType = {
-\t\t\tname = "eu_close_btn"
-\t\t\tposition = { x = 598 y = 12 }
-\t\t\tquadTextureSprite = "GFX_closebutton"
-\t\t\tclicksound = click_close
-\t\t}
-
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_partner_info_text"
-\t\t\tposition = { x = 20 y = 54 }
-\t\t\tfont = "hoi_16mbs"
-\t\t\ttext = "EU_DIPLO_PARTNER_SUBTITLE"
-\t\t\tformat = left
-\t\t\tmaxWidth = 595
-\t\t\tmaxHeight = 24
-\t\t}
-
-\t\t# === LEFT COLUMN: OFFER ===
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_offer_col_hdr"
-\t\t\tposition = { x = 20 y = 86 }
-\t\t\tfont = "hoi_18mbs"
-\t\t\ttext = "EU_DIPLO_OFFER_HDR"
-\t\t\tformat = left
-\t\t\tmaxWidth = 285
-\t\t\tmaxHeight = 24
-\t\t}
-
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_offer_states_text"
-\t\t\tposition = { x = 20 y = 116 }
-\t\t\tfont = "hoi_16mbs"
-\t\t\ttext = "EU_DIPLO_OFFER_STATES_LBL"
-\t\t\tformat = left
-\t\t\tmaxWidth = 200
-\t\t\tmaxHeight = 24
-\t\t}
-\t\tbuttonType = {
-\t\t\tname = "eu_clear_offer_states_btn"
-\t\t\tposition = { x = 212 y = 110 }
-\t\t\tquadTextureSprite = "GFX_button_94x31"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_BTN_CLEAR"
-\t\t}
-
-\t\t# Offer Civs (1y)
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_offer_civs_lbl"
-\t\t\tposition = { x = 20 y = 152 }
-\t\t\tfont = "hoi_16mbs"
-\t\t\ttext = "EU_OFFER_CIVS_LBL"
-\t\t\tformat = left
-\t\t\tmaxWidth = 210
-\t\t\tmaxHeight = 24
-\t\t}
-\t\tbuttonType = { name = "eu_offer_civs_sub" position = { x = 232 y = 148 } quadTextureSprite = "GFX_subtract_one" }
-\t\tbuttonType = { name = "eu_offer_civs_add" position = { x = 266 y = 148 } quadTextureSprite = "GFX_add_one" }
-
-\t\t# Offer Inf Equipment (thousands)
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_offer_inf_lbl"
-\t\t\tposition = { x = 20 y = 188 }
-\t\t\tfont = "hoi_16mbs"
-\t\t\ttext = "EU_OFFER_INF_LBL"
-\t\t\tformat = left
-\t\t\tmaxWidth = 210
-\t\t\tmaxHeight = 24
-\t\t}
-\t\tbuttonType = { name = "eu_offer_inf_sub" position = { x = 232 y = 184 } quadTextureSprite = "GFX_subtract_one" }
-\t\tbuttonType = { name = "eu_offer_inf_add" position = { x = 266 y = 184 } quadTextureSprite = "GFX_add_one" }
-
-\t\t# Offer Support Equipment
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_offer_sup_lbl"
-\t\t\tposition = { x = 20 y = 224 }
-\t\t\tfont = "hoi_16mbs"
-\t\t\ttext = "EU_OFFER_SUP_LBL"
-\t\t\tformat = left
-\t\t\tmaxWidth = 210
-\t\t\tmaxHeight = 24
-\t\t}
-\t\tbuttonType = { name = "eu_offer_sup_sub" position = { x = 232 y = 220 } quadTextureSprite = "GFX_subtract_one" }
-\t\tbuttonType = { name = "eu_offer_sup_add" position = { x = 266 y = 220 } quadTextureSprite = "GFX_add_one" }
-
-\t\t# Offer Fuel (10k steps)
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_offer_fuel_lbl"
-\t\t\tposition = { x = 20 y = 260 }
-\t\t\tfont = "hoi_16mbs"
-\t\t\ttext = "EU_OFFER_FUEL_LBL"
-\t\t\tformat = left
-\t\t\tmaxWidth = 210
-\t\t\tmaxHeight = 24
-\t\t}
-\t\tbuttonType = { name = "eu_offer_fuel_sub" position = { x = 232 y = 256 } quadTextureSprite = "GFX_subtract_one" }
-\t\tbuttonType = { name = "eu_offer_fuel_add" position = { x = 266 y = 256 } quadTextureSprite = "GFX_add_one" }
-
-\t\t# Offer Political Power
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_offer_pp_lbl"
-\t\t\tposition = { x = 20 y = 296 }
-\t\t\tfont = "hoi_16mbs"
-\t\t\ttext = "EU_OFFER_PP_LBL"
-\t\t\tformat = left
-\t\t\tmaxWidth = 210
-\t\t\tmaxHeight = 24
-\t\t}
-\t\tbuttonType = { name = "eu_offer_pp_sub" position = { x = 232 y = 292 } quadTextureSprite = "GFX_subtract_one" }
-\t\tbuttonType = { name = "eu_offer_pp_add" position = { x = 266 y = 292 } quadTextureSprite = "GFX_add_one" }
-
-\t\t# Offer Resource Rights toggle
-\t\tbuttonType = {
-\t\t\tname = "eu_offer_res_btn"
-\t\t\tposition = { x = 20 y = 334 }
-\t\t\tquadTextureSprite = "GFX_button_261x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_OFFER_RES_BTN"
-\t\t}
-
-\t\t# Help tip for selecting states on map
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_map_pick_hint"
-\t\t\tposition = { x = 20 y = 384 }
-\t\t\tfont = "hoi_16mbs"
-\t\t\ttext = "EU_MAP_PICK_HINT"
-\t\t\tformat = left
-\t\t\tmaxWidth = 285
-\t\t\tmaxHeight = 110
-\t\t}
-
-\t\t# === RIGHT COLUMN: DEMAND ===
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_demand_col_hdr"
-\t\t\tposition = { x = 330 y = 86 }
-\t\t\tfont = "hoi_18mbs"
-\t\t\ttext = "EU_DIPLO_DEMAND_HDR"
-\t\t\tformat = left
-\t\t\tmaxWidth = 290
-\t\t\tmaxHeight = 24
-\t\t}
-
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_demand_states_text"
-\t\t\tposition = { x = 330 y = 116 }
-\t\t\tfont = "hoi_16mbs"
-\t\t\ttext = "EU_DIPLO_DEMAND_STATES_LBL"
-\t\t\tformat = left
-\t\t\tmaxWidth = 185
-\t\t\tmaxHeight = 24
-\t\t}
-\t\tbuttonType = {
-\t\t\tname = "eu_clear_demand_states_btn"
-\t\t\tposition = { x = 520 y = 110 }
-\t\t\tquadTextureSprite = "GFX_button_94x31"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_BTN_CLEAR"
-\t\t}
-
-\t\tbuttonType = {
-\t\t\tname = "eu_auto_claims_btn"
-\t\t\tposition = { x = 330 y = 148 }
-\t\t\tquadTextureSprite = "GFX_button_261x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_BTN_AUTO_CLAIMS"
-\t\t}
-
-\t\t# Demand Civs (1y)
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_demand_civs_lbl"
-\t\t\tposition = { x = 330 y = 194 }
-\t\t\tfont = "hoi_16mbs"
-\t\t\ttext = "EU_DEMAND_CIVS_LBL"
-\t\t\tformat = left
-\t\t\tmaxWidth = 210
-\t\t\tmaxHeight = 24
-\t\t}
-\t\tbuttonType = { name = "eu_demand_civs_sub" position = { x = 542 y = 190 } quadTextureSprite = "GFX_subtract_one" }
-\t\tbuttonType = { name = "eu_demand_civs_add" position = { x = 576 y = 190 } quadTextureSprite = "GFX_add_one" }
-
-\t\t# Demand Resource Rights
-\t\tbuttonType = {
-\t\t\tname = "eu_demand_res_btn"
-\t\t\tposition = { x = 330 y = 230 }
-\t\t\tquadTextureSprite = "GFX_button_261x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_DEMAND_RES_BTN"
-\t\t}
-
-\t\t# Clauses
-\t\tbuttonType = {
-\t\t\tname = "eu_clause_nap_btn"
-\t\t\tposition = { x = 330 y = 272 }
-\t\t\tquadTextureSprite = "GFX_button_261x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_CLAUSE_NAP_BTN"
-\t\t}
-\t\tbuttonType = {
-\t\t\tname = "eu_clause_acc_btn"
-\t\t\tposition = { x = 330 y = 310 }
-\t\t\tquadTextureSprite = "GFX_button_261x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_CLAUSE_ACC_BTN"
-\t\t}
-\t\tbuttonType = {
-\t\t\tname = "eu_clause_fac_btn"
-\t\t\tposition = { x = 330 y = 348 }
-\t\t\tquadTextureSprite = "GFX_button_261x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_CLAUSE_FAC_BTN"
-\t\t}
-\t\tbuttonType = {
-\t\t\tname = "eu_clause_war_btn"
-\t\t\tposition = { x = 330 y = 386 }
-\t\t\tquadTextureSprite = "GFX_button_261x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_CLAUSE_WAR_BTN"
-\t\t}
-\t\tbuttonType = {
-\t\t\tname = "eu_clause_wp_btn"
-\t\t\tposition = { x = 330 y = 424 }
-\t\t\tquadTextureSprite = "GFX_button_261x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_CLAUSE_WP_BTN"
-\t\t}
-\t\tbuttonType = {
-\t\t\tname = "eu_clause_pup_btn"
-\t\t\tposition = { x = 330 y = 462 }
-\t\t\tquadTextureSprite = "GFX_button_261x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_CLAUSE_PUP_BTN"
-\t\t}
-\t\tbuttonType = {
-\t\t\tname = "eu_clause_guar_btn"
-\t\t\tposition = { x = 330 y = 500 }
-\t\t\tquadTextureSprite = "GFX_button_261x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_CLAUSE_GUAR_BTN"
-\t\t}
-\t\tbuttonType = {
-\t\t\tname = "eu_clause_annex_btn"
-\t\t\tposition = { x = 330 y = 538 }
-\t\t\tquadTextureSprite = "GFX_button_261x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_CLAUSE_ANNEX_BTN"
-\t\t}
-
-\t\t# === ACCEPTANCE & EXECUTION FOOTER ===
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_score_summary_text"
-\t\t\tposition = { x = 20 y = 588 }
-\t\t\tfont = "hoi_18mbs"
-\t\t\ttext = "EU_SCORE_SUMMARY"
-\t\t\tformat = center
-\t\t\tmaxWidth = 600
-\t\t\tmaxHeight = 32
-\t\t}
-
-\t\tbuttonType = {
-\t\t\tname = "eu_reset_all_btn"
-\t\t\tposition = { x = 20 y = 634 }
-\t\t\tquadTextureSprite = "GFX_button_148x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_BTN_RESET"
-\t\t}
-
-\t\tbuttonType = {
-\t\t\tname = "eu_sign_treaty_btn"
-\t\t\tposition = { x = 178 y = 634 }
-\t\t\tquadTextureSprite = "GFX_button_221x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_BTN_SIGN_TREATY"
-\t\t\tpdx_tooltip = "EU_BTN_SIGN_TREATY_TT"
-\t\t\tclicksound = click_ok
-\t\t}
-
-\t\tbuttonType = {
-\t\t\tname = "eu_open_ai_chat_btn"
-\t\t\tposition = { x = 408 y = 634 }
-\t\t\tquadTextureSprite = "GFX_button_221x34"
-\t\t\tbuttonFont = "hoi_16mbs"
-\t\t\tbuttonText = "EU_BTN_AI_CHAT"
-\t\t\tpdx_tooltip = "EU_BTN_AI_CHAT_TT"
-\t\t\tclicksound = click_ok
-\t\t}
-
-\t\tinstantTextBoxType = {
-\t\t\tname = "eu_footer_note"
-\t\t\tposition = { x = 20 y = 678 }
-\t\t\tfont = "hoi_16mbs"
-\t\t\ttext = "EU_FOOTER_NOTE"
-\t\t\tformat = center
-\t\t\tmaxWidth = 600
-\t\t\tmaxHeight = 28
+\t\t\toversound = ui_menu_over
 \t\t}
 \t}
 }
@@ -1719,7 +1388,6 @@ def _write_eu_gui_and_scripted_gui(mod_dir: Path) -> None:
 \t\teffects = {
 \t\t\tcop_topbar_chancellery_btn_click = {
 \t\t\t\tset_variable = { cop_unread_count = 0 }
-\t\t\t\tcop_log_world_tick = yes
 \t\t\t\tlog = "<<COP_UI_TOGGLE>>|player=[ROOT.GetTag]|date=[GetDateText]"
 \t\t\t}
 \t\t\tcop_topbar_chancellery_btn_right_click = {
@@ -1733,40 +1401,6 @@ def _write_eu_gui_and_scripted_gui(mod_dir: Path) -> None:
 \t\t\t\t\tlog = "<<AI_DIPLO_OPEN>>|date=[GetDateText]|player=[ROOT.GetTag]|partner=ITA|opinion=0|war=0|p_ic=[?ROOT.num_of_factories|0]|t_ic=[?ITA.num_of_factories|0]|t_divs=[?ITA.num_divisions|0]|score=0"
 \t\t\t\t\tlog = "<<COP_OPEN_CHAT>>|player=[ROOT.GetTag]|partner=ITA|date=[GetDateText]"
 \t\t\t\t}
-\t\t\t}
-\t\t\tcop_topbar_groups_btn_click = {
-\t\t\t\tset_variable = { cop_unread_count = 0 }
-\t\t\t\tcop_log_world_tick = yes
-\t\t\t\tlog = "<<COP_OPEN_GROUPS>>|player=[ROOT.GetTag]|date=[GetDateText]"
-\t\t\t}
-\t\t\tcop_topbar_treaty_btn_click = {
-\t\t\t\tif = {
-\t\t\t\t\tlimit = { NOT = { has_variable = eu_diplo_partner } }
-\t\t\t\t\trandom_other_country = { limit = { is_major = yes } PREV = { set_variable = { eu_diplo_partner = PREV } } }
-\t\t\t\t\teu_init_or_reset_deal = yes
-\t\t\t\t}
-\t\t\t\tif = {
-\t\t\t\t\tlimit = { has_country_flag = eu_diplo_window_open }
-\t\t\t\t\tclr_country_flag = eu_diplo_window_open
-\t\t\t\t}
-\t\t\t\telse = {
-\t\t\t\t\tset_country_flag = eu_diplo_window_open
-\t\t\t\t\teu_recalc_deal_score = yes
-\t\t\t\t}
-\t\t\t}
-\t\t\tcop_topbar_treaty_btn_right_click = {
-\t\t\t\tif = {
-\t\t\t\t\tlimit = {
-\t\t\t\t\t\tNOT = { has_global_flag = cop_bridge_only }
-\t\t\t\t\t\tNOT = { has_country_flag = cop_manual_dispatch_cd }
-\t\t\t\t\t}
-\t\t\t\t\tset_country_flag = { flag = cop_manual_dispatch_cd days = 15 value = 1 }
-\t\t\t\t\tcop_trigger_standalone_offer = yes
-\t\t\t\t}
-\t\t\t}
-\t\t\tcop_topbar_settings_btn_click = {
-\t\t\t\tcop_log_world_tick = yes
-\t\t\t\tlog = "<<COP_OPEN_SETTINGS>>|player=[ROOT.GetTag]|date=[GetDateText]"
 \t\t\t}
 \t\t}
 \t}
@@ -1795,193 +1429,10 @@ def _write_eu_gui_and_scripted_gui(mod_dir: Path) -> None:
 \t\t\teu_open_from_country_btn_right_click = {
 \t\t\t\tROOT = {
 \t\t\t\t\tset_variable = { eu_diplo_partner = PREV }
-\t\t\t\t\tset_country_flag = eu_diplo_window_open
 \t\t\t\t\teu_init_or_reset_deal = yes
+\t\t\t\t\tcop_log_world_tick = yes
 \t\t\t\t\teu_log_ai_snapshot = yes
 \t\t\t\t}
-\t\t\t}
-\t\t}
-\t}
-
-\teu_diplo_state_bar_gui = {
-\t\tcontext_type = selected_state_context
-\t\twindow_name = "eu_diplo_state_bar_window"
-
-\t\tvisible = {
-\t\t\tROOT = {
-\t\t\t\tis_ai = no
-\t\t\t\tOR = {
-\t\t\t\t\thas_country_flag = eu_diplo_window_open
-\t\t\t\t\thas_country_flag = cop_map_picker_open
-\t\t\t\t}
-\t\t\t}
-\t\t}
-
-\t\tai_enabled = { always = no }
-
-\t\ttriggers = {
-\t\t\teu_toggle_offer_state_btn_visible = {
-\t\t\t\tOR = {
-\t\t\t\t\tis_owned_by = ROOT
-\t\t\t\t\towner = { is_subject_of = ROOT }
-\t\t\t\t}
-\t\t\t}
-\t\t\teu_toggle_demand_state_btn_visible = {
-\t\t\t\tNOT = { is_owned_by = ROOT }
-\t\t\t\tNOT = { owner = { is_subject_of = ROOT } }
-\t\t\t}
-\t\t}
-
-\t\teffects = {
-\t\t\teu_toggle_offer_state_btn_click = {
-\t\t\t\tset_temp_variable = { t_own = owner }
-\t\t\t\tif = {
-\t\t\t\t\tlimit = { is_in_array = { array = ROOT.eu_offer_states value = THIS } }
-\t\t\t\t\tremove_from_array = { array = ROOT.eu_offer_states value = THIS }
-\t\t\t\t\tlog = "<<COP_MAP_STATE>>|side=offer|mode=rem|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
-\t\t\t\t}
-\t\t\t\telse = {
-\t\t\t\t\tadd_to_array = { ROOT.eu_offer_states = THIS }
-\t\t\t\t\tlog = "<<COP_MAP_STATE>>|side=offer|mode=add|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
-\t\t\t\t}
-\t\t\t\tROOT = { eu_recalc_deal_score = yes }
-\t\t\t}
-\t\t\teu_toggle_demand_state_btn_click = {
-\t\t\t\tset_temp_variable = { t_own = owner }
-\t\t\t\tif = {
-\t\t\t\t\tlimit = { is_in_array = { array = ROOT.eu_demand_states value = THIS } }
-\t\t\t\t\tremove_from_array = { array = ROOT.eu_demand_states value = THIS }
-\t\t\t\t\tlog = "<<COP_MAP_STATE>>|side=demand|mode=rem|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
-\t\t\t\t}
-\t\t\t\telse = {
-\t\t\t\t\tadd_to_array = { ROOT.eu_demand_states = THIS }
-\t\t\t\t\tlog = "<<COP_MAP_STATE>>|side=demand|mode=add|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
-\t\t\t\t}
-\t\t\t\tROOT = { eu_recalc_deal_score = yes }
-\t\t\t}
-\t\t}
-\t}
-
-\teu_diplo_main_gui = {
-\t\tcontext_type = player_context
-\t\twindow_name = "eu_diplo_main_window"
-
-\t\tvisible = {
-\t\t\tis_ai = no
-\t\t\thas_country_flag = eu_diplo_window_open
-\t\t}
-
-\t\tai_enabled = { always = no }
-
-\t\ttriggers = {
-\t\t\teu_clause_fac_btn_visible = { is_faction_leader = yes }
-\t\t\teu_clause_war_btn_visible = { has_war = yes }
-\t\t\teu_clause_wp_btn_visible = { check_variable = { eu_at_war = 1 } }
-\t\t\teu_sign_treaty_btn_click_enabled = {
-\t\t\t\tcheck_variable = { eu_net_score > -0.01 }
-\t\t\t\tOR = {
-\t\t\t\t\tNOT = { check_variable = { eu_offer_pp_amt > 0 } }
-\t\t\t\t\thas_political_power > eu_offer_pp_amt
-\t\t\t\t}
-\t\t\t\tOR = {
-\t\t\t\t\tNOT = { check_variable = { eu_offer_fuel_10k > 0 } }
-\t\t\t\t\thas_fuel > 0
-\t\t\t\t}
-\t\t\t\tOR = {
-\t\t\t\t\tcheck_variable = { eu_offer_states^num > 0 }
-\t\t\t\t\tcheck_variable = { eu_demand_states^num > 0 }
-\t\t\t\t\tcheck_variable = { eu_offer_civs > 0 }
-\t\t\t\t\tcheck_variable = { eu_demand_civs > 0 }
-\t\t\t\t\tcheck_variable = { eu_offer_res_flag = 1 }
-\t\t\t\t\tcheck_variable = { eu_demand_res_flag = 1 }
-\t\t\t\t\tcheck_variable = { eu_c_nap = 1 }
-\t\t\t\t\tcheck_variable = { eu_c_acc = 1 }
-\t\t\t\t\tcheck_variable = { eu_c_fac = 1 }
-\t\t\t\t\tcheck_variable = { eu_c_war = 1 }
-\t\t\t\t\tcheck_variable = { eu_c_wp = 1 }
-\t\t\t\t\tcheck_variable = { eu_c_pup = 1 }
-\t\t\t\t\tcheck_variable = { eu_c_guar = 1 }
-\t\t\t\t\tcheck_variable = { eu_c_annex = 1 }
-\t\t\t\t}
-\t\t\t}
-\t\t}
-
-\t\teffects = {
-\t\t\teu_close_btn_click = { clr_country_flag = eu_diplo_window_open }
-\t\t\teu_clear_offer_states_btn_click = { clear_array = eu_offer_states eu_recalc_deal_score = yes }
-\t\t\teu_clear_demand_states_btn_click = { clear_array = eu_demand_states eu_recalc_deal_score = yes }
-\t\t\teu_auto_claims_btn_click = { eu_auto_select_claims = yes }
-
-\t\t\teu_offer_civs_sub_click = { subtract_from_variable = { eu_offer_civs = 1 } eu_recalc_deal_score = yes }
-\t\t\teu_offer_civs_add_click = { add_to_variable = { eu_offer_civs = 1 } eu_recalc_deal_score = yes }
-\t\t\teu_offer_inf_sub_click = { subtract_from_variable = { eu_offer_inf_k = 1 } eu_recalc_deal_score = yes }
-\t\t\teu_offer_inf_add_click = { add_to_variable = { eu_offer_inf_k = 1 } eu_recalc_deal_score = yes }
-\t\t\teu_offer_sup_sub_click = { subtract_from_variable = { eu_offer_sup_steps = 1 } eu_recalc_deal_score = yes }
-\t\t\teu_offer_sup_add_click = { add_to_variable = { eu_offer_sup_steps = 1 } eu_recalc_deal_score = yes }
-\t\t\teu_offer_fuel_sub_click = { subtract_from_variable = { eu_offer_fuel_10k = 1 } eu_recalc_deal_score = yes }
-\t\t\teu_offer_fuel_add_click = { add_to_variable = { eu_offer_fuel_10k = 1 } eu_recalc_deal_score = yes }
-\t\t\teu_offer_pp_sub_click = { subtract_from_variable = { eu_offer_pp_25 = 1 } eu_recalc_deal_score = yes }
-\t\t\teu_offer_pp_add_click = { add_to_variable = { eu_offer_pp_25 = 1 } eu_recalc_deal_score = yes }
-
-\t\t\teu_demand_civs_sub_click = { subtract_from_variable = { eu_demand_civs = 1 } eu_recalc_deal_score = yes }
-\t\t\teu_demand_civs_add_click = { add_to_variable = { eu_demand_civs = 1 } eu_recalc_deal_score = yes }
-
-\t\t\teu_offer_res_btn_click = {
-\t\t\t\tif = { limit = { check_variable = { eu_offer_res_flag = 1 } } set_variable = { eu_offer_res_flag = 0 } }
-\t\t\t\telse = { set_variable = { eu_offer_res_flag = 1 } }
-\t\t\t\teu_recalc_deal_score = yes
-\t\t\t}
-\t\t\teu_demand_res_btn_click = {
-\t\t\t\tif = { limit = { check_variable = { eu_demand_res_flag = 1 } } set_variable = { eu_demand_res_flag = 0 } }
-\t\t\t\telse = { set_variable = { eu_demand_res_flag = 1 } }
-\t\t\t\teu_recalc_deal_score = yes
-\t\t\t}
-\t\t\teu_clause_nap_btn_click = {
-\t\t\t\tif = { limit = { check_variable = { eu_c_nap = 1 } } set_variable = { eu_c_nap = 0 } }
-\t\t\t\telse = { set_variable = { eu_c_nap = 1 } }
-\t\t\t\teu_recalc_deal_score = yes
-\t\t\t}
-\t\t\teu_clause_acc_btn_click = {
-\t\t\t\tif = { limit = { check_variable = { eu_c_acc = 1 } } set_variable = { eu_c_acc = 0 } }
-\t\t\t\telse = { set_variable = { eu_c_acc = 1 } }
-\t\t\t\teu_recalc_deal_score = yes
-\t\t\t}
-\t\t\teu_clause_fac_btn_click = {
-\t\t\t\tif = { limit = { check_variable = { eu_c_fac = 1 } } set_variable = { eu_c_fac = 0 } }
-\t\t\t\telse = { set_variable = { eu_c_fac = 1 } }
-\t\t\t\teu_recalc_deal_score = yes
-\t\t\t}
-\t\t\teu_clause_war_btn_click = {
-\t\t\t\tif = { limit = { check_variable = { eu_c_war = 1 } } set_variable = { eu_c_war = 0 } }
-\t\t\t\telse = { set_variable = { eu_c_war = 1 } }
-\t\t\t\teu_recalc_deal_score = yes
-\t\t\t}
-\t\t\teu_clause_wp_btn_click = {
-\t\t\t\tif = { limit = { check_variable = { eu_c_wp = 1 } } set_variable = { eu_c_wp = 0 } }
-\t\t\t\telse = { set_variable = { eu_c_wp = 1 } }
-\t\t\t\teu_recalc_deal_score = yes
-\t\t\t}
-\t\t\teu_clause_pup_btn_click = {
-\t\t\t\tif = { limit = { check_variable = { eu_c_pup = 1 } } set_variable = { eu_c_pup = 0 } }
-\t\t\t\telse = { set_variable = { eu_c_pup = 1 } set_variable = { eu_c_annex = 0 } }
-\t\t\t\teu_recalc_deal_score = yes
-\t\t\t}
-\t\t\teu_clause_guar_btn_click = {
-\t\t\t\tif = { limit = { check_variable = { eu_c_guar = 1 } } set_variable = { eu_c_guar = 0 } }
-\t\t\t\telse = { set_variable = { eu_c_guar = 1 } }
-\t\t\t\teu_recalc_deal_score = yes
-\t\t\t}
-\t\t\teu_clause_annex_btn_click = {
-\t\t\t\tif = { limit = { check_variable = { eu_c_annex = 1 } } set_variable = { eu_c_annex = 0 } }
-\t\t\t\telse = { set_variable = { eu_c_annex = 1 } set_variable = { eu_c_pup = 0 } }
-\t\t\t\teu_recalc_deal_score = yes
-\t\t\t}
-\t\t\teu_reset_all_btn_click = { eu_init_or_reset_deal = yes }
-\t\t\teu_sign_treaty_btn_click = { eu_execute_current_deal = yes }
-\t\t\teu_open_ai_chat_btn_click = {
-\t\t\t\tclr_country_flag = eu_diplo_window_open
-\t\t\t\tcop_log_world_tick = yes
-\t\t\t\teu_log_ai_snapshot = yes
 \t\t\t}
 \t\t}
 \t}
@@ -2066,26 +1517,42 @@ defined_text = {
 \ttext = { trigger = { is_in_array = { array = ROOT.eu_demand_states value = THIS } } localization_key = EU_STATE_IN_DEMAND }
 \ttext = { localization_key = EU_STATE_ADD_DEMAND }
 }
+
+defined_text = {
+\tname = GetEuMapPickerStatus
+\ttext = { trigger = { has_country_flag = cop_map_picker_open } localization_key = EU_TXT_ACTIVE }
+\ttext = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
+\tname = GetCopStandaloneStatus
+\ttext = { trigger = { has_global_flag = cop_bridge_only } localization_key = EU_TXT_INACTIVE }
+\ttext = { localization_key = EU_TXT_ACTIVE }
+}
 """,
         encoding="utf-8",
     )
 
     loc_de = {
-        "COP_TOPBAR_CHANCELLERY_TT": "§YKonzert der Mächte: Staatskanzlei§!\\nLinksklick: Öffnet die Live-KI-Staatskanzlei (1:1-Gespräche von Staatsoberhaupt zu Staatsoberhaupt).\\nRechtsklick: Öffnet direkt den Chat mit dem zuletzt ausgewählten Partner.",
-        "COP_TOPBAR_GROUPS_TT": "§YDiplomatische Gruppen & Konferenzen§!\\nÖffnet eigene Konferenzgruppen, um mit mehreren Staatsoberhäuptern gleichzeitig zu verhandeln.",
+        "COP_TOPBAR_CHANCELLERY_TT": "§YKonzert der Mächte: Staatskanzlei§!\\nLinksklick: Öffnet bzw. schließt die Staatskanzlei als linkes Seitenmenü (Chat, Gruppen, Direktiven, Verträge & KI-Setup).\\nRechtsklick: Öffnet direkt das Gespräch mit dem zuletzt gewählten Partner.",
+        "COP_TOPBAR_GROUPS_TT": "§YDiplomatische Gruppen & Konferenzen§!\\nLinksklick: Öffnet den Gruppen- & Konferenzen-Tab direkt im Overlay.\\nRechtsklick: Öffnet die native In-Game-Konferenzübersicht.",
         "COP_TOPBAR_TREATY_TT": "§YBilaterales Vertragsfenster§!\\nLinksklick: Öffnet das native In-Game-Vertragsfenster für Gebiete, Annexion, Marionetten, Pakte und Lieferungen.\\nRechtsklick: Empfängt sofort eine In-Game-Sondierung aus dem Ausland (15 Tage Abklingzeit).",
-        "COP_TOPBAR_SETTINGS_TT": "§YKI-Verbindung & Einstellungen§!\\nÖffnet den Einstellungs-Tab für API-Schlüssel, Modelle ($0-Schutz), Pfade und Benachrichtigungen.",
-        "EU_DIPLO_OPEN_BTN": "Staatskanzlei & KI-Chat",
-        "EU_DIPLO_OPEN_BTN_TT": "Linksklick: Öffnet direkt im Spiel den diplomatischen Chat mit diesem Staatsoberhaupt. Rechtsklick: Öffnet das native Staatsvertragsfenster.",
+        "COP_TOPBAR_SETTINGS_TT": "§YKI-Verbindung & Einstellungen§!\\nLinksklick: Öffnet den Einstellungs-Tab im Overlay (API-Schlüssel, Modelle, $0-Schutz, Pfade).\\nRechtsklick: Öffnet die nativen In-Game-Schalter (Sondierungen & Gebietsleiste).",
+        "EU_DIPLO_OPEN_BTN": "KI-Staatskanzlei",
+        "EU_DIPLO_OPEN_BTN_TT": "Linksklick: Öffnet direkt im Spiel den diplomatischen Chat mit diesem Staatsoberhaupt.\\nRechtsklick: Öffnet das native Staatsvertragsfenster.",
         "EU_STATE_TOGGLE_OFFER": "[GetEuStateOfferLabel]",
         "EU_STATE_TOGGLE_DEMAND": "[GetEuStateDemandLabel]",
+        "EU_STATE_TOGGLE_OFFER_TT": "Fügt diesen Bundesstaat bzw. dieses Gebiet unserem Vertragsangebot hinzu oder entfernt es daraus.",
+        "EU_STATE_TOGGLE_DEMAND_TT": "Fügt dieses Gebiet unserer Vertragsforderung hinzu oder entfernt es daraus.",
         "EU_STATE_ADD_OFFER": "+ Gebiet anbieten",
         "EU_STATE_IN_OFFER": "✓ Im Angebot",
         "EU_STATE_ADD_DEMAND": "+ Gebiet fordern",
         "EU_STATE_IN_DEMAND": "✓ Gefordert",
         "EU_STATE_BAR_STATUS": "Angebot: §Y[?ROOT.eu_offer_states^num|0]§! | Ford.: §Y[?ROOT.eu_demand_states^num|0]§!",
         "EU_DIPLO_WIN_TITLE": "Staatsvertrag: [ROOT.GetName] — [?eu_diplo_partner.GetName]",
-        "EU_DIPLO_PARTNER_SUBTITLE": "Meinung: §Y[?eu_partner_opinion|0]§!  |  Fabriken: §Y[?eu_diplo_partner.num_of_factories|0]§!  |  Divisionen: §Y[?eu_diplo_partner.num_divisions|0]§!",
+        "EU_DIPLO_PARTNER_SUBTITLE": "Staatsoberhaupt: §Y[?eu_diplo_partner.GetLeader]§!  |  Meinung: §Y[?eu_partner_opinion|0]§!\\nFabriken: §Y[?eu_partner_factories|0]§!  |  Divisionen: §Y[?eu_partner_divs|0]§!",
+        "EU_MAP_PICKER_BTN": "Gebietsleiste [GetEuMapPickerStatus]",
+        "EU_MAP_PICKER_BTN_TT": "Blendet die Gebietsauswahl-Leiste über der Provinzkarte auch außerhalb dieses Vertragsfensters ein oder aus.",
         "EU_DIPLO_OFFER_HDR": "§GUnser Angebot (Was wir geben)§!",
         "EU_DIPLO_DEMAND_HDR": "§YUnsere Forderung (Was wir verlangen)§!",
         "EU_DIPLO_OFFER_STATES_LBL": "Gebiete im Angebot: §Y[?eu_offer_states^num|0]§!",
@@ -2098,8 +1565,8 @@ defined_text = {
         "EU_OFFER_SUP_LBL": "Zusatzausrüstung: §Y[?eu_offer_sup_amt|0]§!",
         "EU_OFFER_FUEL_LBL": "Treibstoff (Tsd.): §Y[?eu_offer_fuel_amt|0]k§!",
         "EU_OFFER_PP_LBL": "Politische Macht: §Y[?eu_offer_pp_amt|0]§!",
-        "EU_TXT_ACTIVE": "§G[AN]§!",
-        "EU_TXT_INACTIVE": "§R[AUS]§!",
+        "EU_TXT_ACTIVE": "§G(AN)§!",
+        "EU_TXT_INACTIVE": "§R(AUS)§!",
         "EU_OFFER_RES_BTN": "Rohstoffrechte gewähren [GetEuOfferResStatus]",
         "EU_DEMAND_RES_BTN": "Rohstoffrechte fordern [GetEuDemandResStatus]",
         "EU_CLAUSE_NAP_BTN": "Nichtangriffspakt [GetEuNapStatus]",
@@ -2118,6 +1585,25 @@ defined_text = {
         "EU_BTN_AI_CHAT": "In der KI-Staatskanzlei verhandeln",
         "EU_BTN_AI_CHAT_TT": "Öffnet direkt im Spiel die KI-Staatskanzlei mit diesem Vertragsentwurf, Postfach, Gruppen und API-Einstellungen.",
         "EU_FOOTER_NOTE": "Nutze die Knöpfe oben in der Leiste für Staatskanzlei, Gruppen, Staatsvertrag oder KI-Einstellungen.",
+        "COP_CHANCELLERY_WIN_TITLE": "Staatskanzlei: [ROOT.GetName]",
+        "COP_CHANCELLERY_PARTNER_INFO": "Staatsoberhaupt ([?eu_diplo_partner.GetName]): §Y[?eu_diplo_partner.GetLeader]§!\\nMeinung: §Y[?eu_partner_opinion|0]§!  |  Fabriken: §Y[?eu_partner_factories|0]§!  |  Div.: §Y[?eu_partner_divs|0]§!",
+        "COP_CHANCELLERY_BODY": "§YDiplomatische KI-Staatskanzlei (Staatsoberhaupt zu Staatsoberhaupt)§!\\n\\nUnser Staatsoberhaupt §Y[ROOT.GetLeader]§! führt bilaterale Depeschen und Rollenspiel-Verhandlungen direkt über die externe KI-Brücke. Für das Live-Chat-Fenster muss Start_Concert_Linux_Mac.sh (mit installiertem PySide6) gestartet sein.\\n\\nDirekt im Spiel kannst du hier sofort das native Staatsvertragsfenster öffnen oder eine diplomatische Sondierung auslösen.",
+        "COP_CHANCELLERY_OPEN_TREATY": "Staatsvertrag öffnen",
+        "COP_CHANCELLERY_OPEN_TREATY_TT": "Wechselt direkt zum nativen In-Game-Staatsvertragsfenster für Gebietsabtretungen, Annexion, Marionetten und Pakte.",
+        "COP_CHANCELLERY_DISPATCH": "Sondierung anfordern",
+        "COP_CHANCELLERY_DISPATCH_TT": "Empfängt sofort eine In-Game-Depesche aus dem Ausland (15 Tage Abklingzeit; erfordert aktive In-Game-Sondierungen).",
+        "COP_CHANCELLERY_SIGNAL_BTN": "Live-KI-Overlay anfunken",
+        "COP_CHANCELLERY_SIGNAL_TT": "Sendet das Signal zum Einblenden des externen KI-Staatskanzlei-Overlays an Concert Bridge.",
+        "COP_GROUPS_WIN_TITLE": "Diplomatische Gruppen & Konferenzen",
+        "COP_GROUPS_BODY": "§YMultilaterale Konferenzen & Geheimbündnisse§!\\n\\nIn der externen KI-Staatskanzlei (Start_Concert_Linux_Mac.sh + PySide6) lassen sich beliebige Ländergruppen mit mehreren Staatsoberhäuptern gleichzeitig anlegen — inkl. Tipp-Anzeige, Weltpolitik-Briefing und gemeinsam ratifizierter Gipfelverträge.\\n\\nBis dahin kannst du hier direkt die Gebietsauswahl auf der Karte oder den bilateralen Staatsvertrag aufrufen.",
+        "COP_GROUPS_SIGNAL_BTN": "Gruppen-Overlay öffnen",
+        "COP_GROUPS_SIGNAL_TT": "Sendet das Signal zum Öffnen des Gruppen-Tabs im externen KI-Overlay.",
+        "COP_SETTINGS_WIN_TITLE": "Konzert der Mächte — Einstellungen",
+        "COP_SETTINGS_BODY": "§YSystemstatus & Schnittstelle§!\\n\\n• API-Schlüssel, Modellauswahl ($0-Schutz), Spielpfade und Toast-Benachrichtigungen werden im Einstellungen-Tab der Desktop-Brücke verwaltet (Start_Concert_Linux_Mac.sh, benötigt PySide6).\\n• Unten kannst du die nativen In-Game-Funktionen direkt umschalten:",
+        "COP_SETTINGS_STANDALONE_BTN": "In-Game-Depeschen [GetCopStandaloneStatus]",
+        "COP_SETTINGS_STANDALONE_TT": "Schaltet automatische und manuelle In-Game-Depeschen aus dem Ausland ein oder aus.",
+        "COP_SETTINGS_SIGNAL_BTN": "Brücken-Einstellungen öffnen",
+        "COP_SETTINGS_SIGNAL_TT": "Sendet das Signal zum Öffnen der KI-Einstellungen im externen Overlay.",
         "eu_civ_lease_payment_dm": "Vertragliche Zivilfabrik-Abtretung",
         "eu_diplo_events.1.t": "Staatsvertrag ratifiziert",
         "eu_diplo_events.1.desc": "Die Bevollmächtigten beider Mächte haben die ausgehandelte Vertragsurkunde unterzeichnet. Gebietsübergaben, Rüstungs- und Wirtschaftsklauseln treten mit sofortiger Wirkung in Kraft.",
@@ -2154,21 +1640,25 @@ defined_text = {
     }
 
     loc_en = {
-        "COP_TOPBAR_CHANCELLERY_TT": "§YConcert of Powers: Chancellery§!\\nLeft-click: Toggle the live AI Chancellery overlay (Head-of-State diplomacy).\\nRight-click: Open chat directly with the selected partner.",
-        "COP_TOPBAR_GROUPS_TT": "§YDiplomatic Groups & Conferences§!\\nOpen custom diplomatic groups to negotiate with multiple heads of state simultaneously.",
+        "COP_TOPBAR_CHANCELLERY_TT": "§YConcert of Powers: Chancellery§!\\nLeft-click: Toggle the integrated Chancellery left side-drawer (Chat, Groups, Directives, Treaties & AI Setup).\\nRight-click: Open chat directly with the selected partner.",
+        "COP_TOPBAR_GROUPS_TT": "§YDiplomatic Groups & Conferences§!\\nLeft-click: Open the Groups & Conferences tab directly inside the overlay.\\nRight-click: Open the native in-game Groups overview.",
         "COP_TOPBAR_TREATY_TT": "§YBilateral State Treaty Window§!\\nLeft-click: Toggle the native in-game treaty table (states, annexation, puppeting, pacts, leases).\\nRight-click: Receive an immediate in-game foreign diplomatic initiative (15-day cooldown).",
-        "COP_TOPBAR_SETTINGS_TT": "§YAI Connection & Settings§!\\nOpen API keys, models ($0 guard), paths, and notification preferences.",
-        "EU_DIPLO_OPEN_BTN": "Chancellery & AI Chat",
-        "EU_DIPLO_OPEN_BTN_TT": "Left-click: Open in-game diplomatic chat with this Head of State. Right-click: Open native State Treaty table.",
+        "COP_TOPBAR_SETTINGS_TT": "§YAI Connection & Settings§!\\nLeft-click: Open the Settings tab in the overlay (API keys, models, $0 guard, paths).\\nRight-click: Open the native in-game option toggles.",
+        "EU_DIPLO_OPEN_BTN": "AI Chancellery",
+        "EU_DIPLO_OPEN_BTN_TT": "Left-click: Open in-game diplomatic chat with this Head of State.\\nRight-click: Open native State Treaty table.",
         "EU_STATE_TOGGLE_OFFER": "[GetEuStateOfferLabel]",
         "EU_STATE_TOGGLE_DEMAND": "[GetEuStateDemandLabel]",
+        "EU_STATE_TOGGLE_OFFER_TT": "Adds or removes this state from our territorial treaty offer.",
+        "EU_STATE_TOGGLE_DEMAND_TT": "Adds or removes this state from our territorial treaty demand.",
         "EU_STATE_ADD_OFFER": "+ Offer State",
         "EU_STATE_IN_OFFER": "✓ Offered",
         "EU_STATE_ADD_DEMAND": "+ Demand State",
         "EU_STATE_IN_DEMAND": "✓ Demanded",
         "EU_STATE_BAR_STATUS": "Offer: §Y[?ROOT.eu_offer_states^num|0]§! | Demand: §Y[?ROOT.eu_demand_states^num|0]§!",
         "EU_DIPLO_WIN_TITLE": "State Treaty: [ROOT.GetName] — [?eu_diplo_partner.GetName]",
-        "EU_DIPLO_PARTNER_SUBTITLE": "Opinion: §Y[?eu_partner_opinion|0]§!  |  Factories: §Y[?eu_diplo_partner.num_of_factories|0]§!  |  Divisions: §Y[?eu_diplo_partner.num_divisions|0]§!",
+        "EU_DIPLO_PARTNER_SUBTITLE": "Head of State: §Y[?eu_diplo_partner.GetLeader]§!  |  Opinion: §Y[?eu_partner_opinion|0]§!\\nFactories: §Y[?eu_partner_factories|0]§!  |  Divisions: §Y[?eu_partner_divs|0]§!",
+        "EU_MAP_PICKER_BTN": "State Picker [GetEuMapPickerStatus]",
+        "EU_MAP_PICKER_BTN_TT": "Toggles the docked state-selection bar above the Vanilla state view even when this treaty dialog is closed.",
         "EU_DIPLO_OFFER_HDR": "§GOur Offer (What We Give)§!",
         "EU_DIPLO_DEMAND_HDR": "§YOur Demand (What We Ask)§!",
         "EU_DIPLO_OFFER_STATES_LBL": "Offered States: §Y[?eu_offer_states^num|0]§!",
@@ -2181,8 +1671,8 @@ defined_text = {
         "EU_OFFER_SUP_LBL": "Support Equipment: §Y[?eu_offer_sup_amt|0]§!",
         "EU_OFFER_FUEL_LBL": "Fuel (thousands): §Y[?eu_offer_fuel_amt|0]k§!",
         "EU_OFFER_PP_LBL": "Political Power: §Y[?eu_offer_pp_amt|0]§!",
-        "EU_TXT_ACTIVE": "§G[ON]§!",
-        "EU_TXT_INACTIVE": "§R[OFF]§!",
+        "EU_TXT_ACTIVE": "§G(ON)§!",
+        "EU_TXT_INACTIVE": "§R(OFF)§!",
         "EU_OFFER_RES_BTN": "Grant Resource Rights [GetEuOfferResStatus]",
         "EU_DEMAND_RES_BTN": "Demand Resource Rights [GetEuDemandResStatus]",
         "EU_CLAUSE_NAP_BTN": "Non-Aggression Pact [GetEuNapStatus]",
@@ -2201,6 +1691,25 @@ defined_text = {
         "EU_BTN_AI_CHAT": "Negotiate in AI Chancellery",
         "EU_BTN_AI_CHAT_TT": "Opens the in-game Concert of Powers Chancellery with this treaty draft, inbox, groups, and API configuration.",
         "EU_FOOTER_NOTE": "Use the topbar toolbar buttons for Chancellery, Groups, State Treaty, or AI Settings.",
+        "COP_CHANCELLERY_WIN_TITLE": "Chancellery: [ROOT.GetName]",
+        "COP_CHANCELLERY_PARTNER_INFO": "Head of State ([?eu_diplo_partner.GetName]): §Y[?eu_diplo_partner.GetLeader]§!\\nOpinion: §Y[?eu_partner_opinion|0]§!  |  Fac.: §Y[?eu_partner_factories|0]§!  |  Div.: §Y[?eu_partner_divs|0]§!",
+        "COP_CHANCELLERY_BODY": "§YDiplomatic AI Chancellery (Head-of-State to Head-of-State)§!\\n\\nOur leader §Y[ROOT.GetLeader]§! conducts live role-play dispatches via the external AI bridge. Run Start_Concert_Linux_Mac.sh (with PySide6 installed) for the live chat overlay.\\n\\nDirectly in-game you can open the native State Treaty window or request a foreign dispatch below.",
+        "COP_CHANCELLERY_OPEN_TREATY": "Open State Treaty",
+        "COP_CHANCELLERY_OPEN_TREATY_TT": "Switches to the native in-game bilateral State Treaty window (territory, annexation, puppeting, pacts).",
+        "COP_CHANCELLERY_DISPATCH": "Request Dispatch",
+        "COP_CHANCELLERY_DISPATCH_TT": "Receives an immediate in-game foreign diplomatic initiative (15-day cooldown when enabled).",
+        "COP_CHANCELLERY_SIGNAL_BTN": "Signal AI Bridge Overlay",
+        "COP_CHANCELLERY_SIGNAL_TT": "Sends the show-overlay signal to the running Concert Bridge desktop overlay.",
+        "COP_GROUPS_WIN_TITLE": "Diplomatic Groups & Conferences",
+        "COP_GROUPS_BODY": "§YMultilateral Conferences & Diplomatic Groups§!\\n\\nThe external AI Chancellery (Start_Concert_Linux_Mac.sh + PySide6) lets you create multi-nation groups with live typing indicators and multilateral summit accords.\\n\\nIn-game you can jump straight to the State Treaty table or toggle the map State Picker below.",
+        "COP_GROUPS_SIGNAL_BTN": "Open Groups Overlay",
+        "COP_GROUPS_SIGNAL_TT": "Signals the running Concert Bridge to focus the Groups & Conferences tab.",
+        "COP_SETTINGS_WIN_TITLE": "Concert of Powers — Settings",
+        "COP_SETTINGS_BODY": "§YSystem Status & Bridge Interface§!\\n\\n• API keys, AI model selection ($0 guard), paths, and toast preferences live in the desktop bridge Settings tab (Start_Concert_Linux_Mac.sh, requires PySide6).\\n• Toggle native in-game options directly below:",
+        "COP_SETTINGS_STANDALONE_BTN": "In-Game Dispatches [GetCopStandaloneStatus]",
+        "COP_SETTINGS_STANDALONE_TT": "Enables or disables automatic and manual standalone foreign dispatches in-game.",
+        "COP_SETTINGS_SIGNAL_BTN": "Open Bridge Settings",
+        "COP_SETTINGS_SIGNAL_TT": "Signals the running Concert Bridge to open its Settings tab.",
         "eu_civ_lease_payment_dm": "Treaty Civilian Factory Lease",
         "eu_diplo_events.1.t": "State Treaty Ratified",
         "eu_diplo_events.1.desc": "Plenipotentiaries of both powers have signed the negotiated treaty. Territorial transfers, industrial leases, and diplomatic pacts enter into force immediately.",
@@ -2245,7 +1754,7 @@ defined_text = {
 
 def write_eu_diplomacy_system(mod_dir: Path, game_dir: Path | None = None) -> None:
     """Write all GFX, alerts & frontendmainview patches, dynamic modifiers, events, scripted effects, GUIs, and loc."""
-    _write_eu_gfx(mod_dir)
+    _write_eu_gfx(mod_dir, game_dir)
     _write_patched_alerts_gui(mod_dir, game_dir)
     _write_patched_frontend_main_gui(mod_dir, game_dir)
     _write_eu_dynamic_modifiers_and_events(mod_dir)

@@ -585,7 +585,7 @@ on_actions = {
 						random_other_country = { limit = { is_major = yes } PREV = { set_variable = { eu_diplo_partner = PREV } } }
 						eu_init_or_reset_deal = yes
 					}
-					set_country_flag = cop_map_picker_open
+					set_variable = { cop_chancellery_btn_frame = 1 }
 					set_variable = { cop_unread_count = 0 }
 					cop_log_world_tick = yes
 					log = "<<COP_SESSION_START>>|player=[THIS.GetTag]|date=[GetDateText]"

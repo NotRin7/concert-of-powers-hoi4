@@ -9,7 +9,7 @@ fi
 
 python3 "${SCRIPT_DIR}/bridge/install_mod.py" >/dev/null || true
 
-if command -v systemctl >/dev/null 2>&1 && systemctl --user is-active --quiet hoi4-concert-of-powers.service 2>/dev/null; then
+if [[ "$*" != *--watch* && "$*" != *--restart* ]] && command -v systemctl >/dev/null 2>&1 && systemctl --user is-active --quiet hoi4-concert-of-powers.service 2>/dev/null; then
     printf "SHOW\n" > /tmp/hoi4_concert_of_powers.cmd
     exit 0
 fi

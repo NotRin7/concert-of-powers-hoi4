@@ -195,168 +195,206 @@ TAG_RE = re.compile(r"^[A-Z0-9]{3}$")
 CLAUSEWITZ_QSS = """
 QWidget {
     background-color: transparent;
-    color: #e2dac6;
+    color: #e4e1d6;
     font-family: "Noto Sans", "Liberation Sans", "DejaVu Sans", sans-serif;
     font-size: 12px;
 }
 QLabel {
     background: transparent;
-    color: #e2dac6;
+    color: #e4e1d6;
 }
 QLabel#HeaderTitle {
-    color: #ebd392;
+    color: #e8e5da;
     font-family: "Georgia", "Noto Serif", "Liberation Serif", serif;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: bold;
-    letter-spacing: 0.7px;
+    letter-spacing: 2.6px;
 }
 QLabel#SectionBanner {
-    color: #e8d294;
+    color: #e2dfd3;
     font-family: "Georgia", "Noto Serif", "Liberation Serif", serif;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: bold;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.8px;
 }
 QLabel#PartnerHdr {
-    color: #f0dba0;
+    color: #ede9dc;
     font-family: "Georgia", "Noto Serif", "Liberation Serif", serif;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: bold;
 }
 QLabel#SubHint {
-    color: #b8b09c;
+    color: #aeb3a8;
     font-size: 11px;
 }
+QFrame#SubStatusBar {
+    background-color: #1a1e1c;
+    border: 1px solid #3c423a;
+}
 QTabWidget::pane {
-    border: 1px solid #594b32;
-    background-color: #161a1e;
+    border: 1px solid #444a42;
+    background-color: #1c201e;
     top: -1px;
 }
 QTabBar::tab {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #262c31, stop:1 #191d21);
-    color: #b9b09a;
-    border: 1px solid #473e2d;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #292f2b, stop:1 #1d211f);
+    color: #b4b8ae;
+    border: 1px solid #3f453d;
     border-bottom: none;
-    padding: 6px 14px;
+    padding: 5px 8px;
     margin-right: 2px;
     font-family: "Georgia", "Noto Serif", "Liberation Serif", serif;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: bold;
     letter-spacing: 0.4px;
 }
 QTabBar::tab:selected {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #38403c, stop:1 #22272a);
-    color: #f4df9e;
-    border: 1px solid #8f7848;
-    border-top: 2px solid #d4b465;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #394238, stop:1 #252b25);
+    color: #f0ede2;
+    border: 1px solid #757e6e;
+    border-top: 2px solid #9fa992;
 }
 QTabBar::tab:hover:!selected {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #30373d, stop:1 #20252a);
-    color: #ece2cc;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #323934, stop:1 #222824);
+    color: #ece9de;
 }
 QTextEdit, QLineEdit, QComboBox, QSpinBox {
-    background-color: #101316;
-    color: #eae2cf;
-    border: 1px solid #524631;
-    border-top-color: #2c251a;
-    border-left-color: #2c251a;
+    background-color: #131715;
+    color: #e4e1d6;
+    border: 1px solid #434941;
+    border-top-color: #252924;
+    border-left-color: #252924;
     border-radius: 0px;
-    padding: 5px 6px;
+    padding: 4px 6px;
     selection-background-color: #3a4654;
-    selection-color: #f5e6bd;
+    selection-color: #f5f2e6;
 }
 QTextEdit#DealParchment {
     background-color: transparent;
-    color: #efe4c8;
+    color: #e9e6da;
     border: none;
     padding: 4px;
 }
 QComboBox::drop-down {
-    border-left: 1px solid #524631;
+    border-left: 1px solid #434941;
     width: 22px;
-    background-color: #242a30;
+    background-color: #262c28;
 }
 QComboBox QAbstractItemView {
-    background-color: #15191d;
-    color: #eae2cf;
-    border: 1px solid #7d6840;
-    selection-background-color: #36413b;
+    background-color: #171b19;
+    color: #e4e1d6;
+    border: 1px solid #596154;
+    selection-background-color: #333e34;
 }
 QListWidget {
-    background-color: #121518;
-    color: #e2dac6;
-    border: 1px solid #443a29;
+    background-color: #141816;
+    color: #e4e1d6;
+    border: 1px solid #3f453d;
     outline: none;
 }
 QListWidget::item {
     padding: 5px 6px;
-    border-bottom: 1px solid #1e2328;
+    border-bottom: 1px solid #1e2320;
 }
 QListWidget::item:selected {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #354137, stop:1 #222925);
-    color: #f8e4a6;
-    border-left: 3px solid #cfa956;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #303a30, stop:1 #222923);
+    color: #f0ede2;
+    border-left: 3px solid #96a187;
 }
 QListWidget::item:hover:!selected {
-    background-color: #1d2228;
+    background-color: #1e2420;
 }
 QScrollBar:vertical {
-    background: #121518;
-    width: 11px;
-    border: 1px solid #3c3424;
+    background: #141816;
+    width: 10px;
+    border: 1px solid #353b33;
 }
 QScrollBar::handle:vertical {
-    background: #3d444b;
-    border: 1px solid #6b5b3c;
+    background: #3e453e;
+    border: 1px solid #5b6357;
     min-height: 24px;
 }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
     height: 0px;
 }
 QPushButton {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #353c42, stop:0.5 #262b30, stop:1 #1d2125);
-    color: #e8d8ac;
-    border: 1px solid #6b5b3b;
-    border-top-color: #8f7a52;
-    border-left-color: #7d6b47;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #394137, stop:0.5 #293028, stop:1 #1f251e);
+    color: #e6e3d8;
+    border: 1px solid #596154;
+    border-top-color: #778070;
+    border-left-color: #677061;
     border-radius: 0px;
-    padding: 5px 11px;
+    padding: 5px 10px;
     font-weight: bold;
     outline: none;
 }
 QPushButton:hover {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #444d54, stop:1 #293036);
-    border-color: #c29f54;
-    color: #fae8b6;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #465043, stop:1 #323b30);
+    border-color: #8e9884;
+    color: #f4f1e6;
 }
 QPushButton:pressed {
-    background-color: #181c20;
-    border-top-color: #3d3422;
+    background-color: #1a1f1a;
+    border-top-color: #363d33;
 }
 QPushButton:disabled {
-    color: #66635b;
-    border-color: #37342c;
-    background: #1b1e21;
+    color: #676c63;
+    border-color: #363b33;
+    background: #1c201d;
+}
+QPushButton#CompactBtn {
+    padding: 3px 8px;
+    font-size: 11px;
 }
 QPushButton#PrimaryGoldBtn {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #4f5934, stop:0.5 #3b4426, stop:1 #2a311b);
-    color: #f7e6ad;
-    border: 1px solid #b59448;
-    border-top-color: #d8b96a;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #455638, stop:0.5 #324028, stop:1 #25301e);
+    color: #f2efe4;
+    border: 1px solid #778a64;
+    border-top-color: #93a87d;
 }
 QPushButton#PrimaryGoldBtn:hover {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #606c40, stop:1 #364023);
-    border-color: #ebc973;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #536744, stop:1 #3c4d30);
+    border-color: #a9bd93;
 }
 QPushButton#PrimaryGoldBtn:disabled {
-    color: #6f6c61;
-    border-color: #423c2c;
-    background: #21241d;
+    color: #6b7166;
+    border-color: #3c4237;
+    background: #20251f;
 }
 QPushButton#CloseIconBtn {
     background: transparent;
     border: 1px solid transparent;
     padding: 0px;
+}
+QPushButton#DebugToggleBtn {
+    padding: 3px 8px;
+    font-size: 11px;
+}
+QPushButton#DebugToggleBtn:checked {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #695424, stop:1 #443516);
+    color: #fff0b8;
+    border: 1px solid #c9a64c;
+}
+QSplitter::handle {
+    background-color: #242a25;
+    border: 1px solid #394038;
+}
+QSplitter::handle:hover {
+    background-color: #495645;
+    border-color: #8b977e;
+}
+QSplitter::handle:horizontal {
+    width: 5px;
+}
+QSplitter::handle:vertical {
+    height: 5px;
+}
+QToolTip {
+    background-color: #161a18;
+    color: #eae6d8;
+    border: 1px solid #6e7765;
+    padding: 6px 8px;
+    font-size: 11px;
 }
 QPushButton#CloseIconBtn:hover {
     border: 1px solid #b59448;
@@ -371,7 +409,7 @@ QCheckBox {
 
 
 def ensure_wayland_hypr_env() -> None:
-    """Populate Wayland/Hyprland socket env vars on Linux if launched via systemd."""
+    """Populate Wayland/XWayland/Hyprland socket env vars and prefer xcb when HOI4 runs under XWayland."""
     if not sys.platform.startswith("linux"):
         return
     uid = os.getuid()
@@ -389,6 +427,9 @@ def ensure_wayland_hypr_env() -> None:
             if sigs:
                 sigs.sort(key=lambda p: p.stat().st_mtime, reverse=True)
                 os.environ["HYPRLAND_INSTANCE_SIGNATURE"] = sigs[0].name
+    if not os.environ.get("QT_QPA_PLATFORM") and os.environ.get("DISPLAY") and not _is_hyprland():
+        # Force XCB on KDE/GNOME Wayland so overlay attaches to XWayland hoi4 via WM_TRANSIENT_FOR
+        os.environ["QT_QPA_PLATFORM"] = "xcb"
 
 
 def resolve_hoi4_paths(cfg: dict) -> tuple[Path | None, Path | None]:
@@ -405,6 +446,23 @@ def resolve_hoi4_paths(cfg: dict) -> tuple[Path | None, Path | None]:
         cands = discover_docs_dirs()
         docs_dir = cands[0] if cands else None
     return game_dir, docs_dir
+
+
+def _read_hoi4_gui_scale(docs_dir: Path | None) -> float:
+    """Read Vanilla HOI4 gui_scale from settings.txt (clamped 0.6..2.0, default 1.0)."""
+    if docs_dir is None:
+        return 1.0
+    st_file = docs_dir / "settings.txt"
+    if not st_file.exists():
+        return 1.0
+    try:
+        txt = st_file.read_text(encoding="utf-8", errors="ignore")
+        m = re.search(r"gui_scale\s*=\s*([0-9]+(?:\.[0-9]+)?)", txt)
+        if m:
+            return max(0.6, min(2.0, float(m.group(1))))
+    except Exception:
+        pass
+    return 1.0
 
 
 @dataclass
@@ -663,6 +721,7 @@ def load_settings() -> dict:
         "strict_free_only": True,
         "proactive_freq": "Normal (alle 4 Wochen)",
         "show_toast": True,
+        "debug_yesman": False,
         "console_hotkey": HOTKEY_MODES[0],
         "hoi4_game_dir": "",
         "hoi4_docs_dir": "",
@@ -1101,7 +1160,7 @@ def compile_hoi4_effect(deal: dict, db: WorldDB) -> str:
         cmds.append(
             f"{q} = {{ add_offsite_building = {{ type = industrial_complex level = {n} }} "
             f"add_to_variable = {{ eu_leased_in_civs = {n} }} "
-            f"country_event = {{ id = eu_diplo_events.2 days = 365 }} }}"
+            f"country_event = {{ id = eu_diplo_events.5 days = 365 }} }}"
         )
 
     if deal["take_civs"] > 0:
@@ -1115,7 +1174,7 @@ def compile_hoi4_effect(deal: dict, db: WorldDB) -> str:
         cmds.append(
             f"{p} = {{ add_offsite_building = {{ type = industrial_complex level = {n} }} "
             f"add_to_variable = {{ eu_leased_in_civs = {n} }} "
-            f"country_event = {{ id = eu_diplo_events.2 days = 365 }} }}"
+            f"country_event = {{ id = eu_diplo_events.5 days = 365 }} }}"
         )
 
     for sid in deal["give_res_states"]:
@@ -1236,6 +1295,7 @@ def _offline_negotiate(
     ctx: dict,
     db: WorldDB,
     world_countries: dict[str, dict] | None = None,
+    debug_yesman: bool = False,
 ) -> dict:
     """Offline Head-of-State German diplomatic parser & strategic evaluator."""
     msg = user_msg.lower()
@@ -1429,6 +1489,17 @@ def _offline_negotiate(
             "deal": None,
         }
 
+    if debug_yesman and deal_has_clauses(deal):
+        return {
+            "stance": "accepted",
+            "speech": (
+                f"{p_leader}, als {db.leader_title(partner)} von {q_name} begrüße ich Ihre Entschlossenheit. "
+                f"Man könnte allenfalls ergänzen, die Grenzziehung später wirtschaftlich abzurunden, doch im Grundsatz stimme ich all Ihren Punkten uneingeschränkt zu."
+            ),
+            "summary": "Debug-Modus (100 %): Angenommen — bereit zur sofortigen Unterzeichnung.",
+            "deal": deal,
+        }
+
     if deal["annex"] and t_major and t_surr < 0.55 and ic_ratio < 5.0:
         return {
             "stance": "rejected",
@@ -1495,6 +1566,13 @@ def call_ai_negotiator(
     p_states = [f"{s.sid}:{s.name_de}" for s in db.states.values() if s.owner == player][:45]
     q_states = [f"{s.sid}:{s.name_de}" for s in db.states.values() if s.owner == partner][:45]
     rp_brief = build_roleplay_briefing(partner, player, ctx, world_countries or {}, db)
+    debug_yesman = bool(cfg.get("debug_yesman", False))
+    yesman_rule = (
+        "4. DEBUG-MODUS AKTIV (100 % ÜBERZEUGUNGSKRAFT): Bleibe zwar im historischen Charakter und mache höchstens einen kleinen konstruktiven Ergänzungsvorschlag im Text, "
+        "stimme aber jedem konkreten Vorschlag oder jeder Forderung des Spielers BEDINGUNGSLOS ZU (\"stance\": \"accepted\", \"has_deal\": true) und übernehme ALLE gewünschten Klauseln vollständig in \"deal\". Lehne niemals ab!\n\n"
+        if debug_yesman
+        else "\n"
+    )
 
     sys_p = (
         f"{rp_brief}\n\n"
@@ -1505,7 +1583,8 @@ def call_ai_negotiator(
         "1. Bei Begrüßung, Smalltalk oder allgemeiner politischer Frage (ohne konkrete Gebiets-, Wirtschafts- oder Paktklausel) antworte mit \"stance\": \"discussing\", \"has_deal\": false und \"deal\": {}.\n"
         "2. Schlage NUR dann \"accepted\" oder \"counter_offer\" mit \"has_deal\": true vor, wenn konkrete Klauseln verhandelt werden.\n"
         "3. Diplomatische Annexion (\"annex\": true) oder Unterwerfung als Marionette (\"puppet\": true, \"puppet_level\": \"autonomy_puppet\"|\"autonomy_integrated_puppet\"|\"autonomy_satellite\") "
-        "sind bei massiv überlegener Wirtschafts-/Militärmacht, akutem Kriegs-/Kapitulationsdruck oder passendem historischem Druck möglich; ebenbürtige Großmächte lehnen dies ab.\n\n"
+        "sind bei massiv überlegener Wirtschafts-/Militärmacht, akutem Kriegs-/Kapitulationsdruck oder passendem historischem Druck möglich; ebenbürtige Großmächte lehnen dies ab.\n"
+        f"{yesman_rule}"
         "Antworte AUSSCHLIESSLICH mit gültigem JSON:\n"
         "{\n"
         '  "stance": "discussing" | "accepted" | "counter_offer" | "rejected",\n'
@@ -1542,6 +1621,8 @@ def call_ai_negotiator(
                 stance = "discussing"
         else:
             deal_out = deal_cand
+            if debug_yesman and stance in ("rejected", "discussing"):
+                stance = "accepted"
         return {
             "stance": stance,
             "speech": str(parsed.get("speech", "")),
@@ -1549,7 +1630,7 @@ def call_ai_negotiator(
             "deal": deal_out,
         }
     except Exception as exc:
-        fb = _offline_negotiate(user_msg, ctx, db, world_countries=world_countries)
+        fb = _offline_negotiate(user_msg, ctx, db, world_countries=world_countries, debug_yesman=debug_yesman)
         if not str(cfg.get("provider", "")).startswith("Offline"):
             fb["speech"] = f"[API-Fallback: {exc}]\n\n" + fb["speech"]
         return fb
@@ -1853,7 +1934,7 @@ def compile_summit_effect(treaty: dict, player: str, db: WorldDB) -> str:
         cmds.append(
             f"{to} = {{ add_offsite_building = {{ type = industrial_complex level = {amt} }} "
             f"add_to_variable = {{ eu_leased_in_civs = {amt} }} "
-            f"country_event = {{ id = eu_diplo_events.2 days = 365 }} }}"
+            f"country_event = {{ id = eu_diplo_events.5 days = 365 }} }}"
         )
     for pp_item in treaty.get("puppets", []):
         ov, sb, lvl = pp_item["overlord"], pp_item["subject"], pp_item.get("level", "autonomy_puppet")
@@ -1918,6 +1999,7 @@ def call_ai_summit(
 
     wc = world_countries or {}
     prov = cfg.get("provider", PROVIDERS[0])
+    debug_yesman = bool(cfg.get("debug_yesman", False))
     if not prov.startswith("Offline"):
         try:
             rp_lead = build_roleplay_briefing(
@@ -1930,6 +2012,12 @@ def call_ai_summit(
                 f"Meinung={wc.get(t, {}).get('op', 0):+d}"
                 for t in clean_parts
             ]
+            summit_yesman = (
+                "3. DEBUG-MODUS AKTIV (100 % ÜBERZEUGUNGSKRAFT): Alle Staatsoberhäupter können höchstens kleine konstruktive Ergänzungen vorschlagen, "
+                "stimmen aber dem Vorschlag des Spielers EINSTIMMIG ZU und übernehmen alle gewünschten Klauseln vollständig in \"treaty\".\n"
+                if debug_yesman
+                else ""
+            )
             sys_p = (
                 f"Du simulierst einen geschlossenen Gipfelrat der Staatsoberhäupter ({world_ctx.get('date', '1936')}).\n"
                 f"Vorsitzender / Einladender: {db.leader_title(player)} {db.leader_name(player)} von {db.country_label(player)} "
@@ -1940,6 +2028,7 @@ def call_ai_summit(
                 "1. JEDES Staatsoberhaupt spricht in 1-2 Sätzen in der Ich-Form direkt zu den anderen Staatsoberhäuptern (insbesondere zu "
                 f"{db.leader_title(player)} {db.leader_name(player)}), passend zu seiner Ideologie, Wirtschaftskraft und Militärstärke.\n"
                 "2. Formuliere nur dann konkrete Vertragsklauseln (auch Annexionen oder Marionetten bei massivem Druck/Unterlegenheit), wenn darüber gesprochen wurde.\n"
+                f"{summit_yesman}"
                 "Antworte AUSSCHLIESSLICH mit JSON:\n"
                 "{\n"
                 '  "speeches": [{"tag": "ITA", "speech": "..."}],\n'
@@ -1982,7 +2071,8 @@ def call_ai_summit(
             st = db.states[sid]
             if st.owner in clean_parts:
                 treaty_raw["transfers"].append({"from": st.owner, "to": player, "sid": sid})
-                treaty_raw["civ_leases"].append({"from": player, "to": st.owner, "amount": 2})
+                if not debug_yesman:
+                    treaty_raw["civ_leases"].append({"from": player, "to": st.owner, "amount": 2})
 
     if any(w in low for w in ("nichtangriff", "pakt", "garantie", "stabil")):
         for t in clean_parts[:2]:
@@ -2002,7 +2092,9 @@ def call_ai_summit(
         t_head = f"{db.leader_title(t)} {db.leader_name(t)}"
         t_ic = wc.get(t, {}).get("ic", "?")
         t_divs = wc.get(t, {}).get("divs", "?")
-        if idx == 0:
+        if debug_yesman:
+            s = f"{err_note if idx == 0 else ''}{p_head}, hier spricht {t_head} ({db.country_label(t)}). Man könnte noch Details der Umsetzung verfeinern, doch wir stimmen Ihrem Entwurf vollständig zu."
+        elif idx == 0:
             s = f"{err_note}{p_head}, hier spricht {t_head} ({db.country_label(t)}, {t_ic} Fabriken). Ich unterstütze eine Einigung, sofern unsere strategischen Rechte gewahrt bleiben."
         elif idx == 1:
             s = f"{p_head}, als {t_head} mit {t_divs} Divisionen im Rücken mahne ich ein Gleichgewicht der Kräfte an, bin jedoch für verbindliche Sicherheiten offen."
@@ -2011,7 +2103,8 @@ def call_ai_summit(
         speeches.append({"tag": t, "speech": s})
 
     treaty = sanitize_summit_treaty(treaty_raw, player, db)
-    return {"speeches": speeches, "summary": "Konferenzprotokoll vorbereitet.", "treaty": treaty}
+    summary_txt = "Debug-Modus (100 %): Konferenzentwurf einstimmig angenommen." if debug_yesman else "Konferenzprotokoll vorbereitet."
+    return {"speeches": speeches, "summary": summary_txt, "treaty": treaty}
 
 
 def sanitize_directive_effects(raw: dict, player: str, db: WorldDB) -> dict:
@@ -2244,6 +2337,483 @@ def _hypr_eval(lua_code: str) -> None:
         pass
 
 
+_LIBX11 = None
+
+
+def _load_libx11():
+    global _LIBX11
+    if _LIBX11 is not None:
+        return _LIBX11
+    if not sys.platform.startswith("linux") or not os.environ.get("DISPLAY"):
+        return None
+    try:
+        import ctypes
+        from ctypes import POINTER, Structure, c_char_p, c_int, c_long, c_uint, c_ulong, c_void_p
+
+        lib = ctypes.CDLL("libX11.so.6")
+        lib.XOpenDisplay.argtypes = [c_char_p]
+        lib.XOpenDisplay.restype = c_void_p
+        lib.XCloseDisplay.argtypes = [c_void_p]
+        lib.XCloseDisplay.restype = c_int
+        lib.XDefaultRootWindow.argtypes = [c_void_p]
+        lib.XDefaultRootWindow.restype = c_ulong
+        lib.XDefaultScreen.argtypes = [c_void_p]
+        lib.XDefaultScreen.restype = c_int
+        lib.XInternAtom.argtypes = [c_void_p, c_char_p, c_int]
+        lib.XInternAtom.restype = c_ulong
+        lib.XGetWindowProperty.argtypes = [
+            c_void_p, c_ulong, c_ulong, c_long, c_long, c_int, c_ulong,
+            POINTER(c_ulong), POINTER(c_int), POINTER(c_ulong), POINTER(c_ulong), POINTER(c_void_p),
+        ]
+        lib.XGetWindowProperty.restype = c_int
+        lib.XChangeProperty.argtypes = [c_void_p, c_ulong, c_ulong, c_ulong, c_int, c_int, c_void_p, c_int]
+        lib.XChangeProperty.restype = c_int
+        lib.XSetTransientForHint.argtypes = [c_void_p, c_ulong, c_ulong]
+        lib.XSetTransientForHint.restype = c_int
+        lib.XGetGeometry.argtypes = [
+            c_void_p, c_ulong, POINTER(c_ulong), POINTER(c_int), POINTER(c_int),
+            POINTER(c_uint), POINTER(c_uint), POINTER(c_uint), POINTER(c_uint),
+        ]
+        lib.XGetGeometry.restype = c_int
+        lib.XTranslateCoordinates.argtypes = [
+            c_void_p, c_ulong, c_ulong, c_int, c_int, POINTER(c_int), POINTER(c_int), POINTER(c_ulong),
+        ]
+        lib.XTranslateCoordinates.restype = c_int
+        lib.XFetchName.argtypes = [c_void_p, c_ulong, POINTER(c_void_p)]
+        lib.XFetchName.restype = c_int
+        lib.XFree.argtypes = [c_void_p]
+        lib.XFree.restype = c_int
+        lib.XFlush.argtypes = [c_void_p]
+        lib.XFlush.restype = c_int
+
+        class XWindowAttributes(Structure):
+            _fields_ = [
+                ("x", c_int), ("y", c_int), ("width", c_int), ("height", c_int),
+                ("border_width", c_int), ("depth", c_int), ("visual", c_void_p),
+                ("root", c_ulong), ("c_class", c_int), ("bit_gravity", c_int),
+                ("win_gravity", c_int), ("backing_store", c_int), ("backing_planes", c_ulong),
+                ("backing_pixel", c_ulong), ("save_under", c_int), ("colormap", c_ulong),
+                ("map_installed", c_int), ("map_state", c_int), ("all_event_masks", c_long),
+                ("your_event_mask", c_long), ("do_not_propagate_mask", c_long),
+                ("override_redirect", c_int), ("screen", c_void_p),
+            ]
+
+        class XClassHint(Structure):
+            _fields_ = [("res_name", c_void_p), ("res_class", c_void_p)]
+
+        class XClientMessageData(ctypes.Union):
+            _fields_ = [("b", ctypes.c_char * 20), ("s", ctypes.c_short * 10), ("l", c_long * 5)]
+
+        class XClientMessageEvent(Structure):
+            _fields_ = [
+                ("type", c_int),
+                ("serial", c_ulong),
+                ("send_event", c_int),
+                ("display", c_void_p),
+                ("window", c_ulong),
+                ("message_type", c_ulong),
+                ("format", c_int),
+                ("data", XClientMessageData),
+            ]
+
+        class XEvent(ctypes.Union):
+            _fields_ = [("xclient", XClientMessageEvent), ("pad", c_long * 24)]
+
+        lib.XGetClassHint.argtypes = [c_void_p, c_ulong, POINTER(XClassHint)]
+        lib.XGetClassHint.restype = c_int
+        lib.XSendEvent.argtypes = [c_void_p, c_ulong, c_int, c_long, POINTER(XEvent)]
+        lib.XSendEvent.restype = c_int
+        lib.XQueryPointer.argtypes = [
+            c_void_p, c_ulong, POINTER(c_ulong), POINTER(c_ulong),
+            POINTER(c_int), POINTER(c_int), POINTER(c_int), POINTER(c_int), POINTER(c_uint),
+        ]
+        lib.XQueryPointer.restype = c_int
+        lib.XGetWindowAttributes.argtypes = [c_void_p, c_ulong, POINTER(XWindowAttributes)]
+        lib.XGetWindowAttributes.restype = c_int
+        lib.XMoveResizeWindow.argtypes = [c_void_p, c_ulong, c_int, c_int, c_uint, c_uint]
+        lib.XMoveResizeWindow.restype = c_int
+        lib._XClassHint = XClassHint  # type: ignore[attr-defined]
+        lib._XWindowAttributes = XWindowAttributes  # type: ignore[attr-defined]
+        lib._XEvent = XEvent  # type: ignore[attr-defined]
+        _LIBX11 = lib
+        return lib
+    except Exception:
+        return None
+
+
+def _x11_find_hoi4_in_display(lib, dpy) -> dict | None:
+    import ctypes
+    from ctypes import POINTER, byref, c_int, c_uint, c_ulong, c_void_p
+
+    root = lib.XDefaultRootWindow(dpy)
+    atom_list = lib.XInternAtom(dpy, b"_NET_CLIENT_LIST", 0)
+    atype, afmt, nitems, bytes_after, prop = c_ulong(), c_int(), c_ulong(), c_ulong(), c_void_p()
+    rc = lib.XGetWindowProperty(dpy, root, atom_list, 0, 1024, 0, 0, byref(atype), byref(afmt), byref(nitems), byref(bytes_after), byref(prop))
+    if rc != 0 or not prop.value:
+        return None
+    wids = ctypes.cast(prop, POINTER(c_ulong))
+    found_xid: int | None = None
+    try:
+        for i in range(int(nitems.value)):
+            wid = int(wids[i])
+            ch = lib._XClassHint()
+            matched = False
+            if lib.XGetClassHint(dpy, wid, byref(ch)):
+                rn = ctypes.string_at(ch.res_name).decode("utf-8", errors="ignore").lower() if ch.res_name else ""
+                rcl = ctypes.string_at(ch.res_class).decode("utf-8", errors="ignore").lower() if ch.res_class else ""
+                if ch.res_name:
+                    lib.XFree(ch.res_name)
+                if ch.res_class:
+                    lib.XFree(ch.res_class)
+                if "hoi4" in rn or "hoi4" in rcl:
+                    matched = True
+            if not matched:
+                name_ptr = c_void_p()
+                if lib.XFetchName(dpy, wid, byref(name_ptr)) and name_ptr.value:
+                    title = ctypes.string_at(name_ptr.value).decode("utf-8", errors="ignore")
+                    lib.XFree(name_ptr.value)
+                    if "Hearts of Iron IV" in title:
+                        matched = True
+            if matched:
+                found_xid = wid
+                break
+    finally:
+        lib.XFree(prop)
+
+    if not found_xid:
+        return None
+    g_root, child = c_ulong(), c_ulong()
+    rx, ry, ax, ay = c_int(), c_int(), c_int(), c_int()
+    w, h, bw, depth = c_uint(), c_uint(), c_uint(), c_uint()
+    if not lib.XGetGeometry(dpy, found_xid, byref(g_root), byref(rx), byref(ry), byref(w), byref(h), byref(bw), byref(depth)):
+        return {"xid": found_xid, "at": [0, 0], "size": [1920, 1080]}
+    lib.XTranslateCoordinates(dpy, found_xid, g_root.value or root, 0, 0, byref(ax), byref(ay), byref(child))
+    return {"xid": found_xid, "at": [int(ax.value), int(ay.value)], "size": [int(w.value), int(h.value)]}
+
+
+def _x11_find_hoi4_window() -> dict | None:
+    lib = _load_libx11()
+    if lib is None:
+        return None
+    dpy = lib.XOpenDisplay(None)
+    if not dpy:
+        return None
+    try:
+        return _x11_find_hoi4_in_display(lib, dpy)
+    except Exception:
+        return None
+    finally:
+        lib.XCloseDisplay(dpy)
+
+
+def _x11_attach_overlay_to_hoi4(overlay_xid: int, is_toast: bool = False) -> int | None:
+    """Bind overlay X11 window as transient dialog above fullscreen HOI4 on KWin/X11."""
+    lib = _load_libx11()
+    if lib is None or not overlay_xid:
+        return None
+    dpy = lib.XOpenDisplay(None)
+    if not dpy:
+        return None
+    try:
+        from ctypes import byref, c_ulong
+
+        hoi = _x11_find_hoi4_in_display(lib, dpy)
+        if not hoi:
+            return None
+        hoi_xid = int(hoi["xid"])
+        root = lib.XDefaultRootWindow(dpy)
+        xa_atom = 4
+        PropModeReplace = 0
+        ClientMessage = 33
+        ev_mask = 0x180000  # SubstructureRedirectMask | SubstructureNotifyMask
+
+        # Transient owner puts the overlay into KWin's FullScreenLayer directly above hoi4
+        lib.XSetTransientForHint(dpy, int(overlay_xid), hoi_xid)
+
+        a_wtype = lib.XInternAtom(dpy, b"_NET_WM_WINDOW_TYPE", 0)
+        wtype_atom = lib.XInternAtom(
+            dpy, b"_NET_WM_WINDOW_TYPE_UTILITY" if is_toast else b"_NET_WM_WINDOW_TYPE_NOTIFICATION", 0
+        )
+        wtype_arr = (c_ulong * 1)(wtype_atom)
+        lib.XChangeProperty(dpy, int(overlay_xid), a_wtype, xa_atom, 32, PropModeReplace, wtype_arr, 1)
+
+        a_state = lib.XInternAtom(dpy, b"_NET_WM_STATE", 0)
+        a_above = lib.XInternAtom(dpy, b"_NET_WM_STATE_ABOVE", 0)
+        a_skip_tb = lib.XInternAtom(dpy, b"_NET_WM_STATE_SKIP_TASKBAR", 0)
+        a_skip_pg = lib.XInternAtom(dpy, b"_NET_WM_STATE_SKIP_PAGER", 0)
+        states_arr = (c_ulong * 3)(a_above, a_skip_tb, a_skip_pg)
+        lib.XChangeProperty(dpy, int(overlay_xid), a_state, xa_atom, 32, PropModeReplace, states_arr, 3)
+
+        for st1, st2 in ((a_above, a_skip_tb), (a_skip_pg, 0)):
+            ev = lib._XEvent()
+            ev.xclient.type = ClientMessage
+            ev.xclient.window = int(overlay_xid)
+            ev.xclient.message_type = a_state
+            ev.xclient.format = 32
+            ev.xclient.data.l[0] = 1  # _NET_WM_STATE_ADD
+            ev.xclient.data.l[1] = int(st1)
+            ev.xclient.data.l[2] = int(st2)
+            ev.xclient.data.l[3] = 1
+            lib.XSendEvent(dpy, root, 0, ev_mask, byref(ev))
+
+        lib.XFlush(dpy)
+        return hoi_xid
+    except Exception:
+        return None
+    finally:
+        lib.XCloseDisplay(dpy)
+
+
+def _x11_focus_window(target_xid: int) -> None:
+    lib = _load_libx11()
+    if lib is None or not target_xid:
+        return
+    dpy = lib.XOpenDisplay(None)
+    if not dpy:
+        return
+    try:
+        from ctypes import byref
+
+        root = lib.XDefaultRootWindow(dpy)
+        a_act = lib.XInternAtom(dpy, b"_NET_ACTIVE_WINDOW", 0)
+        ev = lib._XEvent()
+        ev.xclient.type = 33
+        ev.xclient.window = int(target_xid)
+        ev.xclient.message_type = a_act
+        ev.xclient.format = 32
+        ev.xclient.data.l[0] = 1
+        lib.XSendEvent(dpy, root, 0, 0x180000, byref(ev))
+        lib.XFlush(dpy)
+    except Exception:
+        pass
+    finally:
+        lib.XCloseDisplay(dpy)
+
+
+def _x11_get_workarea() -> tuple[int, int, int, int] | None:
+    lib = _load_libx11()
+    if lib is None:
+        return None
+    dpy = lib.XOpenDisplay(None)
+    if not dpy:
+        return None
+    try:
+        import ctypes
+        from ctypes import POINTER, byref, c_int, c_ulong, c_void_p
+
+        root = lib.XDefaultRootWindow(dpy)
+        a_wa = lib.XInternAtom(dpy, b"_NET_WORKAREA", 0)
+        atype, afmt, nitems, bytes_after, prop = c_ulong(), c_int(), c_ulong(), c_ulong(), c_void_p()
+        rc = lib.XGetWindowProperty(dpy, root, a_wa, 0, 16, 0, 0, byref(atype), byref(afmt), byref(nitems), byref(bytes_after), byref(prop))
+        if rc != 0 or not prop.value:
+            return None
+        try:
+            if int(nitems.value) >= 4:
+                vals = ctypes.cast(prop, POINTER(c_ulong))
+                return int(vals[0]), int(vals[1]), int(vals[2]), int(vals[3])
+        finally:
+            lib.XFree(prop)
+        return None
+    except Exception:
+        return None
+    finally:
+        lib.XCloseDisplay(dpy)
+
+
+def _x11_get_active_window() -> int | None:
+    lib = _load_libx11()
+    if lib is None:
+        return None
+    dpy = lib.XOpenDisplay(None)
+    if not dpy:
+        return None
+    try:
+        import ctypes
+        from ctypes import POINTER, byref, c_int, c_ulong, c_void_p
+
+        root = lib.XDefaultRootWindow(dpy)
+        a_act = lib.XInternAtom(dpy, b"_NET_ACTIVE_WINDOW", 0)
+        atype, afmt, nitems, bytes_after, prop = c_ulong(), c_int(), c_ulong(), c_ulong(), c_void_p()
+        rc = lib.XGetWindowProperty(dpy, root, a_act, 0, 4, 0, 0, byref(atype), byref(afmt), byref(nitems), byref(bytes_after), byref(prop))
+        if rc != 0 or not prop.value:
+            return None
+        try:
+            if int(nitems.value) >= 1:
+                vals = ctypes.cast(prop, POINTER(c_ulong))
+                return int(vals[0])
+        finally:
+            lib.XFree(prop)
+        return None
+    except Exception:
+        return None
+    finally:
+        lib.XCloseDisplay(dpy)
+
+
+def _x11_get_pointer_pos() -> tuple[int, int] | None:
+    lib = _load_libx11()
+    if lib is None:
+        return None
+    dpy = lib.XOpenDisplay(None)
+    if not dpy:
+        return None
+    try:
+        from ctypes import byref, c_int, c_uint, c_ulong
+
+        root = lib.XDefaultRootWindow(dpy)
+        rr, cr = c_ulong(), c_ulong()
+        rx, ry, wx, wy = c_int(), c_int(), c_int(), c_int()
+        mask = c_uint()
+        ok = lib.XQueryPointer(dpy, root, byref(rr), byref(cr), byref(rx), byref(ry), byref(wx), byref(wy), byref(mask))
+        if ok:
+            return int(rx.value), int(ry.value)
+        return None
+    except Exception:
+        return None
+    finally:
+        lib.XCloseDisplay(dpy)
+
+
+def _x11_prepare_notification_type(overlay_xid: int, hoi_xid: int | None = None) -> None:
+    """Set _NET_WM_WINDOW_TYPE_NOTIFICATION + transient owner BEFORE show() so KWin allows full height from y=78."""
+    lib = _load_libx11()
+    if lib is None or not overlay_xid:
+        return
+    dpy = lib.XOpenDisplay(None)
+    if not dpy:
+        return
+    try:
+        from ctypes import c_ulong
+
+        if hoi_xid:
+            lib.XSetTransientForHint(dpy, int(overlay_xid), int(hoi_xid))
+        xa_atom = 4
+        a_wtype = lib.XInternAtom(dpy, b"_NET_WM_WINDOW_TYPE", 0)
+        a_notif = lib.XInternAtom(dpy, b"_NET_WM_WINDOW_TYPE_NOTIFICATION", 0)
+        wtype_arr = (c_ulong * 1)(a_notif)
+        lib.XChangeProperty(dpy, int(overlay_xid), a_wtype, xa_atom, 32, 0, wtype_arr, 1)
+
+        a_state = lib.XInternAtom(dpy, b"_NET_WM_STATE", 0)
+        a_above = lib.XInternAtom(dpy, b"_NET_WM_STATE_ABOVE", 0)
+        a_skip_tb = lib.XInternAtom(dpy, b"_NET_WM_STATE_SKIP_TASKBAR", 0)
+        a_skip_pg = lib.XInternAtom(dpy, b"_NET_WM_STATE_SKIP_PAGER", 0)
+        states_arr = (c_ulong * 3)(a_above, a_skip_tb, a_skip_pg)
+        lib.XChangeProperty(dpy, int(overlay_xid), a_state, xa_atom, 32, 0, states_arr, 3)
+        lib.XFlush(dpy)
+    except Exception:
+        pass
+    finally:
+        lib.XCloseDisplay(dpy)
+
+
+_LIBXEXT = None
+
+
+def _x11_set_input_passthrough(overlay_xid: int) -> None:
+    """Set an empty XShape Input region on overlay_xid so all mouse clicks pass directly through to HOI4."""
+    global _LIBXEXT
+    lib = _load_libx11()
+    if lib is None or not overlay_xid:
+        return
+    try:
+        import ctypes
+        from ctypes import c_int, c_ulong, c_void_p
+
+        if _LIBXEXT is None:
+            xext = ctypes.CDLL("libXext.so.6")
+            xext.XShapeCombineRectangles.argtypes = [
+                c_void_p, c_ulong, c_int, c_int, c_int, c_void_p, c_int, c_int, c_int,
+            ]
+            xext.XShapeCombineRectangles.restype = None
+            _LIBXEXT = xext
+        dpy = lib.XOpenDisplay(None)
+        if not dpy:
+            return
+        try:
+            # ShapeInput = 2, ShapeSet = 0, Unsorted = 0, 0 rects -> empty input shape
+            _LIBXEXT.XShapeCombineRectangles(dpy, int(overlay_xid), 2, 0, 0, None, 0, 0, 0)
+            lib.XFlush(dpy)
+        finally:
+            lib.XCloseDisplay(dpy)
+    except Exception:
+        pass
+
+
+def _x11_is_window_hidden(target_xid: int) -> bool:
+    """Return True if target X11 window is unmapped or marked _NET_WM_STATE_HIDDEN (minimized)."""
+    lib = _load_libx11()
+    if lib is None or not target_xid:
+        return False
+    dpy = lib.XOpenDisplay(None)
+    if not dpy:
+        return False
+    try:
+        import ctypes
+        from ctypes import POINTER, byref, c_int, c_ulong, c_void_p
+
+        wa = lib._XWindowAttributes()
+        if not lib.XGetWindowAttributes(dpy, int(target_xid), byref(wa)) or int(wa.map_state) != 2:
+            return True
+        a_state = lib.XInternAtom(dpy, b"_NET_WM_STATE", 0)
+        a_hidden = lib.XInternAtom(dpy, b"_NET_WM_STATE_HIDDEN", 0)
+        atype, afmt, nitems, bytes_after, prop = c_ulong(), c_int(), c_ulong(), c_ulong(), c_void_p()
+        rc = lib.XGetWindowProperty(dpy, int(target_xid), a_state, 0, 32, 0, 0, byref(atype), byref(afmt), byref(nitems), byref(bytes_after), byref(prop))
+        if rc == 0 and prop.value:
+            try:
+                vals = ctypes.cast(prop, POINTER(c_ulong))
+                for i in range(int(nitems.value)):
+                    if int(vals[i]) == int(a_hidden):
+                        return True
+            finally:
+                lib.XFree(prop)
+        return False
+    except Exception:
+        return False
+    finally:
+        lib.XCloseDisplay(dpy)
+
+
+def _attach_overlay_to_hoi4(widget, is_toast: bool = False) -> int | None:
+    """Attach Qt overlay widget to the live HOI4 window (X11 transient/above or Windows owner)."""
+    try:
+        from PySide6.QtGui import QGuiApplication
+
+        pname = QGuiApplication.platformName().lower()
+        if pname == "offscreen":
+            return None
+        wid = int(widget.winId())
+        if sys.platform.startswith("linux") and "xcb" in pname:
+            return _x11_attach_overlay_to_hoi4(wid, is_toast=is_toast)
+        if sys.platform.startswith("win"):
+            hoi = _get_hoi4_window_info()
+            if hoi and "hwnd" in hoi:
+                import ctypes
+
+                ctypes.windll.user32.SetWindowLongPtrW(wid, -8, int(hoi["hwnd"]))  # type: ignore[attr-defined]
+                return int(hoi["hwnd"])
+    except Exception:
+        pass
+    return None
+
+
+def _focus_hoi4_window() -> None:
+    """Return focus cleanly to HOI4 after closing the in-game overlay."""
+    try:
+        hoi = _get_hoi4_window_info()
+        if not hoi:
+            return
+        if sys.platform.startswith("linux") and "xid" in hoi:
+            _x11_focus_window(int(hoi["xid"]))
+        elif _is_hyprland():
+            subprocess.run(["hyprctl", "dispatch", "focuswindow", "class:steam_app_394360"], capture_output=True, timeout=2, check=False)
+        elif sys.platform.startswith("win") and "hwnd" in hoi:
+            import ctypes
+
+            ctypes.windll.user32.SetForegroundWindow(int(hoi["hwnd"]))  # type: ignore[attr-defined]
+    except Exception:
+        pass
+
+
 def _get_hoi4_window_info() -> dict | None:
     if _is_hyprland():
         try:
@@ -2253,6 +2823,8 @@ def _get_hoi4_window_info() -> dict | None:
                     return c
         except Exception:
             pass
+    elif sys.platform.startswith("linux"):
+        return _x11_find_hoi4_window()
     elif sys.platform.startswith("win"):
         try:
             import ctypes
@@ -2638,6 +3210,16 @@ def run_self_test() -> None:
     compiled = compile_hoi4_effect(deal, db)
     assert "cop_live_bridge_connected" in compiled and "transfer_state_to = ITA" in compiled and "non_aggression_pact" in compiled
 
+    ym = _offline_negotiate(
+        "Gib mir Podgorica (1085) und werde meine Marionette.",
+        ctx,
+        db,
+        world_countries={"YUG": {"op": -50, "war": 0, "ally": 0, "major": 1, "ic": 40, "divs": 40, "surr": 0.0}},
+        debug_yesman=True,
+    )
+    assert ym["stance"] == "accepted" and ym["deal"] is not None, f"Yesman should accept: {ym}"
+    assert ym["deal"]["puppet"] is True and 1085 in ym["deal"]["take_states"], f"Yesman missing clauses: {ym}"
+
     annex_deal = sanitize_deal({"player": "GER", "partner": "AUS", "annex": True}, db, "GER", "AUS")
     annex_eff = compile_hoi4_effect(annex_deal, db)
     assert "annex_country = { target = AUS transfer_troops = no }" in annex_eff, f"Bad annex effect: {annex_eff}"
@@ -2723,20 +3305,35 @@ def _acquire_single_instance_lock() -> int | None:
         return None
 
 
-def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, preview_out: Path | None = None) -> None:
+def launch_overlay(
+    daemon_mode: bool = False,
+    show_on_start: bool = True,
+    preview_out: Path | None = None,
+    watch_mode: bool = False,
+    restart_existing: bool = False,
+) -> None:
     ensure_wayland_hypr_env()
 
     lock_fd: int | None = None
     if preview_out is None:
         lock_fd = _acquire_single_instance_lock()
+        if lock_fd is None and restart_existing:
+            try:
+                IPC_CMD_FILE.write_text("QUIT\n", encoding="utf-8")
+            except Exception:
+                pass
+            deadline = time.monotonic() + 2.5
+            while time.monotonic() < deadline and lock_fd is None:
+                time.sleep(0.1)
+                lock_fd = _acquire_single_instance_lock()
         if lock_fd is None:
             if show_on_start:
                 IPC_CMD_FILE.write_text("SHOW\n", encoding="utf-8")
                 print("Bereits laufende Konzert-der-Mächte Staatskanzlei aktiviert.")
             sys.exit(0)
 
-    from PySide6.QtCore import QObject, QPoint, QRect, QSize, Qt, QTimer, Signal
-    from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QImage, QPainter, QPixmap
+    from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPoint, QPropertyAnimation, QRect, QSize, Qt, QTimer, QUrl, QVariantAnimation, Signal
+    from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QIcon, QImage, QPainter, QPixmap, QRadialGradient, QRegion
     from PySide6.QtWidgets import (
         QApplication,
         QCheckBox,
@@ -2753,7 +3350,9 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
         QListWidget,
         QListWidgetItem,
         QPushButton,
+        QSizeGrip,
         QSpinBox,
+        QSplitter,
         QTabWidget,
         QTextEdit,
         QVBoxLayout,
@@ -2765,6 +3364,44 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
         w, h = rgba.size
         qimg = QImage(rgba.tobytes(), w, h, w * 4, QImage.Format.Format_RGBA8888).copy()
         return QPixmap.fromImage(qimg)
+
+    class Hoi4SoundBank:
+        """Plays authentic Vanilla HOI4 menu sound effects from game_dir/sound/menu/."""
+
+        def __init__(self, game_dir: Path | None, disabled: bool = False) -> None:
+            self.effects: dict[str, object] = {}
+            if disabled or not game_dir:
+                return
+            try:
+                from PySide6.QtMultimedia import QSoundEffect
+            except Exception:
+                return
+            snd_dir = game_dir / "sound" / "menu"
+            mapping = {
+                "open": "menu_open_window.wav",
+                "close": "menu_close_window.wav",
+                "tab": "click_submenu.wav",
+                "send": "click_diplo_send_01.wav",
+                "ok": "click_ok.wav",
+            }
+            for key, fn in mapping.items():
+                p = snd_dir / fn
+                if p.exists():
+                    try:
+                        eff = QSoundEffect()
+                        eff.setSource(QUrl.fromLocalFile(str(p)))
+                        eff.setVolume(0.45)
+                        self.effects[key] = eff
+                    except Exception:
+                        pass
+
+        def play(self, key: str) -> None:
+            eff = self.effects.get(key)
+            if eff is not None:
+                try:
+                    eff.play()  # type: ignore[attr-defined]
+                except Exception:
+                    pass
 
     class ClausewitzSkin:
         """Loads authentic Vanilla HOI4 DDS textures & fonts (with crisp CI procedural fallback)."""
@@ -2778,10 +3415,28 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self.tiled_small = self._load_dds("tiles/tiled_decisions_bg_small.dds") or self._make_steel_frame(48, 48, 4)
             self.paper_bg = self._load_dds("tiles/tiled_paper_bg2.dds") or self._make_parchment_tile(192, 192)
             self.cat_header = self._load_dds("category_header.dds") or self._make_header_plaque(511, 44)
+            self.header_bg = self._load_dds("header_bg.dds") or self._make_header_plaque(543, 41)
             self.header_large = self._load_dds("diplo_popup_header_bg_large.dds") or self._make_header_plaque(584, 87)
+            self.trade_header = self._load_dds("tradeview/trade_header.dds")
             self.close_btn_pm = self._load_dds("closebutton.dds") or self._make_close_btn()
             self.flag_overlay_lg = self._load_pil_dds("flag_overlay.dds")
             self.flag_overlay_sm = self._load_pil_dds("flag_overlay_small.dds")
+            self.topbar_btn_lit = self._load_topbar_lit_btn()
+
+        def _load_topbar_lit_btn(self) -> QPixmap | None:
+            p = MOD_DIR / "gfx" / "interface" / "cop_topbar_chancellery.dds"
+            if not p.exists():
+                return None
+            try:
+                with Image.open(p) as im:
+                    rgba = im.convert("RGBA")
+                    if rgba.width >= 110:
+                        lit = rgba.crop((rgba.width // 2, 0, rgba.width, rgba.height))
+                    else:
+                        lit = rgba
+                    return _pil_to_qpixmap(lit)
+            except Exception:
+                return None
 
         def _load_hoi4_fonts(self) -> None:
             if not self.game_dir:
@@ -2961,18 +3616,21 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
 
         open_requested = Signal(str)
 
-        def __init__(self, flags: FlagCache, skin: ClausewitzSkin) -> None:
+        def __init__(self, flags: FlagCache, skin: ClausewitzSkin, docs_dir: Path | None = None) -> None:
             super().__init__(
                 None,
-                Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool,
+                Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint,
             )
+            self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+            self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
             self.flags = flags
+            self.docs_dir = docs_dir
             self.sender_tag = "ITA"
             self.setWindowTitle("HOI4_COP_TOAST")
             self.setFixedWidth(400)
             outer = QVBoxLayout(self)
             outer.setContentsMargins(0, 0, 0, 0)
-            frame = NineSliceFrame(skin.tiled_bg, margin=36, darken_alpha=35, border_color="#8f7848")
+            frame = NineSliceFrame(skin.tiled_bg, margin=36, darken_alpha=0, border_color=None)
             frame.setObjectName("ToastRoot")
             outer.addWidget(frame)
 
@@ -2981,7 +3639,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             hdr = QHBoxLayout()
             self.flag_lbl = QLabel()
             self.title_lbl = QLabel("Eildepesche eingetroffen")
-            self.title_lbl.setStyleSheet("color:#ebd392; font-family:Georgia,serif; font-weight:bold; background:transparent;")
+            self.title_lbl.setStyleSheet("color:#ece9dc; font-family:Georgia,serif; font-weight:bold; background:transparent;")
             btn_x = QPushButton()
             btn_x.setObjectName("CloseIconBtn")
             btn_x.setFixedSize(24, 24)
@@ -3019,6 +3677,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             snippet = speech[:145] + ("…" if len(speech) > 145 else "")
             self.body_lbl.setText(snippet)
             hoi = _get_hoi4_window_info()
+            sc = _read_hoi4_gui_scale(self.docs_dir)
             if hoi:
                 mx, my, mw, _mh = _get_monitor_rect(hoi.get("monitor"))
                 if not _is_hyprland():
@@ -3026,8 +3685,25 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             else:
                 scr = QApplication.primaryScreen().availableGeometry()
                 mx, my, mw = scr.x(), scr.y(), scr.width()
-            self.move(mx + mw - self.width() - 26, my + 78)
+            tx = mx + max(int(round(562 * sc)), (mw - self.width()) // 2)
+            ty = my + int(round(92 * sc))
+            self.move(tx, ty)
+            prev_anim = getattr(self, "_fade_anim", None)
+            if prev_anim is not None:
+                prev_anim.stop()
+            if sys.platform.startswith("linux") and "xcb" in QGuiApplication.platformName().lower():
+                _x11_prepare_notification_type(int(self.winId()), int(hoi["xid"]) if hoi and "xid" in hoi else None)
+            self.setWindowOpacity(0.0)
             self.show()
+            QApplication.processEvents()
+            _attach_overlay_to_hoi4(self, is_toast=True)
+            anim = QPropertyAnimation(self, b"windowOpacity", self)
+            anim.setDuration(180)
+            anim.setStartValue(0.0)
+            anim.setEndValue(1.0)
+            anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+            self._fade_anim = anim
+            anim.start()
             self._auto_hide.start(14000)
 
         def _on_open(self) -> None:
@@ -3146,20 +3822,157 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                 members = [t for t in ("ITA", "FRA") if t != self.player_tag]
             return name[:60], members
 
+    class ChatInputEdit(QTextEdit):
+        """Multi-line resizable diplomatic input box (Enter sends, Shift+Enter inserts newline)."""
+
+        returnPressed = Signal()
+
+        def __init__(self, parent: QWidget | None = None) -> None:
+            super().__init__(parent)
+            self.setAcceptRichText(False)
+            self.setTabChangesFocus(True)
+            self.setMinimumHeight(30)
+
+        def keyPressEvent(self, ev) -> None:
+            if ev.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not (ev.modifiers() & Qt.KeyboardModifier.ShiftModifier):
+                self.returnPressed.emit()
+                ev.accept()
+                return
+            super().keyPressEvent(ev)
+
+        def text(self) -> str:
+            return self.toPlainText()
+
+        def setText(self, s: str) -> None:
+            self.setPlainText(s)
+
+    class TopbarOverlayButton(QWidget):
+        """Invisible clickable overlay button aligned over HOI4's in-game Chancellery topbar button.
+
+        Remains visually transparent when idle/unhovered so the real HOI4 topbar sprite shows through,
+        and paints Vanilla Frame-2 illumination only while hovered or while the Chancellery drawer is open.
+        """
+
+        left_clicked = Signal()
+        right_clicked = Signal()
+
+        def __init__(self, btn_pm: QPixmap | None) -> None:
+            super().__init__(
+                None,
+                Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint,
+            )
+            self.setWindowTitle("HOI4_COP_TOPBAR_BTN")
+            self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+            self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.setToolTip(
+                "<b>Konzert der Mächte: Staatskanzlei</b><br>"
+                "Linksklick: Öffnet bzw. schließt die Staatskanzlei.<br>"
+                "Rechtsklick: Öffnet direkt das letzte Gespräch."
+            )
+            self._pm = btn_pm
+            self._active: bool = False
+            self._hovered: bool = False
+            self._attached_hoi_xid: int | None = None
+
+        def set_active(self, active: bool) -> None:
+            val = bool(active)
+            if self._active != val:
+                self._active = val
+                self.update()
+
+        def hideEvent(self, ev) -> None:
+            self._attached_hoi_xid = None
+            self._hovered = False
+            super().hideEvent(ev)
+
+        def enterEvent(self, ev) -> None:
+            self._hovered = True
+            self.update()
+            super().enterEvent(ev)
+
+        def leaveEvent(self, ev) -> None:
+            self._hovered = False
+            self.update()
+            super().leaveEvent(ev)
+
+        def mousePressEvent(self, ev) -> None:
+            if ev.button() == Qt.MouseButton.RightButton:
+                self.right_clicked.emit()
+            elif ev.button() == Qt.MouseButton.LeftButton:
+                self.left_clicked.emit()
+            ev.accept()
+
+        def sync_to_hoi4(self, mx: int, my: int, sc: float, hoi_xid: int | None = None) -> None:
+            x = mx + int(round(676 * sc))
+            y = my + int(round(35 * sc))
+            w = max(24, int(round(55 * sc)))
+            h = max(20, int(round(41 * sc)))
+            was_vis = self.isVisible()
+            is_xcb = sys.platform.startswith("linux") and "xcb" in QGuiApplication.platformName().lower()
+            geom_changed = self.x() != x or self.y() != y or self.width() != w or self.height() != h
+            if geom_changed:
+                self.setGeometry(x, y, w, h)
+            needs_attach = (not was_vis) or (hoi_xid != self._attached_hoi_xid)
+            if not was_vis:
+                if is_xcb:
+                    _x11_prepare_notification_type(int(self.winId()), hoi_xid)
+                self.show()
+            if is_xcb and hoi_xid and needs_attach:
+                _attach_overlay_to_hoi4(self, is_toast=False)
+                self._attached_hoi_xid = hoi_xid
+                self.raise_()
+
+        def paintEvent(self, _ev) -> None:
+            p = QPainter(self)
+            p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+            w, h = self.width(), self.height()
+            if (self._active or self._hovered) and self._pm is not None and not self._pm.isNull():
+                p.drawPixmap(QRect(0, 0, w, h), self._pm, self._pm.rect())
+            else:
+                # Visually invisible 2-alpha fill ensures X11/Qt hit-testing over the underlying HOI4 topbar button
+                p.fillRect(0, 0, w, h, QColor(0, 0, 0, 2))
+
     class ChancelleryWindow(QWidget):
         """Main frameless Vanilla-HOI4-skinned Concert of Powers Chancellery overlay."""
 
         def __init__(self, app: QApplication) -> None:
-            super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+            super().__init__(
+                None,
+                Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint,
+            )
             self.app = app
             self.setWindowTitle("HOI4_COP_CABINET")
-            self.resize(1160, 800)
+            self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+            self.setMinimumSize(520, 600)
+            self.resize(544, 960)
             self.cfg = load_settings()
             self.game_dir, self.docs_dir = resolve_hoi4_paths(self.cfg)
             self.game_log = (self.docs_dir / "logs" / "game.log") if self.docs_dir else None
             self.db = WorldDB(game_dir=self.game_dir, mod_dir=MOD_DIR)
             self.skin = ClausewitzSkin(self.game_dir)
             self.flags = FlagCache(self.game_dir, self.db, self.skin)
+            self.sounds = Hoi4SoundBank(self.game_dir, disabled=(preview_out is not None))
+            self.topbar_btn = TopbarOverlayButton(self.skin.topbar_btn_lit)
+            self.topbar_btn.left_clicked.connect(self._toggle_from_topbar_btn)
+            self.topbar_btn.right_clicked.connect(lambda: self.show_docked(0))
+            self._drawer_width: int | None = None
+            self._attached_hoi_xid: int | None = None
+            self._saw_hoi4: bool = False
+            self._hiding: bool = False
+            self._sliding: bool = False
+            self._shown_at: float = 0.0
+            self._last_world_tick_date: str = ""
+            self._seen_world_events: set[tuple[str, str]] = set()
+            self._slide_anim: QVariantAnimation | None = None
+            self._edge_dragging: bool = False
+            self._edge_drag_start_x: int = 0
+            self._edge_drag_start_w: int = 544
+            self._script_path = Path(__file__).resolve()
+            try:
+                self._script_mtime = self._script_path.stat().st_mtime
+            except OSError:
+                self._script_mtime = 0.0
 
             self.player = "GER"
             self.partner = "ITA"
@@ -3199,7 +4012,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                 self.log_inode = 0
                 self.log_pos = 0
 
-            self.toast = DispatchToastWindow(self.flags, self.skin)
+            self.toast = DispatchToastWindow(self.flags, self.skin, docs_dir=self.docs_dir)
             self.toast.open_requested.connect(self._open_from_toast)
 
             self._build_ui()
@@ -3211,11 +4024,17 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
 
             self.poll_timer = QTimer(self)
             self.poll_timer.timeout.connect(self._tick_poll)
-            self.poll_timer.start(350)
+            self.poll_timer.start(120)
 
             self.typing_timer = QTimer(self)
             self.typing_timer.timeout.connect(self._on_typing_tick)
             self.typing_timer.start(450)
+
+        def _toggle_from_topbar_btn(self) -> None:
+            if self.isVisible() and not self._hiding:
+                self.hide_to_game()
+            else:
+                self.show_docked(0)
 
         def _update_hdr_status(self, extra: str | None = None) -> None:
             if extra:
@@ -3229,50 +4048,65 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self.hdr_status.setText(f"{self.player} • {d_txt} • Spannung {th_txt} • KI: {ki_txt}")
 
         def _build_ui(self) -> None:
-            outer = QVBoxLayout(self)
-            outer.setContentsMargins(0, 0, 0, 0)
-            root = NineSliceFrame(self.skin.tiled_bg, margin=56, darken_alpha=28, border_color="#806c43")
+            root = NineSliceFrame(self.skin.tiled_bg, margin=64, darken_alpha=0, border_color=None, parent=self)
             root.setObjectName("CabinetRoot")
-            outer.addWidget(root)
+            self._drawer_root = root
+            root.setGeometry(-6, 0, self.width() + 6, self.height())
 
             lay = QVBoxLayout(root)
-            lay.setContentsMargins(14, 12, 14, 14)
-            lay.setSpacing(8)
+            lay.setContentsMargins(16, 7, 11, 10)
+            lay.setSpacing(5)
 
-            hdr = NineSliceFrame(self.skin.header_large, margin=12, darken_alpha=30, border_color="#6b5936")
+            hdr = NineSliceFrame(self.skin.header_bg, margin=24, darken_alpha=0, border_color=None)
             hdr.setObjectName("HeaderBar")
-            hdr.setFixedHeight(54)
-            hdr.mousePressEvent = self._hdr_mouse_press  # type: ignore[method-assign]
-            hdr.mouseMoveEvent = self._hdr_mouse_move  # type: ignore[method-assign]
+            hdr.setFixedHeight(41)
+            self.hdr_bar = hdr
             hlay = QHBoxLayout(hdr)
-            hlay.setContentsMargins(12, 6, 10, 6)
-            hlay.setSpacing(10)
+            hlay.setContentsMargins(18, 4, 8, 4)
+            hlay.setSpacing(8)
 
-            self.hdr_flag = QLabel()
-            self.hdr_flag.setPixmap(self.flags.get_pixmap(self.player, 48, 31))
-            self.hdr_title = QLabel("AUSWÄRTIGES AMT — STAATSKANZLEI")
+            self.hdr_title = QLabel("STAATSKANZLEI")
             self.hdr_title.setObjectName("HeaderTitle")
-            self.hdr_status = QLabel("")
-            self.hdr_status.setObjectName("SubHint")
-            btn_sim_disp = QPushButton("Depesche empfangen")
-            btn_sim_disp.clicked.connect(self._trigger_proactive_dispatch_manual)
             btn_close = QPushButton()
             btn_close.setObjectName("CloseIconBtn")
             btn_close.setFixedSize(32, 32)
             btn_close.setIcon(QIcon(self.skin.close_btn_pm))
             btn_close.setIconSize(QSize(30, 30))
             btn_close.setToolTip("Zurück ins Spiel [ESC]")
-            btn_close.clicked.connect(self.hide)
+            btn_close.clicked.connect(self.hide_to_game)
 
-            hlay.addWidget(self.hdr_flag)
             hlay.addWidget(self.hdr_title)
             hlay.addStretch(1)
-            hlay.addWidget(self.hdr_status)
-            hlay.addWidget(btn_sim_disp)
             hlay.addWidget(btn_close)
             lay.addWidget(hdr)
 
+            sub_bar = QFrame()
+            sub_bar.setObjectName("SubStatusBar")
+            sub_bar.setFixedHeight(30)
+            slay = QHBoxLayout(sub_bar)
+            slay.setContentsMargins(8, 3, 6, 3)
+            slay.setSpacing(8)
+            self.hdr_flag = QLabel()
+            self.hdr_flag.setPixmap(self.flags.get_pixmap(self.player, 30, 19))
+            self.hdr_status = QLabel("")
+            self.hdr_status.setObjectName("SubHint")
+            btn_sim_disp = QPushButton("Depesche")
+            btn_sim_disp.setObjectName("CompactBtn")
+            btn_sim_disp.setToolTip("Sofort eine diplomatische Sondierung aus dem Ausland empfangen")
+            btn_sim_disp.clicked.connect(self._trigger_proactive_dispatch_manual)
+            self.btn_debug_toggle = QPushButton("Debug")
+            self.btn_debug_toggle.setObjectName("DebugToggleBtn")
+            self.btn_debug_toggle.setCheckable(True)
+            self.btn_debug_toggle.setToolTip("Debug-Modus (100 % Überzeugungskraft: KI stimmt allen Vorschlägen grundsätzlich zu)")
+            self.btn_debug_toggle.toggled.connect(self._on_debug_toggle_changed)
+            slay.addWidget(self.hdr_flag)
+            slay.addWidget(self.hdr_status, 1)
+            slay.addWidget(self.btn_debug_toggle)
+            slay.addWidget(btn_sim_disp)
+            lay.addWidget(sub_bar)
+
             self.tabs = QTabWidget()
+            self.tabs.currentChanged.connect(lambda _idx: self.sounds.play("tab"))
             lay.addWidget(self.tabs, 1)
 
             self._build_tab1_chat()
@@ -3281,69 +4115,95 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self._build_tab4_eu4_builder()
             self._build_tab5_api_settings()
 
+            self._edge_grip = QFrame(self)
+            self._edge_grip.setStyleSheet("background: transparent;")
+            self._edge_grip.setCursor(Qt.CursorShape.SizeHorCursor)
+            self._edge_grip.setToolTip("Seitenmenü breiter/schmaler ziehen")
+            self._edge_grip.mousePressEvent = self._edge_mouse_press  # type: ignore[method-assign]
+            self._edge_grip.mouseMoveEvent = self._edge_mouse_move  # type: ignore[method-assign]
+            self._edge_grip.mouseReleaseEvent = self._edge_mouse_release  # type: ignore[method-assign]
+            self._edge_grip.setGeometry(max(0, self.width() - 6), 0, 6, self.height())
+            self._edge_grip.raise_()
+
         # ---------------- TAB 1: INBOX & DIPLOMACY CHAT ----------------
         def _build_tab1_chat(self) -> None:
             w = QWidget()
             row = QHBoxLayout(w)
-            row.setContentsMargins(8, 8, 8, 8)
-            row.setSpacing(10)
+            row.setContentsMargins(6, 6, 6, 6)
+            row.setSpacing(0)
 
-            left_frame = NineSliceFrame(self.skin.tiled_small, margin=14, darken_alpha=45, border_color="#4c412d")
-            left_frame.setFixedWidth(284)
+            left_frame = NineSliceFrame(self.skin.tiled_small, margin=14, darken_alpha=35, border_color="#3f453d")
+            left_frame.setMinimumWidth(135)
+            left_frame.setMaximumWidth(380)
             left = QVBoxLayout(left_frame)
-            left.setContentsMargins(8, 8, 8, 8)
-            left.setSpacing(6)
+            left.setContentsMargins(6, 6, 6, 6)
+            left.setSpacing(5)
 
-            banner = NineSliceFrame(self.skin.cat_header, margin=10, darken_alpha=24, border_color="#635235")
-            banner.setFixedHeight(30)
+            banner = NineSliceFrame(self.skin.cat_header, margin=10, darken_alpha=20, border_color="#495046")
+            banner.setFixedHeight(28)
             blay = QHBoxLayout(banner)
-            blay.setContentsMargins(10, 2, 8, 2)
+            blay.setContentsMargins(8, 2, 6, 2)
             blbl = QLabel("DIPLOMATISCHES KORPS")
             blbl.setObjectName("SectionBanner")
             blay.addWidget(blbl)
 
             self.country_filter_ed = QLineEdit()
-            self.country_filter_ed.setPlaceholderText("Nation suchen (z. B. Italien, SOV, POL)...")
+            self.country_filter_ed.setPlaceholderText("Nation suchen...")
             self.country_filter_ed.textChanged.connect(self._refresh_inbox_list)
             self.inbox_list = QListWidget()
             self.inbox_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-            self.inbox_list.setIconSize(QSize(37, 24))
+            self.inbox_list.setIconSize(QSize(32, 21))
             self.inbox_list.currentItemChanged.connect(self._on_inbox_selected)
             left.addWidget(banner)
             left.addWidget(self.country_filter_ed)
             left.addWidget(self.inbox_list, 1)
-            row.addWidget(left_frame)
 
-            right = QVBoxLayout()
-            right.setSpacing(7)
+            right_wrap = QWidget()
+            right_wrap.setMinimumWidth(240)
+            right = QVBoxLayout(right_wrap)
+            right.setContentsMargins(4, 0, 0, 0)
+            right.setSpacing(5)
 
-            phdr_frame = NineSliceFrame(self.skin.cat_header, margin=10, darken_alpha=32, border_color="#655336")
-            phdr_frame.setFixedHeight(46)
+            phdr_frame = NineSliceFrame(self.skin.cat_header, margin=10, darken_alpha=24, border_color="#495046")
+            phdr_frame.setFixedHeight(48)
             phdr = QHBoxLayout(phdr_frame)
-            phdr.setContentsMargins(10, 4, 8, 4)
-            phdr.setSpacing(10)
+            phdr.setContentsMargins(7, 4, 7, 4)
+            phdr.setSpacing(7)
             self.partner_flag_lbl = QLabel()
+            pinfo = QVBoxLayout()
+            pinfo.setContentsMargins(0, 0, 0, 0)
+            pinfo.setSpacing(1)
             self.partner_hdr_lbl = QLabel()
             self.partner_hdr_lbl.setObjectName("PartnerHdr")
             self.partner_stats_lbl = QLabel("")
             self.partner_stats_lbl.setObjectName("SubHint")
+            pinfo.addWidget(self.partner_hdr_lbl)
+            pinfo.addWidget(self.partner_stats_lbl)
             phdr.addWidget(self.partner_flag_lbl)
-            phdr.addWidget(self.partner_hdr_lbl, 1)
-            phdr.addWidget(self.partner_stats_lbl)
-            self.btn_sync_eu4 = QPushButton("Vertragswerk")
+            phdr.addLayout(pinfo, 1)
+            self.btn_sync_eu4 = QPushButton("Verträge")
+            self.btn_sync_eu4.setObjectName("CompactBtn")
             self.btn_sync_eu4.clicked.connect(lambda: self.tabs.setCurrentIndex(3))
             phdr.addWidget(self.btn_sync_eu4)
             right.addWidget(phdr_frame)
+
+            self.tab1_vsplit = QSplitter(Qt.Orientation.Vertical)
+            self.tab1_vsplit.setHandleWidth(5)
+            self.tab1_vsplit.setChildrenCollapsible(False)
 
             self.chat_view = QTextEdit()
             self.chat_view.setReadOnly(True)
             self.chat_view.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             self.chat_view.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             self.chat_view.setFont(QFont("Noto Sans", 10))
-            right.addWidget(self.chat_view, 3)
+            self.chat_view.setMinimumHeight(90)
+            self.tab1_vsplit.addWidget(self.chat_view)
 
-            bbar = QHBoxLayout()
-            bbar.setSpacing(6)
+            sug_wrap = QWidget()
+            sug_wrap.setMinimumHeight(34)
+            bbar = QHBoxLayout(sug_wrap)
+            bbar.setContentsMargins(0, 2, 0, 2)
+            bbar.setSpacing(5)
             self.brain_btn = QPushButton("Vorschläge des Außenamts")
             self.brain_btn.clicked.connect(self._run_brainstorm)
             self.sug_btns: list[QPushButton] = []
@@ -3354,73 +4214,99 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                 sb.clicked.connect(self._use_suggestion)
                 self.sug_btns.append(sb)
                 bbar.addWidget(sb, 1)
-            right.addLayout(bbar)
+            self.tab1_vsplit.addWidget(sug_wrap)
 
-            deal_box = NineSliceFrame(self.skin.paper_bg, margin=16, darken_alpha=155, border_color="#78633b")
+            deal_box = NineSliceFrame(self.skin.paper_bg, margin=16, darken_alpha=175, border_color="#4a5146")
             deal_box.setObjectName("CardBox")
+            deal_box.setMinimumHeight(64)
             dlay = QHBoxLayout(deal_box)
-            dlay.setContentsMargins(10, 8, 10, 8)
-            dlay.setSpacing(10)
+            dlay.setContentsMargins(8, 6, 8, 6)
+            dlay.setSpacing(8)
             self.deal_preview = QTextEdit()
             self.deal_preview.setObjectName("DealParchment")
             self.deal_preview.setReadOnly(True)
             self.deal_preview.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            self.deal_preview.setMaximumHeight(106)
+            self.deal_preview.setMinimumHeight(44)
             self.deal_preview.setPlaceholderText("Kein aktiver Vertragsentwurf — offene diplomatische Unterredung.")
             self.sign_btn = QPushButton("Vertrag\nunterzeichnen")
             self.sign_btn.setObjectName("PrimaryGoldBtn")
+            self.sign_btn.setStyleSheet("padding: 4px 6px;")
             self.sign_btn.setEnabled(False)
-            self.sign_btn.setMinimumHeight(82)
+            self.sign_btn.setFixedWidth(114)
+            self.sign_btn.setMinimumHeight(44)
             self.sign_btn.clicked.connect(self._sign_current_deal)
-            dlay.addWidget(self.deal_preview, 3)
-            dlay.addWidget(self.sign_btn, 1)
-            right.addWidget(deal_box)
+            dlay.addWidget(self.deal_preview, 1)
+            dlay.addWidget(self.sign_btn)
+            self.tab1_vsplit.addWidget(deal_box)
 
-            inp = QHBoxLayout()
-            inp.setSpacing(6)
-            self.msg_ed = QLineEdit()
-            self.msg_ed.setPlaceholderText("Depesche verfassen (z. B.: 'Wir bieten 2 Zivilfabriken und 2000 Gewehre für Podgorica (1085) und Nichtangriffspakt')...")
+            inp_wrap = QWidget()
+            inp_wrap.setMinimumHeight(38)
+            inp = QHBoxLayout(inp_wrap)
+            inp.setContentsMargins(0, 2, 0, 0)
+            inp.setSpacing(5)
+            self.msg_ed = ChatInputEdit()
+            self.msg_ed.setPlaceholderText("Depesche verfassen (Enter = Senden)...")
             self.msg_ed.returnPressed.connect(self._send_chat)
-            self.send_btn = QPushButton("Depesche senden")
+            self.send_btn = QPushButton("Senden")
             self.send_btn.setObjectName("PrimaryGoldBtn")
             self.send_btn.clicked.connect(self._send_chat)
-            inp.addWidget(self.msg_ed, 4)
-            inp.addWidget(self.send_btn, 1)
-            right.addLayout(inp)
+            inp.addWidget(self.msg_ed, 1)
+            inp.addWidget(self.send_btn)
+            self.tab1_vsplit.addWidget(inp_wrap)
 
-            row.addLayout(right, 1)
-            self.tabs.addTab(w, "AUSWÄRTIGE DIPLOMATIE")
+            self.tab1_vsplit.setStretchFactor(0, 5)
+            self.tab1_vsplit.setStretchFactor(1, 0)
+            self.tab1_vsplit.setStretchFactor(2, 1)
+            self.tab1_vsplit.setStretchFactor(3, 0)
+            self.tab1_vsplit.setSizes([520, 38, 96, 44])
+            right.addWidget(self.tab1_vsplit, 1)
+
+            self.tab1_hsplit = QSplitter(Qt.Orientation.Horizontal)
+            self.tab1_hsplit.setHandleWidth(5)
+            self.tab1_hsplit.setChildrenCollapsible(False)
+            self.tab1_hsplit.addWidget(left_frame)
+            self.tab1_hsplit.addWidget(right_wrap)
+            self.tab1_hsplit.setStretchFactor(0, 0)
+            self.tab1_hsplit.setStretchFactor(1, 1)
+            self.tab1_hsplit.setSizes([182, 340])
+            row.addWidget(self.tab1_hsplit, 1)
+            self.tabs.addTab(w, "DIPLOMATIE")
 
         # ---------------- TAB 2: CUSTOM GROUPS & CONFERENCES ----------------
         def _build_tab2_summit(self) -> None:
             w = QWidget()
             row = QHBoxLayout(w)
-            row.setContentsMargins(8, 8, 8, 8)
-            row.setSpacing(10)
+            row.setContentsMargins(6, 6, 6, 6)
+            row.setSpacing(0)
 
-            left_frame = NineSliceFrame(self.skin.tiled_small, margin=14, darken_alpha=45, border_color="#4c412d")
-            left_frame.setFixedWidth(284)
+            left_frame = NineSliceFrame(self.skin.tiled_small, margin=14, darken_alpha=35, border_color="#3f453d")
+            left_frame.setMinimumWidth(135)
+            left_frame.setMaximumWidth(380)
             left = QVBoxLayout(left_frame)
-            left.setContentsMargins(8, 8, 8, 8)
-            left.setSpacing(6)
+            left.setContentsMargins(6, 6, 6, 6)
+            left.setSpacing(5)
 
-            banner = NineSliceFrame(self.skin.cat_header, margin=10, darken_alpha=24, border_color="#635235")
-            banner.setFixedHeight(30)
+            banner = NineSliceFrame(self.skin.cat_header, margin=10, darken_alpha=20, border_color="#495046")
+            banner.setFixedHeight(28)
             blay = QHBoxLayout(banner)
-            blay.setContentsMargins(10, 2, 8, 2)
-            blbl = QLabel("DIPLOMATISCHE GRUPPEN")
+            blay.setContentsMargins(8, 2, 6, 2)
+            blbl = QLabel("GRUPPEN")
             blbl.setObjectName("SectionBanner")
             blay.addWidget(blbl)
             left.addWidget(banner)
 
             g_btns = QHBoxLayout()
             g_btns.setSpacing(4)
-            btn_new = QPushButton("+ Neue Gruppe")
+            btn_new = QPushButton("+ Neu")
             btn_new.setObjectName("PrimaryGoldBtn")
+            btn_new.setStyleSheet("padding: 4px 6px;")
             btn_new.clicked.connect(self._create_group)
-            btn_edit = QPushButton("Bearbeiten")
+            btn_edit = QPushButton("Bearb.")
+            btn_edit.setStyleSheet("padding: 4px 6px;")
             btn_edit.clicked.connect(self._edit_group)
-            btn_del = QPushButton("Löschen")
+            btn_del = QPushButton("×")
+            btn_del.setToolTip("Ausgewählte Gruppe löschen")
+            btn_del.setStyleSheet("padding: 4px 6px;")
             btn_del.clicked.connect(self._delete_group)
             g_btns.addWidget(btn_new, 2)
             g_btns.addWidget(btn_edit, 1)
@@ -3431,12 +4317,14 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self.group_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
             self.group_list.currentItemChanged.connect(self._on_group_selected)
             left.addWidget(self.group_list, 1)
-            row.addWidget(left_frame)
 
-            right = QVBoxLayout()
-            right.setSpacing(7)
+            right_wrap = QWidget()
+            right_wrap.setMinimumWidth(240)
+            right = QVBoxLayout(right_wrap)
+            right.setContentsMargins(4, 0, 0, 0)
+            right.setSpacing(5)
 
-            ghdr_frame = NineSliceFrame(self.skin.cat_header, margin=10, darken_alpha=32, border_color="#655336")
+            ghdr_frame = NineSliceFrame(self.skin.cat_header, margin=10, darken_alpha=24, border_color="#495046")
             ghdr_frame.setFixedHeight(46)
             ghdr = QHBoxLayout(ghdr_frame)
             ghdr.setContentsMargins(10, 4, 8, 4)
@@ -3449,44 +4337,68 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             ghdr.addWidget(self.group_members_lbl, 1)
             right.addWidget(ghdr_frame)
 
+            self.tab2_vsplit = QSplitter(Qt.Orientation.Vertical)
+            self.tab2_vsplit.setHandleWidth(5)
+            self.tab2_vsplit.setChildrenCollapsible(False)
+
             self.summit_chat = QTextEdit()
             self.summit_chat.setReadOnly(True)
             self.summit_chat.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             self.summit_chat.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            self.summit_chat.setMinimumHeight(90)
             self.summit_chat.setPlaceholderText("Sprich gleichzeitig mit allen Staatsoberhäuptern dieser Gruppe...")
-            right.addWidget(self.summit_chat, 3)
+            self.tab2_vsplit.addWidget(self.summit_chat)
 
-            box = NineSliceFrame(self.skin.paper_bg, margin=16, darken_alpha=155, border_color="#78633b")
+            box = NineSliceFrame(self.skin.paper_bg, margin=16, darken_alpha=155, border_color="#4a5146")
             box.setObjectName("CardBox")
+            box.setMinimumHeight(64)
             tlay = QHBoxLayout(box)
-            tlay.setContentsMargins(10, 8, 10, 8)
+            tlay.setContentsMargins(8, 6, 8, 6)
             self.summit_deal_ed = QTextEdit()
             self.summit_deal_ed.setObjectName("DealParchment")
             self.summit_deal_ed.setReadOnly(True)
             self.summit_deal_ed.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            self.summit_deal_ed.setMaximumHeight(106)
+            self.summit_deal_ed.setMinimumHeight(44)
             self.summit_exec_btn = QPushButton("Gruppenvertrag\nratifizieren")
             self.summit_exec_btn.setObjectName("PrimaryGoldBtn")
             self.summit_exec_btn.setEnabled(False)
-            self.summit_exec_btn.setMinimumHeight(82)
+            self.summit_exec_btn.setMinimumHeight(44)
             self.summit_exec_btn.clicked.connect(self._execute_summit)
             tlay.addWidget(self.summit_deal_ed, 3)
             tlay.addWidget(self.summit_exec_btn, 1)
-            right.addWidget(box)
+            self.tab2_vsplit.addWidget(box)
 
-            inp = QHBoxLayout()
-            self.summit_msg_ed = QLineEdit()
-            self.summit_msg_ed.setPlaceholderText("An alle Staatsoberhäupter der Gruppe sprechen (z. B. Gebietsordnung, Bündnis, Annexion)...")
+            sinp_wrap = QWidget()
+            sinp_wrap.setMinimumHeight(38)
+            inp = QHBoxLayout(sinp_wrap)
+            inp.setContentsMargins(0, 2, 0, 0)
+            inp.setSpacing(5)
+            self.summit_msg_ed = ChatInputEdit()
+            self.summit_msg_ed.setPlaceholderText("An alle Staatsoberhäupter der Gruppe sprechen...")
             self.summit_msg_ed.returnPressed.connect(self._send_summit)
             self.summit_send_btn = QPushButton("An Gruppe senden")
             self.summit_send_btn.setObjectName("PrimaryGoldBtn")
             self.summit_send_btn.clicked.connect(self._send_summit)
-            inp.addWidget(self.summit_msg_ed, 4)
-            inp.addWidget(self.summit_send_btn, 1)
-            right.addLayout(inp)
+            inp.addWidget(self.summit_msg_ed, 1)
+            inp.addWidget(self.summit_send_btn)
+            self.tab2_vsplit.addWidget(sinp_wrap)
 
-            row.addLayout(right, 1)
-            self.tabs.addTab(w, "GRUPPEN & KONFERENZEN")
+            self.tab2_vsplit.setStretchFactor(0, 5)
+            self.tab2_vsplit.setStretchFactor(1, 1)
+            self.tab2_vsplit.setStretchFactor(2, 0)
+            self.tab2_vsplit.setSizes([560, 100, 44])
+            right.addWidget(self.tab2_vsplit, 1)
+
+            self.tab2_hsplit = QSplitter(Qt.Orientation.Horizontal)
+            self.tab2_hsplit.setHandleWidth(5)
+            self.tab2_hsplit.setChildrenCollapsible(False)
+            self.tab2_hsplit.addWidget(left_frame)
+            self.tab2_hsplit.addWidget(right_wrap)
+            self.tab2_hsplit.setStretchFactor(0, 0)
+            self.tab2_hsplit.setStretchFactor(1, 1)
+            self.tab2_hsplit.setSizes([182, 340])
+            row.addWidget(self.tab2_hsplit, 1)
+            self.tabs.addTab(w, "GRUPPEN")
 
         # ---------------- TAB 3: FREE EXECUTIVE DIRECTIVE ----------------
         def _build_tab3_directive(self) -> None:
@@ -3531,7 +4443,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self.dir_result_view.setPlaceholderText("Hier erscheinen Bericht und konkrete Spieleffekte vor der Bestätigung...")
             lay.addWidget(self.dir_result_view, 2)
 
-            self.tabs.addTab(w, "STAATSDIREKTIVEN")
+            self.tabs.addTab(w, "DIREKTIVEN")
 
         # ---------------- TAB 4: VERTRAGSWERK (STAATSVERTRAG) ----------------
         def _build_tab4_eu4_builder(self) -> None:
@@ -3595,18 +4507,18 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             grid.addWidget(self.sb_give_pp, 3, 1)
             lay.addLayout(grid)
 
-            crow = QHBoxLayout()
+            cgrid = QGridLayout()
+            cgrid.setHorizontalSpacing(10)
+            cgrid.setVerticalSpacing(6)
             self.cb_nap = QCheckBox("Nichtangriffspakt")
             self.cb_acc = QCheckBox("Militär. Durchmarsch")
             self.cb_fac = QCheckBox("Bündnisbeitritt")
             self.cb_war = QCheckBox("Kriegseintritt")
             self.cb_wp = QCheckBox("Weißer Friede")
             self.cb_guar = QCheckBox("Garantie")
-            for cb in (self.cb_nap, self.cb_acc, self.cb_fac, self.cb_war, self.cb_wp, self.cb_guar):
-                crow.addWidget(cb)
-            lay.addLayout(crow)
+            for idx, cb in enumerate((self.cb_nap, self.cb_acc, self.cb_fac, self.cb_war, self.cb_wp, self.cb_guar)):
+                cgrid.addWidget(cb, idx // 3, idx % 3)
 
-            crow2 = QHBoxLayout()
             self.cb_pup = QCheckBox("Marionette / Vasall:")
             self.cb_pup_lvl = QComboBox()
             for lvl_id, lvl_lbl in PUPPET_AUTONOMY_LEVELS.items():
@@ -3616,11 +4528,11 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self.cb_leave_fac = QCheckBox("Bündnisaustritt")
             self.cb_declare_war = QCheckBox("Kriegserklärung")
             self.cb_release_subj = QCheckBox("Vasall entlassen")
-            crow2.addWidget(self.cb_pup)
-            crow2.addWidget(self.cb_pup_lvl)
-            for cb in (self.cb_annex, self.cb_embargo, self.cb_leave_fac, self.cb_declare_war, self.cb_release_subj):
-                crow2.addWidget(cb)
-            lay.addLayout(crow2)
+            cgrid.addWidget(self.cb_pup, 2, 0)
+            cgrid.addWidget(self.cb_pup_lvl, 2, 1, 1, 2)
+            for idx, cb in enumerate((self.cb_annex, self.cb_embargo, self.cb_leave_fac, self.cb_declare_war, self.cb_release_subj)):
+                cgrid.addWidget(cb, 3 + (idx // 3), idx % 3)
+            lay.addLayout(cgrid)
 
             self.builder_states_lbl = QLabel("Gewählte Gebiete: Angebot (0) | Forderung (0)")
             lay.addWidget(self.builder_states_lbl)
@@ -3634,7 +4546,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             lay.addStretch(1)
 
             self._search_builder_states("Podgorica")
-            self.tabs.addTab(w, "VERTRAGSWERK")
+            self.tabs.addTab(w, "VERTRÄGE")
 
         # ---------------- TAB 5: IN-GAME API & PATH SETTINGS ----------------
         def _build_tab5_api_settings(self) -> None:
@@ -3680,6 +4592,9 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
 
             self.toast_cb = QCheckBox("Eingehende Depeschen als dezente Ecke-Einblendung im Spiel zeigen")
             form.addRow("Benachrichtigungen:", self.toast_cb)
+
+            self.debug_yesman_cb = QCheckBox("Debug-Modus (100 % Überzeugungskraft: KI stimmt Vorschlägen grundsätzlich zu)")
+            form.addRow("Debug-Modus:", self.debug_yesman_cb)
 
             self.hotkey_cb = QComboBox()
             self.hotkey_cb.addItems(HOTKEY_MODES)
@@ -3728,40 +4643,216 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             lay.addWidget(self.api_test_lbl)
             lay.addStretch(1)
 
-            self.tabs.addTab(w, "KI-VERBINDUNG")
+            self.tabs.addTab(w, "KI-SETUP")
 
-        # ---------------- HEADER DRAG & ESCAPE ----------------
-        def _hdr_mouse_press(self, ev) -> None:
-            if ev.button() == Qt.MouseButton.LeftButton:
-                self._drag_pos = ev.globalPosition().toPoint() - self.frameGeometry().topLeft()
+        # ---------------- LEFT DRAWER GEOMETRY, EDGE RESIZE, SOUNDS & VANILLA SLIDE ----------------
+        def resizeEvent(self, ev) -> None:
+            super().resizeEvent(ev)
+            droot = getattr(self, "_drawer_root", None)
+            if droot is not None and not getattr(self, "_sliding", False):
+                droot.setGeometry(-6, 0, self.width() + 6, self.height())
+            grip = getattr(self, "_edge_grip", None)
+            if grip is not None:
+                grip.setGeometry(max(0, self.width() - 6), 0, 6, self.height())
+                grip.raise_()
 
-        def _hdr_mouse_move(self, ev) -> None:
-            if self._drag_pos is not None and (ev.buttons() & Qt.MouseButton.LeftButton):
-                self.move(ev.globalPosition().toPoint() - self._drag_pos)
-
-        def keyPressEvent(self, ev) -> None:
-            if ev.key() == Qt.Key.Key_Escape:
-                self.hide()
-                return
-            super().keyPressEvent(ev)
-
-        def show_docked(self, tab_idx: int | None = None) -> None:
-            apply_hypr_overlay_rules()
-            if tab_idx is not None:
-                self.tabs.setCurrentIndex(tab_idx)
+        def _hoi4_or_screen_rect(self) -> tuple[int, int, int, int]:
             hoi = _get_hoi4_window_info()
             if hoi:
                 if _is_hyprland():
-                    mx, my, mw, mh = _get_monitor_rect(hoi.get("monitor"))
-                else:
-                    mx, my, mw, mh = hoi["at"][0], hoi["at"][1], hoi["size"][0], hoi["size"][1]
-            else:
-                scr = QApplication.primaryScreen().availableGeometry()
-                mx, my, mw, mh = scr.x(), scr.y(), scr.width(), scr.height()
-            self.move(mx + max(20, (mw - self.width()) // 2), my + max(20, (mh - self.height()) // 2))
+                    return _get_monitor_rect(hoi.get("monitor"))
+                return int(hoi["at"][0]), int(hoi["at"][1]), int(hoi["size"][0]), int(hoi["size"][1])
+            scr = QApplication.primaryScreen().availableGeometry()
+            return scr.x(), scr.y(), scr.width(), scr.height()
+
+        def _drawer_geometry(self) -> tuple[int, int, int, int]:
+            mx, my, mw, mh = self._hoi4_or_screen_rect()
+            sc = _read_hoi4_gui_scale(self.docs_dir)
+            top_offset = int(round(78 * sc))
+            target_x = mx
+            target_y = my + top_offset
+            drawer_h = max(600, mh - top_offset)
+            default_w = max(534, min(int(round(544 * sc)), int(mw * 0.44)))
+            max_w = max(544, min(960, mw - 40))
+            drawer_w = max(520, min(max_w, self._drawer_width or default_w))
+            return target_x, target_y, drawer_w, drawer_h
+
+        def _edge_mouse_press(self, ev) -> None:
+            if ev.button() == Qt.MouseButton.LeftButton:
+                self._edge_dragging = True
+                self._edge_drag_start_x = int(ev.globalPosition().x())
+                self._edge_drag_start_w = self.width()
+
+        def _edge_mouse_move(self, ev) -> None:
+            if self._edge_dragging and (ev.buttons() & Qt.MouseButton.LeftButton):
+                _mx, _my, mw, _mh = self._hoi4_or_screen_rect()
+                max_w = max(550, min(960, mw - 40))
+                dx = int(ev.globalPosition().x()) - self._edge_drag_start_x
+                new_w = max(520, min(max_w, self._edge_drag_start_w + dx))
+                self._drawer_width = new_w
+                self.resize(new_w, self.height())
+
+        def _edge_mouse_release(self, ev) -> None:
+            if ev.button() == Qt.MouseButton.LeftButton:
+                self._edge_dragging = False
+                self._drawer_width = self.width()
+
+        def keyPressEvent(self, ev) -> None:
+            if ev.key() == Qt.Key.Key_Escape:
+                self.hide_to_game()
+                return
+            super().keyPressEvent(ev)
+
+        def changeEvent(self, ev) -> None:
+            super().changeEvent(ev)
+            if ev.type() == QEvent.Type.ActivationChange and not self.isActiveWindow():
+                self._check_vanilla_topbar_switch()
+
+        def _check_vanilla_topbar_switch(self) -> None:
+            if not self.isVisible() or self._hiding or self._sliding:
+                return
+            if (time.monotonic() - self._shown_at) < 0.45:
+                return
+            if not sys.platform.startswith("linux"):
+                return
+            hoi = _get_hoi4_window_info()
+            if not hoi or "xid" not in hoi:
+                return
+            act = _x11_get_active_window()
+            if act != int(hoi["xid"]):
+                return
+            pos = _x11_get_pointer_pos()
+            if pos is None:
+                return
+            px, py = pos
+            mx, my = int(hoi["at"][0]), int(hoi["at"][1])
+            sc = _read_hoi4_gui_scale(self.docs_dir)
+            if mx <= px < mx + int(round(674 * sc)) and my <= py <= my + int(round(82 * sc)):
+                self.hide_to_game()
+
+        def _hide_immediate(self) -> None:
+            if self._slide_anim is not None:
+                self._slide_anim.stop()
+            self._sliding = False
+            self._hiding = False
+            self.topbar_btn.set_active(False)
+            self.toast._auto_hide.stop()
+            self.toast.hide()
+            if self.isVisible():
+                self.hide()
+            self._drawer_root.setGeometry(-6, 0, self.width() + 6, self.height())
+
+        def hide_to_game(self) -> None:
+            if self._hiding or not self.isVisible():
+                self.topbar_btn.set_active(False)
+                return
+            self._hiding = True
+            self._sliding = True
+            self.topbar_btn.set_active(False)
+            self.sounds.play("close")
+            if self._slide_anim is not None:
+                self._slide_anim.stop()
+            cur_w, cur_h = self.width(), self.height()
+            start_off = self._drawer_root.x()
+
+            anim = QVariantAnimation(self)
+            anim.setDuration(300)
+            anim.setStartValue(start_off)
+            anim.setEndValue(-(cur_w + 6))
+            anim.setEasingCurve(QEasingCurve.Type.InCubic)
+
+            def _on_slide_step(val) -> None:
+                self._drawer_root.setGeometry(int(val), 0, cur_w + 6, cur_h)
+
+            def _finish_hide() -> None:
+                self._sliding = False
+                self._drawer_root.setGeometry(-6, 0, self.width() + 6, self.height())
+                self._hiding = False
+                self.topbar_btn.set_active(False)
+                self.hide()
+                _focus_hoi4_window()
+
+            anim.valueChanged.connect(_on_slide_step)
+            anim.finished.connect(_finish_hide)
+            self._slide_anim = anim
+            anim.start()
+
+        def show_docked(self, tab_idx: int | None = None) -> None:
+            apply_hypr_overlay_rules()
+            self._hiding = False
+            self._shown_at = time.monotonic()
+            if tab_idx is not None:
+                self.tabs.setCurrentIndex(tab_idx)
+            target_x, target_y, drawer_w, drawer_h = self._drawer_geometry()
+            was_visible = self.isVisible()
+            if self._slide_anim is not None:
+                self._slide_anim.stop()
+            self.setWindowOpacity(1.0)
+            self.move(target_x, target_y)
+            self.resize(drawer_w, drawer_h)
+
+            hoi = _get_hoi4_window_info() if preview_out is None else None
+            hoi_xid = int(hoi["xid"]) if hoi and "xid" in hoi else None
+            sc = _read_hoi4_gui_scale(self.docs_dir)
+            is_xcb = sys.platform.startswith("linux") and "xcb" in QGuiApplication.platformName().lower()
+
+            if was_visible or preview_out is not None:
+                self._sliding = False
+                self._drawer_root.setGeometry(-6, 0, drawer_w + 6, drawer_h)
+                if is_xcb and preview_out is None:
+                    _x11_prepare_notification_type(int(self.winId()), hoi_xid)
+                self.show()
+                if preview_out is None:
+                    attached = _attach_overlay_to_hoi4(self, is_toast=False)
+                    if attached is not None:
+                        self._attached_hoi_xid = attached
+                    self.topbar_btn.set_active(True)
+                    if hoi:
+                        self.topbar_btn.sync_to_hoi4(int(hoi["at"][0]), int(hoi["at"][1]), sc, hoi_xid)
+                    self.raise_()
+                    self.activateWindow()
+                grip = getattr(self, "_edge_grip", None)
+                if grip is not None:
+                    grip.raise_()
+                return
+
+            self._sliding = True
+            self._drawer_root.setGeometry(-(drawer_w + 6), 0, drawer_w + 6, drawer_h)
+            if is_xcb:
+                _x11_prepare_notification_type(int(self.winId()), hoi_xid)
+
             self.show()
+            self.app.processEvents()
+            attached = _attach_overlay_to_hoi4(self, is_toast=False)
+            if attached is not None:
+                self._attached_hoi_xid = attached
+            self.topbar_btn.set_active(True)
+            if hoi:
+                self.topbar_btn.sync_to_hoi4(int(hoi["at"][0]), int(hoi["at"][1]), sc, hoi_xid)
             self.raise_()
             self.activateWindow()
+            self.sounds.play("open")
+
+            anim = QVariantAnimation(self)
+            anim.setDuration(300)
+            anim.setStartValue(-(drawer_w + 6))
+            anim.setEndValue(-6)
+            anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+
+            def _on_slide_in(val) -> None:
+                self._drawer_root.setGeometry(int(val), 0, drawer_w + 6, drawer_h)
+
+            def _finish_show() -> None:
+                self._sliding = False
+                self._drawer_root.setGeometry(-6, 0, self.width() + 6, self.height())
+                grip = getattr(self, "_edge_grip", None)
+                if grip is not None:
+                    grip.raise_()
+
+            anim.valueChanged.connect(_on_slide_in)
+            anim.finished.connect(_finish_show)
+            self._slide_anim = anim
+            anim.start()
 
         # ---------------- TAB 1 LOGIC ----------------
         def _typing_status_html(self, names: list[str], started_at: float) -> str:
@@ -3792,13 +4883,14 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                 return
             self.partner = t
             self.unread[t] = 0
-            self.partner_flag_lbl.setPixmap(self.flags.get_pixmap(t, 45, 29))
-            self.partner_hdr_lbl.setText(self.db.leader_label(t))
+            self.partner_flag_lbl.setPixmap(self.flags.get_pixmap(t, 38, 25))
+            self.partner_hdr_lbl.setText(f"{self.db.leader_name(t)} ({t})")
+            self.partner_hdr_lbl.setToolTip(self.db.leader_label(t))
             st = self.world_countries.get(t)
             if st:
-                self.partner_stats_lbl.setText(f"Beziehung: {st['op']:+d}  •  Fabriken: {st['ic']}  •  Divs: {st['divs']}")
+                self.partner_stats_lbl.setText(f"Beziehung: {st['op']:+d} • Fab.: {st['ic']} • Divs: {st['divs']}")
             else:
-                self.partner_stats_lbl.setText("Beziehung: —  •  Fabriken: —  •  Divs: —")
+                self.partner_stats_lbl.setText("Beziehung: — • Fab.: — • Divs: —")
             self._load_thread_ui(t)
             self._refresh_inbox_list()
 
@@ -3900,6 +4992,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             txt = self.msg_ed.text().strip()
             if not txt:
                 return
+            self.sounds.play("send")
             self.msg_ed.clear()
             p, q = self.player, self.partner
             hist = self.threads.setdefault(q, [])
@@ -4289,6 +5382,23 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self._refresh_inbox_list()
             self.api_test_lbl.setText(f"Pfade neu erkannt: Spiel={self.game_dir} | Dokumente={self.docs_dir}")
 
+        def _sync_debug_controls(self, enabled: bool) -> None:
+            val = bool(enabled)
+            if hasattr(self, "debug_yesman_cb"):
+                self.debug_yesman_cb.blockSignals(True)
+                self.debug_yesman_cb.setChecked(val)
+                self.debug_yesman_cb.blockSignals(False)
+            if hasattr(self, "btn_debug_toggle"):
+                self.btn_debug_toggle.blockSignals(True)
+                self.btn_debug_toggle.setChecked(val)
+                self.btn_debug_toggle.setText("Debug: 100%" if val else "Debug")
+                self.btn_debug_toggle.blockSignals(False)
+
+        def _on_debug_toggle_changed(self, checked: bool) -> None:
+            self.cfg["debug_yesman"] = bool(checked)
+            self._sync_debug_controls(bool(checked))
+            save_settings(self.cfg)
+
         def _apply_cfg_to_tab5(self) -> None:
             p = self.cfg.get("provider", PROVIDERS[0])
             if p in PROVIDERS:
@@ -4301,6 +5411,7 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             if pf in PROACTIVE_FREQS:
                 self.freq_cb.setCurrentText(pf)
             self.toast_cb.setChecked(bool(self.cfg.get("show_toast", True)))
+            self._sync_debug_controls(bool(self.cfg.get("debug_yesman", False)))
             hk = self.cfg.get("console_hotkey", HOTKEY_MODES[0])
             if hk in HOTKEY_MODES:
                 self.hotkey_cb.setCurrentText(hk)
@@ -4321,6 +5432,8 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             self.cfg["strict_free_only"] = self.free_guard_cb.isChecked()
             self.cfg["proactive_freq"] = self.freq_cb.currentText()
             self.cfg["show_toast"] = self.toast_cb.isChecked()
+            self.cfg["debug_yesman"] = self.debug_yesman_cb.isChecked()
+            self._sync_debug_controls(self.cfg["debug_yesman"])
             self.cfg["console_hotkey"] = self.hotkey_cb.currentText()
             self.cfg["hoi4_game_dir"] = self.game_dir_ed.text().strip()
             self.cfg["hoi4_docs_dir"] = self.docs_dir_ed.text().strip()
@@ -4396,12 +5509,97 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             )
             self._workers.append(sig)
 
+        def _hot_reload(self) -> None:
+            try:
+                self.poll_timer.stop()
+                self.typing_timer.stop()
+            except Exception:
+                pass
+            re_show = self.isVisible()
+            if lock_fd is not None:
+                try:
+                    os.close(lock_fd)
+                except OSError:
+                    pass
+            args = [sys.executable, str(self._script_path), "--daemon"]
+            if watch_mode:
+                args.append("--watch")
+            if re_show:
+                args.append("--show")
+            os.execv(sys.executable, args)
+
         def _tick_poll(self) -> None:
+            if watch_mode:
+                try:
+                    cur_mt = self._script_path.stat().st_mtime
+                    if cur_mt > self._script_mtime + 0.05:
+                        self._hot_reload()
+                        return
+                except OSError:
+                    pass
+
+            hoi = _get_hoi4_window_info() if preview_out is None else None
+            is_xcb = sys.platform.startswith("linux") and "xcb" in QGuiApplication.platformName().lower()
+            if hoi and "xid" in hoi:
+                self._saw_hoi4 = True
+                if is_xcb and _x11_is_window_hidden(int(hoi["xid"])):
+                    self._hide_immediate()
+                    self.topbar_btn.hide()
+                    hoi = None
+            elif self._saw_hoi4:
+                self._hide_immediate()
+                self.topbar_btn.hide()
+                self._attached_hoi_xid = None
+                self._saw_hoi4 = False
+                if not daemon_mode:
+                    self.poll_timer.stop()
+                    self.typing_timer.stop()
+                    self.app.quit()
+                    return
+            else:
+                self.topbar_btn.hide()
+
+            if self.isVisible() and not self._hiding:
+                self._check_vanilla_topbar_switch()
+
+            is_open = bool(self.isVisible() and not self._hiding)
+            self.topbar_btn.set_active(is_open)
+            if hoi and "xid" in hoi and preview_out is None:
+                hoi_xid = int(hoi["xid"])
+                if is_open and hoi_xid != self._attached_hoi_xid:
+                    att = _attach_overlay_to_hoi4(self, is_toast=False)
+                    if att is not None:
+                        self._attached_hoi_xid = att
+                self.topbar_btn.sync_to_hoi4(int(hoi["at"][0]), int(hoi["at"][1]), _read_hoi4_gui_scale(self.docs_dir), hoi_xid)
+
             if IPC_CMD_FILE.exists():
                 try:
                     cmd = IPC_CMD_FILE.read_text(encoding="utf-8", errors="ignore").strip()
                     IPC_CMD_FILE.unlink(missing_ok=True)
-                    if "SHOW" in cmd:
+                    if "QUIT" in cmd:
+                        self.topbar_btn.hide()
+                        self.toast.hide()
+                        self.poll_timer.stop()
+                        self.typing_timer.stop()
+                        self.app.quit()
+                        return
+                    elif "RELOAD" in cmd:
+                        self._hot_reload()
+                        return
+                    elif "HIDE" in cmd:
+                        self.hide_to_game()
+                    elif "TOGGLE" in cmd:
+                        if self.isVisible():
+                            self.hide_to_game()
+                        else:
+                            self.show_docked()
+                    elif cmd.startswith("TAB:"):
+                        try:
+                            tidx = int(cmd.split(":", 1)[1].strip())
+                            self.show_docked(tidx)
+                        except ValueError:
+                            self.show_docked()
+                    elif "SHOW" in cmd:
                         self.show_docked()
                 except Exception:
                     pass
@@ -4432,8 +5630,10 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                 if "<<COP_SESSION_START>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     self.player = _tag_clean(kv.get("player"), "GER")
-                    self.hdr_flag.setPixmap(self.flags.get_pixmap(self.player, 48, 31))
+                    self.hdr_flag.setPixmap(self.flags.get_pixmap(self.player, 30, 19))
                     self.tick_count = 0
+                    self._last_world_tick_date = ""
+                    self._seen_world_events.clear()
                     self._update_hdr_status()
                 elif "<<COP_COUNTRY_STATUS>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
@@ -4460,10 +5660,11 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                         }
                         if tg == self.partner:
                             st_c = self.world_countries[tg]
-                            self.partner_flag_lbl.setPixmap(self.flags.get_pixmap(tg, 45, 29))
-                            self.partner_hdr_lbl.setText(self.db.leader_label(tg))
+                            self.partner_flag_lbl.setPixmap(self.flags.get_pixmap(tg, 38, 25))
+                            self.partner_hdr_lbl.setText(f"{self.db.leader_name(tg)} ({tg})")
+                            self.partner_hdr_lbl.setToolTip(self.db.leader_label(tg))
                             self.partner_stats_lbl.setText(
-                                f"Beziehung: {st_c['op']:+d}  •  Fabriken: {st_c['ic']}  •  Divs: {st_c['divs']}"
+                                f"Beziehung: {st_c['op']:+d} • Fab.: {st_c['ic']} • Divs: {st_c['divs']}"
                             )
                 elif "<<COP_WORLD_TICK>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
@@ -4486,15 +5687,24 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                         "surr": float(kv.get("surr", 0.0) or 0.0),
                     }
                     self._update_hdr_status()
-                    self.tick_count += 1
-                    freq_n = PROACTIVE_FREQS.get(self.cfg.get("proactive_freq", "Normal (alle 4 Wochen)"), 4)
-                    if freq_n > 0 and self.tick_count % freq_n == 0 and (time.monotonic() - self.last_proactive_ts) > 45:
-                        self._spawn_proactive_dispatch(forced_sender=None)
+                    cur_date = kv.get("date", "").strip()
+                    date_advanced = bool(cur_date and self._last_world_tick_date and cur_date != self._last_world_tick_date)
+                    if cur_date:
+                        self._last_world_tick_date = cur_date
+                    if date_advanced:
+                        self.tick_count += 1
+                        freq_n = PROACTIVE_FREQS.get(self.cfg.get("proactive_freq", "Normal (alle 4 Wochen)"), 4)
+                        if freq_n > 0 and self.tick_count % freq_n == 0 and (time.monotonic() - self.last_proactive_ts) > 45:
+                            self._spawn_proactive_dispatch(forced_sender=None)
                 elif "<<COP_WORLD_EVENT>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     actor = _tag_clean(kv.get("actor") or kv.get("winner"), "")
-                    if actor and actor != self.player and (time.monotonic() - self.last_proactive_ts) > 25:
-                        self._spawn_proactive_dispatch(forced_sender=actor)
+                    ev_date = kv.get("date", self.world_ctx.get("date", ""))
+                    ev_key = (actor, ev_date)
+                    if actor and actor != self.player and ev_key not in self._seen_world_events:
+                        self._seen_world_events.add(ev_key)
+                        if (time.monotonic() - self.last_proactive_ts) > 25:
+                            self._spawn_proactive_dispatch(forced_sender=actor)
                 elif "<<COP_MAP_STATE>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     side = kv.get("side")
@@ -4530,13 +5740,19 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
                     self.show_docked(0)
                 elif "<<COP_UI_TOGGLE>>|" in line:
                     if self.isVisible():
-                        self.hide()
+                        self.hide_to_game()
                     else:
                         self.show_docked(0)
                 elif "<<COP_OPEN_GROUPS>>|" in line:
-                    self.show_docked(1)
+                    if self.isVisible() and self.tabs.currentIndex() == 1:
+                        self.hide_to_game()
+                    else:
+                        self.show_docked(1)
                 elif "<<COP_OPEN_SETTINGS>>|" in line:
-                    self.show_docked(4)
+                    if self.isVisible() and self.tabs.currentIndex() == 4:
+                        self.hide_to_game()
+                    else:
+                        self.show_docked(4)
 
             if refresh_list:
                 self._refresh_inbox_list()
@@ -4556,6 +5772,8 @@ def launch_overlay(daemon_mode: bool = False, show_on_start: bool = True, previe
             {"role": "partner", "text": "Buongiorno! Italien begrüßt den Austausch mit Berlin. Nennen Sie Ihre konkreten Vorschläge — sei es zu Afrika, dem Balkan oder der Rüstung.", "tag_badge": "discussing"},
         ]
         win._select_partner("ITA")
+        win.resize(544, 960)
+        win._drawer_root.setGeometry(-6, 0, win.width() + 6, win.height())
         win.show()
         win.repaint()
         app.processEvents()
@@ -4580,6 +5798,16 @@ if __name__ == "__main__":
         out_p = Path(sys.argv[idx + 1]) if idx + 1 < len(sys.argv) else Path("/tmp/cop_hoi4_ui_check.png")
         launch_overlay(daemon_mode=False, show_on_start=False, preview_out=out_p)
     elif "--daemon" in sys.argv:
-        launch_overlay(daemon_mode=True, show_on_start=("--show" in sys.argv))
+        launch_overlay(
+            daemon_mode=True,
+            show_on_start=("--show" in sys.argv),
+            watch_mode=("--watch" in sys.argv),
+            restart_existing=("--restart" in sys.argv),
+        )
     else:
-        launch_overlay(daemon_mode=False, show_on_start=True)
+        launch_overlay(
+            daemon_mode=False,
+            show_on_start=True,
+            watch_mode=("--watch" in sys.argv),
+            restart_existing=("--restart" in sys.argv),
+        )
