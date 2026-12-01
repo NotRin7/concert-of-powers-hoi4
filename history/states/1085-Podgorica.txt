@@ -8,6 +8,7 @@ state = {
 		add_core_of = YUG
 		add_core_of = MNT
 		victory_points = { 9809 3 }
+		victory_points = { 6913 1 }
 		buildings = {
 			infrastructure = 2
 			9809 = { naval_base = 1 }

@@ -1,0 +1,20 @@
+state = {
+	id = 1091
+	name = "STATE_1091"
+	manpower = 120000
+	state_category = pastoral
+	history = {
+		owner = YUG
+		add_core_of = YUG
+		add_core_of = SER
+		victory_points = { 11832 2 }
+		victory_points = { 9906 1 }
+		buildings = {
+			infrastructure = 2
+		}
+	}
+	provinces = {
+		9906 11832
+	}
+	local_supplies = 1.0
+}

@@ -9,6 +9,9 @@ pve_apply_state_endonyms = {
 				set_province_name = { id = 11767 name = PVE_VP_11767_ALB }
 				set_province_name = { id = 13255 name = PVE_VP_13255_ALB }
 				set_province_name = { id = 6900 name = PVE_VP_6900_ALB }
+				set_province_name = { id = 9875 name = PVE_VP_9875_ALB }
+				set_province_name = { id = 3884 name = PVE_VP_3884_ALB }
+				set_province_name = { id = 3448 name = PVE_VP_3448_ALB }
 			}
 		}
 		else_if = {
@@ -19,6 +22,9 @@ pve_apply_state_endonyms = {
 				set_province_name = { id = 11767 name = PVE_VP_11767_ITA }
 				set_province_name = { id = 13255 name = PVE_VP_13255_ITA }
 				set_province_name = { id = 6900 name = PVE_VP_6900_ITA }
+				set_province_name = { id = 9875 name = PVE_VP_9875_ITA }
+				set_province_name = { id = 3884 name = PVE_VP_3884_ITA }
+				set_province_name = { id = 3448 name = PVE_VP_3448_ITA }
 			}
 		}
 		else = {
@@ -28,6 +34,9 @@ pve_apply_state_endonyms = {
 				reset_province_name = 11767
 				reset_province_name = 13255
 				reset_province_name = 6900
+				reset_province_name = 9875
+				reset_province_name = 3884
+				reset_province_name = 3448
 			}
 		}
 	}
@@ -38,6 +47,8 @@ pve_apply_state_endonyms = {
 			set_state_name = PVE_ST_805_ALB
 			controller = {
 				set_province_name = { id = 914 name = PVE_VP_914_ALB }
+				set_province_name = { id = 13234 name = PVE_VP_13234_ALB }
+				set_province_name = { id = 13235 name = PVE_VP_13235_ALB }
 			}
 		}
 		else_if = {
@@ -45,12 +56,16 @@ pve_apply_state_endonyms = {
 			set_state_name = PVE_ST_805_ITA
 			controller = {
 				set_province_name = { id = 914 name = PVE_VP_914_ITA }
+				set_province_name = { id = 13234 name = PVE_VP_13234_ITA }
+				set_province_name = { id = 13235 name = PVE_VP_13235_ITA }
 			}
 		}
 		else = {
 			reset_state_name = yes
 			controller = {
 				reset_province_name = 914
+				reset_province_name = 13234
+				reset_province_name = 13235
 			}
 		}
 	}
@@ -61,6 +76,8 @@ pve_apply_state_endonyms = {
 			set_state_name = PVE_ST_934_ALB
 			controller = {
 				set_province_name = { id = 9780 name = PVE_VP_9780_ALB }
+				set_province_name = { id = 11762 name = PVE_VP_11762_ALB }
+				set_province_name = { id = 3896 name = PVE_VP_3896_ALB }
 			}
 		}
 		else_if = {
@@ -68,12 +85,16 @@ pve_apply_state_endonyms = {
 			set_state_name = PVE_ST_934_ITA
 			controller = {
 				set_province_name = { id = 9780 name = PVE_VP_9780_ITA }
+				set_province_name = { id = 11762 name = PVE_VP_11762_ITA }
+				set_province_name = { id = 3896 name = PVE_VP_3896_ITA }
 			}
 		}
 		else = {
 			reset_state_name = yes
 			controller = {
 				reset_province_name = 9780
+				reset_province_name = 11762
+				reset_province_name = 3896
 			}
 		}
 	}
@@ -85,6 +106,9 @@ pve_apply_state_endonyms = {
 			controller = {
 				set_province_name = { id = 6940 name = PVE_VP_6940_ALB }
 				set_province_name = { id = 9849 name = PVE_VP_9849_ALB }
+				set_province_name = { id = 6953 name = PVE_VP_6953_ALB }
+				set_province_name = { id = 9874 name = PVE_VP_9874_ALB }
+				set_province_name = { id = 9890 name = PVE_VP_9890_ALB }
 			}
 		}
 		else_if = {
@@ -93,6 +117,9 @@ pve_apply_state_endonyms = {
 			controller = {
 				set_province_name = { id = 6940 name = PVE_VP_6940_ITA }
 				set_province_name = { id = 9849 name = PVE_VP_9849_ITA }
+				set_province_name = { id = 6953 name = PVE_VP_6953_ITA }
+				set_province_name = { id = 9874 name = PVE_VP_9874_ITA }
+				set_province_name = { id = 9890 name = PVE_VP_9890_ITA }
 			}
 		}
 		else = {
@@ -100,6 +127,9 @@ pve_apply_state_endonyms = {
 			controller = {
 				reset_province_name = 6940
 				reset_province_name = 9849
+				reset_province_name = 6953
+				reset_province_name = 9874
+				reset_province_name = 9890
 			}
 		}
 	}
@@ -111,6 +141,7 @@ pve_apply_state_endonyms = {
 			controller = {
 				set_province_name = { id = 833 name = PVE_VP_833_ALB }
 				set_province_name = { id = 867 name = PVE_VP_867_ALB }
+				set_province_name = { id = 11856 name = PVE_VP_11856_ALB }
 			}
 		}
 		else_if = {
@@ -119,6 +150,7 @@ pve_apply_state_endonyms = {
 			controller = {
 				set_province_name = { id = 833 name = PVE_VP_833_ITA }
 				set_province_name = { id = 867 name = PVE_VP_867_ITA }
+				set_province_name = { id = 11856 name = PVE_VP_11856_ITA }
 			}
 		}
 		else = {
@@ -126,6 +158,7 @@ pve_apply_state_endonyms = {
 			controller = {
 				reset_province_name = 833
 				reset_province_name = 867
+				reset_province_name = 11856
 			}
 		}
 	}
@@ -136,6 +169,7 @@ pve_apply_state_endonyms = {
 			set_state_name = PVE_ST_1085_ALB
 			controller = {
 				set_province_name = { id = 9809 name = PVE_VP_9809_ALB }
+				set_province_name = { id = 6913 name = PVE_VP_6913_ALB }
 			}
 		}
 		else_if = {
@@ -143,12 +177,14 @@ pve_apply_state_endonyms = {
 			set_state_name = PVE_ST_1085_ITA
 			controller = {
 				set_province_name = { id = 9809 name = PVE_VP_9809_ITA }
+				set_province_name = { id = 6913 name = PVE_VP_6913_ITA }
 			}
 		}
 		else = {
 			reset_state_name = yes
 			controller = {
 				reset_province_name = 9809
+				reset_province_name = 6913
 			}
 		}
 	}
@@ -159,6 +195,8 @@ pve_apply_state_endonyms = {
 			set_state_name = PVE_ST_1086_ALB
 			controller = {
 				set_province_name = { id = 3882 name = PVE_VP_3882_ALB }
+				set_province_name = { id = 3865 name = PVE_VP_3865_ALB }
+				set_province_name = { id = 974 name = PVE_VP_974_ALB }
 			}
 		}
 		else_if = {
@@ -166,12 +204,16 @@ pve_apply_state_endonyms = {
 			set_state_name = PVE_ST_1086_ITA
 			controller = {
 				set_province_name = { id = 3882 name = PVE_VP_3882_ITA }
+				set_province_name = { id = 3865 name = PVE_VP_3865_ITA }
+				set_province_name = { id = 974 name = PVE_VP_974_ITA }
 			}
 		}
 		else = {
 			reset_state_name = yes
 			controller = {
 				reset_province_name = 3882
+				reset_province_name = 3865
+				reset_province_name = 974
 			}
 		}
 	}
@@ -182,6 +224,10 @@ pve_apply_state_endonyms = {
 			set_state_name = PVE_ST_1084_ALB
 			controller = {
 				set_province_name = { id = 3914 name = PVE_VP_3914_ALB }
+				set_province_name = { id = 841 name = PVE_VP_841_ALB }
+				set_province_name = { id = 9837 name = PVE_VP_9837_ALB }
+				set_province_name = { id = 9805 name = PVE_VP_9805_ALB }
+				set_province_name = { id = 9916 name = PVE_VP_9916_ALB }
 			}
 		}
 		else_if = {
@@ -189,12 +235,20 @@ pve_apply_state_endonyms = {
 			set_state_name = PVE_ST_1084_ITA
 			controller = {
 				set_province_name = { id = 3914 name = PVE_VP_3914_ITA }
+				set_province_name = { id = 841 name = PVE_VP_841_ITA }
+				set_province_name = { id = 9837 name = PVE_VP_9837_ITA }
+				set_province_name = { id = 9805 name = PVE_VP_9805_ITA }
+				set_province_name = { id = 9916 name = PVE_VP_9916_ITA }
 			}
 		}
 		else = {
 			reset_state_name = yes
 			controller = {
 				reset_province_name = 3914
+				reset_province_name = 841
+				reset_province_name = 9837
+				reset_province_name = 9805
+				reset_province_name = 9916
 			}
 		}
 	}
@@ -218,6 +272,134 @@ pve_apply_state_endonyms = {
 			reset_state_name = yes
 			controller = {
 				reset_province_name = 10203
+			}
+		}
+	}
+	IF = {
+		limit = { state = 1091 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_1091_ALB
+			controller = {
+				set_province_name = { id = 11832 name = PVE_VP_11832_ALB }
+				set_province_name = { id = 9906 name = PVE_VP_9906_ALB }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_1091_ITA
+			controller = {
+				set_province_name = { id = 11832 name = PVE_VP_11832_ITA }
+				set_province_name = { id = 9906 name = PVE_VP_9906_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11832
+				reset_province_name = 9906
+			}
+		}
+	}
+	IF = {
+		limit = { state = 1092 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_1092_ALB
+			controller = {
+				set_province_name = { id = 3922 name = PVE_VP_3922_ALB }
+				set_province_name = { id = 937 name = PVE_VP_937_ALB }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_1092_ITA
+			controller = {
+				set_province_name = { id = 3922 name = PVE_VP_3922_ITA }
+				set_province_name = { id = 937 name = PVE_VP_937_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 3922
+				reset_province_name = 937
+			}
+		}
+	}
+	IF = {
+		limit = { state = 1093 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_1093_ALB
+			controller = {
+				set_province_name = { id = 11998 name = PVE_VP_11998_ALB }
+				set_province_name = { id = 6979 name = PVE_VP_6979_ALB }
+			}
+		}
+		else_if = {
+			limit = { controller = { original_tag = ITA } }
+			set_state_name = PVE_ST_1093_ITA
+			controller = {
+				set_province_name = { id = 11998 name = PVE_VP_11998_ITA }
+				set_province_name = { id = 6979 name = PVE_VP_6979_ITA }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11998
+				reset_province_name = 6979
+			}
+		}
+	}
+	IF = {
+		limit = { state = 803 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_803_ALB
+			controller = {
+				set_province_name = { id = 11857 name = PVE_VP_11857_ALB }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11857
+			}
+		}
+	}
+	IF = {
+		limit = { state = 108 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_108_ALB
+			controller = {
+				set_province_name = { id = 9602 name = PVE_VP_9602_ALB }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 9602
+			}
+		}
+	}
+	IF = {
+		limit = { state = 1094 }
+		if = {
+			limit = { controller = { original_tag = ALB } }
+			set_state_name = PVE_ST_1094_ALB
+			controller = {
+				set_province_name = { id = 11887 name = PVE_VP_11887_ALB }
+				set_province_name = { id = 630 name = PVE_VP_630_ALB }
+			}
+		}
+		else = {
+			reset_state_name = yes
+			controller = {
+				reset_province_name = 11887
+				reset_province_name = 630
 			}
 		}
 	}
@@ -1013,6 +1195,12 @@ pve_refresh_all_endonyms = {
 	1086 = { pve_apply_state_endonyms = yes }
 	1084 = { pve_apply_state_endonyms = yes }
 	1083 = { pve_apply_state_endonyms = yes }
+	1091 = { pve_apply_state_endonyms = yes }
+	1092 = { pve_apply_state_endonyms = yes }
+	1093 = { pve_apply_state_endonyms = yes }
+	803 = { pve_apply_state_endonyms = yes }
+	108 = { pve_apply_state_endonyms = yes }
+	1094 = { pve_apply_state_endonyms = yes }
 	39 = { pve_apply_state_endonyms = yes }
 	850 = { pve_apply_state_endonyms = yes }
 	736 = { pve_apply_state_endonyms = yes }

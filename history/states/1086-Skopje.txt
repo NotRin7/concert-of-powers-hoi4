@@ -1,7 +1,7 @@
 state = {
 	id = 1086
 	name = "STATE_1086"
-	manpower = 410000
+	manpower = 430000
 	resources = {
 		chromium = 10
 	}
@@ -11,12 +11,14 @@ state = {
 		add_core_of = YUG
 		add_core_of = MAC
 		victory_points = { 3882 5 }
+		victory_points = { 3865 1 }
+		victory_points = { 974 1 }
 		buildings = {
 			infrastructure = 2
 		}
 	}
 	provinces = {
-		3865 3882 11832
+		974 3865 3882
 	}
 	local_supplies = 0.0
 }

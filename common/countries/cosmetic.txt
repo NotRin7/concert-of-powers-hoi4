@@ -1977,3 +1977,13 @@ EGY_ITA_PROTECTORATE = {
 	color = rgb { 46 116 64 }
 	color_ui = rgb { 46 116 64 }
 }
+
+ALB_SHQIPERIA = {
+	color = rgb { 145 25 32 }
+	color_ui = rgb { 145 25 32 }
+}
+
+ALB_ILLYRIA = {
+	color = rgb { 115 20 45 }
+	color_ui = rgb { 115 20 45 }
+}

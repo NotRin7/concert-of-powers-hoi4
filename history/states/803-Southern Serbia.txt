@@ -1,7 +1,7 @@
 state = {
 	id = 803
 	name = "STATE_803"
-	manpower = 150000
+	manpower = 80000
 	state_category = pastoral
 	history = {
 		owner = YUG
@@ -14,7 +14,7 @@ state = {
 		}
 	}
 	provinces = {
-		11857 11868
+		11857
 	}
 	local_supplies = 0.0
 }

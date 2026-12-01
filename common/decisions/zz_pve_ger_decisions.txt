@@ -950,11 +950,12 @@ GER_pve_reichsordnung_cat = {
 				106 = { is_controlled_by_ROOT_or_subject = yes }
 				803 = { is_controlled_by_ROOT_or_subject = yes }
 				184 = { is_controlled_by_ROOT_or_subject = yes }
+				1094 = { is_controlled_by_ROOT_or_subject = yes }
 			}
 		}
 
 		highlight_states = {
-			highlight_state_targets = { state = 106 state = 803 state = 184 }
+			highlight_state_targets = { state = 106 state = 803 state = 184 state = 1094 }
 		}
 
 		complete_effect = {
@@ -966,6 +967,9 @@ GER_pve_reichsordnung_cat = {
 			}
 			184 = {
 				if = { limit = { is_controlled_by_ROOT_or_subject = yes NOT = { is_controlled_by = BUL } } BUL = { add_state_core = 184 transfer_state = 184 } }
+			}
+			1094 = {
+				if = { limit = { is_controlled_by_ROOT_or_subject = yes NOT = { is_controlled_by = BUL } } BUL = { add_state_core = 1094 transfer_state = 1094 } }
 			}
 		}
 

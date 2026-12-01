@@ -11,8 +11,12 @@ state = {
 		add_core_of = YUG
 		add_core_of = KOS
 		add_core_of = SER
+		add_claim_by = ALB
 		victory_points = { 6940 3 }
 		victory_points = { 9849 2 }
+		victory_points = { 6953 1 }
+		victory_points = { 9874 1 }
+		victory_points = { 9890 1 }
 		buildings = {
 			infrastructure = 1
 		}

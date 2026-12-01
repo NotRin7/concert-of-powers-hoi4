@@ -1,107 +1,5 @@
 ITA_pve_imperium_cat = {
 
-	ITA_pve_reward_good_friend_arian = {
-		icon = generic_monarchy
-		fire_only_once = yes
-		cost = 25
-
-		visible = {
-			NOT = { has_global_flag = axis_easter_eggs_off }
-		}
-
-		available = {
-			44 = { is_controlled_by_ROOT_or_subject = yes }
-		}
-
-		highlight_states = {
-			highlight_state_targets = { state = 44 }
-		}
-
-		complete_effect = {
-			set_country_flag = ITA_pve_arian_crowned_zog_exiled
-			if = {
-				limit = { ALB = { exists = no } }
-				44 = { add_core_of = ALB transfer_state_to = ALB }
-				805 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_core_of = ALB transfer_state_to = ALB } }
-				934 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_core_of = ALB transfer_state_to = ALB } }
-				every_state = {
-					limit = {
-						OR = { state = 802 state = 970 state = 1085 state = 1086 state = 1084 state = 1083 }
-						is_owned_and_controlled_by = ROOT
-					}
-					add_core_of = ALB
-					transfer_state_to = ALB
-				}
-			}
-			if = {
-				limit = { NOT = { ALB = { is_subject_of = ROOT } } }
-				set_autonomy = { target = ALB autonomy_state = autonomy_integrated_puppet }
-			}
-			ALB = {
-				set_cosmetic_tag = ALB_KINGDOM_HASHANI
-				set_politics = { ruling_party = neutrality elections_allowed = no }
-				set_popularities = { neutrality = 70 fascism = 30 }
-				create_country_leader = {
-					name = "Arian Hashani"
-					desc = "ALB_KING_ARIAN_HASHANI_DESC"
-					picture = GFX_portrait_ALB_wilhelm_of_wied
-					expire = "1985.1.1"
-					ideology = despotism
-					traits = { skanderbeg_ii PVE_king_arian_hashani_trait }
-				}
-				create_country_leader = {
-					name = "Arian Hashani"
-					desc = "ALB_KING_ARIAN_HASHANI_DESC"
-					picture = GFX_portrait_ALB_wilhelm_of_wied
-					expire = "1985.1.1"
-					ideology = fascism_ideology
-					traits = { skanderbeg_ii PVE_king_arian_hashani_trait }
-				}
-			}
-			hidden_effect = {
-				every_possible_country = {
-					limit = {
-						NOT = { tag = ROOT }
-						has_character = ALB_king_zog
-					}
-					if = {
-						limit = { has_country_leader = { character = ALB_king_zog ruling_only = no } }
-						remove_country_leader_role = {
-							character = ALB_king_zog
-							ideology = despotism
-						}
-					}
-					ALB_king_zog = {
-						set_nationality = ROOT
-					}
-				}
-			}
-			pve_refresh_all_endonyms = yes
-		}
-
-		ai_will_do = { factor = 0 }
-	}
-
-	ITA_pve_recruit_exiled_king_zog = {
-		icon = GFX_decision_generic_operation
-		fire_only_once = yes
-		cost = 25
-
-		visible = {
-			has_country_flag = ITA_pve_arian_crowned_zog_exiled
-		}
-
-		available = {
-			has_country_flag = ITA_pve_arian_crowned_zog_exiled
-		}
-
-		complete_effect = {
-			country_event = { id = pve_ita_events.1 hours = 0 }
-		}
-
-		ai_will_do = { factor = 50 }
-	}
-
 	ITA_pve_release_greater_albania = {
 		icon = GFX_decision_generic_operation
 		fire_only_once = yes
@@ -123,7 +21,7 @@ ITA_pve_imperium_cat = {
 			set_autonomy = { target = ALB autonomy_state = autonomy_integrated_puppet }
 			every_state = {
 				limit = {
-					OR = { state = 802 state = 970 state = 1085 state = 1086 state = 1084 state = 1083 }
+					OR = { state = 802 state = 970 state = 1085 state = 1086 state = 1084 state = 1083 state = 1091 state = 1092 }
 					is_owned_and_controlled_by = ROOT
 				}
 				add_core_of = ALB
@@ -269,6 +167,43 @@ ITA_pve_imperium_cat = {
 		complete_effect = {
 			ALB = { add_state_core = 1083 }
 			if = { limit = { 1083 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } } } ALB = { transfer_state = 1083 } }
+			pve_refresh_all_endonyms = yes
+		}
+
+		ai_will_do = { factor = 50 }
+	}
+
+	ITA_pve_cede_presevo_sandzak_to_alb = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 0
+
+		visible = {
+			ALB = {
+				exists = yes
+				OR = { is_subject_of = ROOT is_in_faction_with = ROOT }
+			}
+		}
+
+		available = {
+			OR = {
+				1091 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } }
+				1092 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } }
+			}
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 1091
+				state = 1092
+			}
+		}
+
+		complete_effect = {
+			ALB = { add_state_core = 1091 }
+			if = { limit = { 1091 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } } } ALB = { transfer_state = 1091 } }
+			ALB = { add_state_core = 1092 }
+			if = { limit = { 1092 = { is_controlled_by_ROOT_or_subject = yes NOT = { is_owned_by = ALB } } } ALB = { transfer_state = 1092 } }
 			pve_refresh_all_endonyms = yes
 		}
 
@@ -523,17 +458,19 @@ BUL_pve_unification_cat = {
 				106 = { is_controlled_by = ROOT }
 				803 = { is_controlled_by = ROOT }
 				184 = { is_controlled_by = ROOT }
+				1094 = { is_controlled_by = ROOT }
 			}
 		}
 
 		highlight_states = {
-			highlight_state_targets = { state = 106 state = 803 state = 184 }
+			highlight_state_targets = { state = 106 state = 803 state = 184 state = 1094 }
 		}
 
 		complete_effect = {
 			106 = { if = { limit = { is_controlled_by = ROOT } add_core_of = BUL } }
 			803 = { if = { limit = { is_controlled_by = ROOT } add_core_of = BUL } }
 			184 = { if = { limit = { is_controlled_by = ROOT } add_core_of = BUL } }
+			1094 = { if = { limit = { is_controlled_by = ROOT } add_core_of = BUL } }
 		}
 
 		ai_will_do = { factor = 100 }

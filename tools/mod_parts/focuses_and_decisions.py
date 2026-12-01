@@ -472,7 +472,9 @@ def write_patched_italy_focus_and_event(game_dir: Path, mod_dir: Path) -> None:
         "\t\t\tadd_state_claim = 1085 #ULCINJ-PODGORICA\n"
         "\t\t\tadd_state_claim = 1086 #SKOPJE\n"
         "\t\t\tadd_state_claim = 1084 #IOANNINA\n"
-        "\t\t\tadd_state_claim = 1083 #KORFU\n\n"
+        "\t\t\tadd_state_claim = 1083 #KORFU\n"
+        "\t\t\tadd_state_claim = 1091 #PRESEVO-MEDVEDA-BUJANOVAC\n"
+        "\t\t\tadd_state_claim = 1092 #SANDZAK\n\n"
         "\t\t\tALB = {\n"
         "\t\t\t\tadd_state_core = 802\n"
         "\t\t\t\tadd_state_core = 970\n"
@@ -480,6 +482,8 @@ def write_patched_italy_focus_and_event(game_dir: Path, mod_dir: Path) -> None:
         "\t\t\t\tadd_state_core = 1086\n"
         "\t\t\t\tadd_state_core = 1084\n"
         "\t\t\t\tadd_state_core = 1083\n"
+        "\t\t\t\tadd_state_core = 1091\n"
+        "\t\t\t\tadd_state_core = 1092\n"
         "\t\t\t}"
     )
     assert old_claims in fblk, "Expected claim block not found in ITA_support_albanian_irredentism"
@@ -535,7 +539,7 @@ def write_patched_italy_focus_and_event(game_dir: Path, mod_dir: Path) -> None:
         f"\t\t\tlimit = {{ {sid} = {{ NOT = {{ is_owned_by = ALB }} }} }}\n"
         f"\t\t\tALB = {{ transfer_state = {sid} }}\n"
         f"\t\t}}"
-        for sid in (802, 970, 1085)
+        for sid in (802, 970, 1085, 1091, 1092)
     ) + "\n\t\tpve_refresh_all_endonyms = yes"
     assert old_opt_a in eblk, "Option A block not found in BBA_italy_interaction_events.29"
     eblk = eblk.replace(old_opt_a, new_opt_a, 1)
@@ -1395,11 +1399,12 @@ BUL_pve_unification_cat = {
 \t\t\t\t106 = {{ is_controlled_by_ROOT_or_subject = yes }}
 \t\t\t\t803 = {{ is_controlled_by_ROOT_or_subject = yes }}
 \t\t\t\t184 = {{ is_controlled_by_ROOT_or_subject = yes }}
+\t\t\t\t1094 = {{ is_controlled_by_ROOT_or_subject = yes }}
 \t\t\t}}
 \t\t}}
 
 \t\thighlight_states = {{
-\t\t\thighlight_state_targets = {{ state = 106 state = 803 state = 184 }}
+\t\t\thighlight_state_targets = {{ state = 106 state = 803 state = 184 state = 1094 }}
 \t\t}}
 
 \t\tcomplete_effect = {{
@@ -1411,6 +1416,9 @@ BUL_pve_unification_cat = {
 \t\t\t}}
 \t\t\t184 = {{
 \t\t\t\tif = {{ limit = {{ is_controlled_by_ROOT_or_subject = yes NOT = {{ is_controlled_by = BUL }} }} BUL = {{ add_state_core = 184 transfer_state = 184 }} }}
+\t\t\t}}
+\t\t\t1094 = {{
+\t\t\t\tif = {{ limit = {{ is_controlled_by_ROOT_or_subject = yes NOT = {{ is_controlled_by = BUL }} }} BUL = {{ add_state_core = 1094 transfer_state = 1094 }} }}
 \t\t\t}}
 \t\t}}
 
@@ -1526,108 +1534,6 @@ BUL_pve_unification_cat = {
 
     ita_bul_content = f"""ITA_pve_imperium_cat = {{
 
-\tITA_pve_reward_good_friend_arian = {{
-\t\ticon = generic_monarchy
-\t\tfire_only_once = yes
-\t\tcost = 25
-
-\t\tvisible = {{
-\t\t\tNOT = {{ has_global_flag = axis_easter_eggs_off }}
-\t\t}}
-
-\t\tavailable = {{
-\t\t\t44 = {{ is_controlled_by_ROOT_or_subject = yes }}
-\t\t}}
-
-\t\thighlight_states = {{
-\t\t\thighlight_state_targets = {{ state = 44 }}
-\t\t}}
-
-\t\tcomplete_effect = {{
-\t\t\tset_country_flag = ITA_pve_arian_crowned_zog_exiled
-\t\t\tif = {{
-\t\t\t\tlimit = {{ ALB = {{ exists = no }} }}
-\t\t\t\t44 = {{ add_core_of = ALB transfer_state_to = ALB }}
-\t\t\t\t805 = {{ if = {{ limit = {{ is_owned_and_controlled_by = ROOT }} add_core_of = ALB transfer_state_to = ALB }} }}
-\t\t\t\t934 = {{ if = {{ limit = {{ is_owned_and_controlled_by = ROOT }} add_core_of = ALB transfer_state_to = ALB }} }}
-\t\t\t\tevery_state = {{
-\t\t\t\t\tlimit = {{
-\t\t\t\t\t\tOR = {{ state = 802 state = 970 state = 1085 state = 1086 state = 1084 state = 1083 }}
-\t\t\t\t\t\tis_owned_and_controlled_by = ROOT
-\t\t\t\t\t}}
-\t\t\t\t\tadd_core_of = ALB
-\t\t\t\t\ttransfer_state_to = ALB
-\t\t\t\t}}
-\t\t\t}}
-\t\t\tif = {{
-\t\t\t\tlimit = {{ NOT = {{ ALB = {{ is_subject_of = ROOT }} }} }}
-\t\t\t\tset_autonomy = {{ target = ALB autonomy_state = autonomy_integrated_puppet }}
-\t\t\t}}
-\t\t\tALB = {{
-\t\t\t\tset_cosmetic_tag = ALB_KINGDOM_HASHANI
-\t\t\t\tset_politics = {{ ruling_party = neutrality elections_allowed = no }}
-\t\t\t\tset_popularities = {{ neutrality = 70 fascism = 30 }}
-\t\t\t\tcreate_country_leader = {{
-\t\t\t\t\tname = "Arian Hashani"
-\t\t\t\t\tdesc = "ALB_KING_ARIAN_HASHANI_DESC"
-\t\t\t\t\tpicture = GFX_portrait_ALB_wilhelm_of_wied
-\t\t\t\t\texpire = "1985.1.1"
-\t\t\t\t\tideology = despotism
-\t\t\t\t\ttraits = {{ skanderbeg_ii PVE_king_arian_hashani_trait }}
-\t\t\t\t}}
-\t\t\t\tcreate_country_leader = {{
-\t\t\t\t\tname = "Arian Hashani"
-\t\t\t\t\tdesc = "ALB_KING_ARIAN_HASHANI_DESC"
-\t\t\t\t\tpicture = GFX_portrait_ALB_wilhelm_of_wied
-\t\t\t\t\texpire = "1985.1.1"
-\t\t\t\t\tideology = fascism_ideology
-\t\t\t\t\ttraits = {{ skanderbeg_ii PVE_king_arian_hashani_trait }}
-\t\t\t\t}}
-\t\t\t}}
-\t\t\thidden_effect = {{
-\t\t\t\tevery_possible_country = {{
-\t\t\t\t\tlimit = {{
-\t\t\t\t\t\tNOT = {{ tag = ROOT }}
-\t\t\t\t\t\thas_character = ALB_king_zog
-\t\t\t\t\t}}
-\t\t\t\t\tif = {{
-\t\t\t\t\t\tlimit = {{ has_country_leader = {{ character = ALB_king_zog ruling_only = no }} }}
-\t\t\t\t\t\tremove_country_leader_role = {{
-\t\t\t\t\t\t\tcharacter = ALB_king_zog
-\t\t\t\t\t\t\tideology = despotism
-\t\t\t\t\t\t}}
-\t\t\t\t\t}}
-\t\t\t\t\tALB_king_zog = {{
-\t\t\t\t\t\tset_nationality = ROOT
-\t\t\t\t\t}}
-\t\t\t\t}}
-\t\t\t}}
-\t\t\tpve_refresh_all_endonyms = yes
-\t\t}}
-
-\t\tai_will_do = {{ factor = 0 }}
-\t}}
-
-\tITA_pve_recruit_exiled_king_zog = {{
-\t\ticon = GFX_decision_generic_operation
-\t\tfire_only_once = yes
-\t\tcost = 25
-
-\t\tvisible = {{
-\t\t\thas_country_flag = ITA_pve_arian_crowned_zog_exiled
-\t\t}}
-
-\t\tavailable = {{
-\t\t\thas_country_flag = ITA_pve_arian_crowned_zog_exiled
-\t\t}}
-
-\t\tcomplete_effect = {{
-\t\t\tcountry_event = {{ id = pve_ita_events.1 hours = 0 }}
-\t\t}}
-
-\t\tai_will_do = {{ factor = 50 }}
-\t}}
-
 \tITA_pve_release_greater_albania = {{
 \t\ticon = GFX_decision_generic_operation
 \t\tfire_only_once = yes
@@ -1649,7 +1555,7 @@ BUL_pve_unification_cat = {
 \t\t\tset_autonomy = {{ target = ALB autonomy_state = autonomy_integrated_puppet }}
 \t\t\tevery_state = {{
 \t\t\t\tlimit = {{
-\t\t\t\t\tOR = {{ state = 802 state = 970 state = 1085 state = 1086 state = 1084 state = 1083 }}
+\t\t\t\t\tOR = {{ state = 802 state = 970 state = 1085 state = 1086 state = 1084 state = 1083 state = 1091 state = 1092 }}
 \t\t\t\t\tis_owned_and_controlled_by = ROOT
 \t\t\t\t}}
 \t\t\t\tadd_core_of = ALB
@@ -1668,6 +1574,8 @@ BUL_pve_unification_cat = {
 {_ita_cede_dec("ITA_pve_cede_ioannina_to_alb", [1084])}
 
 {_ita_cede_dec("ITA_pve_cede_corfu_to_alb", [1083])}
+
+{_ita_cede_dec("ITA_pve_cede_presevo_sandzak_to_alb", [1091, 1092])}
 
 {_ita_core_dec("ITA_pve_core_corsica", [1], cost=25)}
 
@@ -1696,17 +1604,19 @@ BUL_pve_unification_cat = {{
 \t\t\t\t106 = {{ is_controlled_by = ROOT }}
 \t\t\t\t803 = {{ is_controlled_by = ROOT }}
 \t\t\t\t184 = {{ is_controlled_by = ROOT }}
+\t\t\t\t1094 = {{ is_controlled_by = ROOT }}
 \t\t\t}}
 \t\t}}
 
 \t\thighlight_states = {{
-\t\t\thighlight_state_targets = {{ state = 106 state = 803 state = 184 }}
+\t\t\thighlight_state_targets = {{ state = 106 state = 803 state = 184 state = 1094 }}
 \t\t}}
 
 \t\tcomplete_effect = {{
 \t\t\t106 = {{ if = {{ limit = {{ is_controlled_by = ROOT }} add_core_of = BUL }} }}
 \t\t\t803 = {{ if = {{ limit = {{ is_controlled_by = ROOT }} add_core_of = BUL }} }}
 \t\t\t184 = {{ if = {{ limit = {{ is_controlled_by = ROOT }} add_core_of = BUL }} }}
+\t\t\t1094 = {{ if = {{ limit = {{ is_controlled_by = ROOT }} add_core_of = BUL }} }}
 \t\t}}
 
 \t\tai_will_do = {{ factor = 100 }}
@@ -1737,6 +1647,172 @@ BUL_pve_unification_cat = {{
         ita_bul_content, encoding="utf-8"
     )
 
+    alb_cat_content = """ALB_pve_decisions_cat = {
+\ticon = GFX_decision_category_generic_formable_nations
+\tallowed = { original_tag = ALB }
+\tvisible = { original_tag = ALB }
+\tpriority = 95
+}
+"""
+    (mod_dir / "common" / "decisions" / "categories" / "zz_pve_alb_decisions_cat.txt").write_text(
+        alb_cat_content, encoding="utf-8"
+    )
+
+    def _alb_integrate_dec(sid: int) -> str:
+        return f"""\tALB_pve_integrate_state_{sid} = {{
+\t\ticon = GFX_decision_generic_operation
+\t\tfire_only_once = yes
+\t\tcost = 50
+\t\tdays_remove = 60
+
+\t\tvisible = {{
+\t\t\tNOT = {{ {sid} = {{ is_core_of = ROOT }} }}
+\t\t\tOR = {{
+\t\t\t\t{sid} = {{ is_controlled_by = ROOT }}
+\t\t\t\t{sid} = {{ is_claimed_by = ROOT }}
+\t\t\t}}
+\t\t}}
+
+\t\tavailable = {{
+\t\t\t{sid} = {{ is_controlled_by = ROOT }}
+\t\t}}
+
+\t\thighlight_states = {{
+\t\t\thighlight_state_targets = {{ state = {sid} }}
+\t\t}}
+
+\t\tremove_effect = {{
+\t\t\t{sid} = {{ add_core_of = ROOT }}
+\t\t\thidden_effect = {{ pve_refresh_all_endonyms = yes }}
+\t\t}}
+
+\t\tai_will_do = {{ factor = 80 }}
+\t}}"""
+
+    alb_integ_blocks = "\n\n".join(
+        _alb_integrate_dec(sid) for sid in (1085, 1092, 1086, 1084, 1083, 1093)
+    )
+
+    def _alb_resettle_dec(sid: int) -> str:
+        return f"""\tALB_pve_integrate_state_{sid} = {{
+\t\ticon = GFX_decision_generic_operation
+\t\tfire_only_once = yes
+\t\tcost = 100
+\t\tdays_remove = 120
+
+\t\tvisible = {{
+\t\t\tOR = {{
+\t\t\t\thas_cosmetic_tag = ALB_SHQIPERIA
+\t\t\t\thas_cosmetic_tag = ALB_ILLYRIA
+\t\t\t}}
+\t\t\tNOT = {{ {sid} = {{ is_core_of = ROOT }} }}
+\t\t}}
+
+\t\tavailable = {{
+\t\t\t{sid} = {{ is_controlled_by = ROOT }}
+\t\t}}
+
+\t\thighlight_states = {{
+\t\t\thighlight_state_targets = {{ state = {sid} }}
+\t\t}}
+
+\t\tremove_effect = {{
+\t\t\t{sid} = {{ add_core_of = ROOT }}
+\t\t\thidden_effect = {{ pve_refresh_all_endonyms = yes }}
+\t\t}}
+
+\t\tai_will_do = {{ factor = 60 }}
+\t}}"""
+
+    alb_resettle_blocks = "\n\n".join(_alb_resettle_dec(sid) for sid in (108, 803))
+    shqiperia_states = (44, 805, 934, 802, 970, 1085, 1092, 1091, 1086, 1084, 1083)
+    shqiperia_avail = "\n".join(
+        f"\t\t\t{s} = {{ is_controlled_by = ROOT is_core_of = ROOT }}"
+        for s in shqiperia_states
+    )
+    shqiperia_hl = " ".join(f"state = {s}" for s in shqiperia_states)
+
+    illyria_core_states = (103, 104, 105, 109, 163, 804, 852, 853)
+    illyria_req_states = (103, 104, 109, 804, 853)
+    illyria_avail = "\n".join(
+        f"\t\t\t{s} = {{ is_controlled_by = ROOT }}" for s in illyria_req_states
+    )
+    illyria_hl = " ".join(f"state = {s}" for s in illyria_core_states)
+    illyria_eff = "\n".join(
+        f"\t\t\t{s} = {{ add_core_of = ROOT }}" for s in illyria_core_states
+    )
+
+    alb_dec_content = f"""ALB_pve_decisions_cat = {{
+
+{alb_integ_blocks}
+
+{alb_resettle_blocks}
+
+\tALB_pve_form_shqiperia = {{
+\t\ticon = generic_form_nation
+\t\tfire_only_once = yes
+\t\tcost = 25
+
+\t\tvisible = {{
+\t\t\tNOT = {{ has_cosmetic_tag = ALB_SHQIPERIA }}
+\t\t\tNOT = {{ has_cosmetic_tag = ALB_ILLYRIA }}
+\t\t}}
+
+\t\tavailable = {{
+{shqiperia_avail}
+\t\t}}
+
+\t\thighlight_states = {{
+\t\t\thighlight_state_targets = {{ {shqiperia_hl} }}
+\t\t}}
+
+\t\tcomplete_effect = {{
+\t\t\tset_cosmetic_tag = ALB_SHQIPERIA
+\t\t\tadd_stability = 0.10
+\t\t\tadd_war_support = 0.10
+\t\t\tadd_research_slot = 1
+\t\t\tadd_ideas = alb_pve_bashkimi_kombetar_idea
+\t\t\thidden_effect = {{ pve_refresh_all_endonyms = yes }}
+\t\t}}
+
+\t\tai_will_do = {{ factor = 100 }}
+\t}}
+
+\tALB_pve_form_illyria = {{
+\t\ticon = generic_form_nation
+\t\tfire_only_once = yes
+\t\tcost = 50
+
+\t\tvisible = {{
+\t\t\tNOT = {{ has_cosmetic_tag = ALB_ILLYRIA }}
+\t\t}}
+
+\t\tavailable = {{
+\t\t\t802 = {{ is_controlled_by = ROOT is_core_of = ROOT }}
+\t\t\t1085 = {{ is_controlled_by = ROOT is_core_of = ROOT }}
+{illyria_avail}
+\t\t}}
+
+\t\thighlight_states = {{
+\t\t\thighlight_state_targets = {{ {illyria_hl} }}
+\t\t}}
+
+\t\tcomplete_effect = {{
+\t\t\tset_cosmetic_tag = ALB_ILLYRIA
+{illyria_eff}
+\t\t\tadd_stability = 0.15
+\t\t\tadd_war_support = 0.15
+\t\t\thidden_effect = {{ pve_refresh_all_endonyms = yes }}
+\t\t}}
+
+\t\tai_will_do = {{ factor = 100 }}
+\t}}
+}}
+"""
+    (mod_dir / "common" / "decisions" / "zz_pve_alb_decisions.txt").write_text(
+        alb_dec_content, encoding="utf-8"
+    )
+
 
 def write_overlord_colored_autonomies(game_dir: Path, mod_dir: Path) -> None:
     """Force every autonomy state (all puppets) to inherit its overlord's map color."""
@@ -1762,14 +1838,6 @@ def write_country_leader_traits_and_alb_char(game_dir: Path, mod_dir: Path) -> N
     traits_out.parent.mkdir(parents=True, exist_ok=True)
     traits_out.write_text(
         """leader_traits = {
-\tPVE_king_arian_hashani_trait = {
-\t\trandom = no
-\t\tpolitical_power_factor = 0.10
-\t\tstability_factor = 0.10
-\t\tcompliance_gain = 0.05
-\t\tsubjects_autonomy_gain = -0.2
-\t}
-
 \tPVE_exiled_king_zog_advisor_trait = {
 \t\trandom = no
 \t\tsprite = 13
@@ -1818,7 +1886,7 @@ def write_cosmetic_tags_and_flags(game_dir: Path, mod_dir: Path) -> None:
     dst_cos = mod_dir / "common" / "countries" / "cosmetic.txt"
     dst_cos.parent.mkdir(parents=True, exist_ok=True)
     base_cos = src_cos.read_text(encoding="utf-8-sig", errors="ignore")
-    # CRI_SS_ORDENSSTAAT and ALB_KINGDOM_HASHANI intentionally omit color overrides so use_overlord_color applies!
+    # CRI_SS_ORDENSSTAAT intentionally omits color overrides so use_overlord_color applies!
     extra_cos = """
 GER_gross_nordgermanisches_reich = {
 \tcolor = rgb { 48 56 64 }
@@ -1849,6 +1917,16 @@ EGY_ITA_PROTECTORATE = {
 \tcolor = rgb { 46 116 64 }
 \tcolor_ui = rgb { 46 116 64 }
 }
+
+ALB_SHQIPERIA = {
+\tcolor = rgb { 145 25 32 }
+\tcolor_ui = rgb { 145 25 32 }
+}
+
+ALB_ILLYRIA = {
+\tcolor = rgb { 115 20 45 }
+\tcolor_ui = rgb { 115 20 45 }
+}
 """
     dst_cos.write_text(base_cos + extra_cos, encoding="utf-8")
 
@@ -1861,14 +1939,88 @@ EGY_ITA_PROTECTORATE = {
     nd.rectangle((26, 0, 34, 52), fill=(156, 24, 28, 255))
     nd.ellipse((21, 17, 39, 35), fill=(24, 26, 30, 255), outline=(218, 182, 78, 255), width=2)
 
-    # 2. Kingdom of Albania (crimson banner + stylized black eagle + golden crown)
-    alb_img = Image.new("RGBA", (82, 52), (164, 22, 26, 255))
-    ad = ImageDraw.Draw(alb_img)
-    ad.rectangle((0, 0, 81, 51), outline=(212, 174, 72, 255), width=2)
-    ad.polygon([(41, 14), (56, 24), (49, 40), (33, 40), (26, 24)], fill=(16, 16, 20, 255))
-    ad.polygon([(34, 14), (41, 8), (48, 14)], fill=(228, 192, 82, 255))
+    def _render_double_eagle_flag(
+        bg_rgb: tuple[int, int, int],
+        border_rgb: tuple[int, int, int] | None = None,
+        with_crown: bool = False,
+        with_illyria_star: bool = False,
+    ) -> Image.Image:
+        """Render a crisp 4x-supersampled double-headed eagle banner (82x52)."""
+        W, H = 328, 208
+        cx, cy = W // 2, H // 2 + 6
+        img = Image.new("RGBA", (W, H), (*bg_rgb, 255))
+        d = ImageDraw.Draw(img)
+        if border_rgb is not None:
+            d.rectangle((4, 4, W - 5, H - 5), outline=(*border_rgb, 255), width=6)
 
-    # 3. Pitch-black banners for South & Central America
+        blk = (14, 14, 18, 255)
+        gold = (226, 188, 74, 255)
+
+        def _sym_poly(pts: list[tuple[int, int]], fill: tuple[int, int, int, int] = blk) -> None:
+            d.polygon(pts, fill=fill)
+            d.polygon([(W - x, y) for (x, y) in pts], fill=fill)
+
+        # Torso & tail feathers
+        d.polygon(
+            [(cx - 16, cy - 26), (cx + 16, cy - 26), (cx + 12, cy + 28), (cx, cy + 36), (cx - 12, cy + 28)],
+            fill=blk,
+        )
+        # Central + side tail plumes
+        d.polygon([(cx - 6, cy + 30), (cx + 6, cy + 30), (cx + 10, cy + 62), (cx, cy + 70), (cx - 10, cy + 62)], fill=blk)
+        _sym_poly([(cx - 10, cy + 28), (cx - 24, cy + 54), (cx - 14, cy + 58), (cx - 5, cy + 34)])
+        _sym_poly([(cx - 14, cy + 22), (cx - 34, cy + 42), (cx - 26, cy + 47), (cx - 10, cy + 28)])
+
+        # Spread wings (upper shoulder + 5 primary feathers)
+        _sym_poly([
+            (cx - 14, cy - 18), (cx - 46, cy - 42), (cx - 88, cy - 46),
+            (cx - 82, cy - 28), (cx - 42, cy - 10), (cx - 12, cy + 4),
+        ])
+        for i in range(5):
+            fy = cy - 40 + i * 13
+            fx_tip = cx - 94 + i * 11
+            _sym_poly([
+                (cx - 30, cy - 16 + i * 6),
+                (fx_tip, fy),
+                (fx_tip + 10, fy + 8),
+                (cx - 24, cy - 8 + i * 6),
+            ])
+
+        # Legs & talons
+        _sym_poly([(cx - 12, cy + 20), (cx - 32, cy + 36), (cx - 26, cy + 42), (cx - 8, cy + 26)])
+        _sym_poly([(cx - 32, cy + 36), (cx - 44, cy + 42), (cx - 34, cy + 48)])
+
+        # Necks & eagle heads + beaks
+        _sym_poly([
+            (cx - 6, cy - 22), (cx - 16, cy - 48), (cx - 28, cy - 58),
+            (cx - 42, cy - 56), (cx - 46, cy - 48), (cx - 32, cy - 44),
+            (cx - 22, cy - 38), (cx - 12, cy - 18),
+        ])
+        # Open beak
+        _sym_poly([(cx - 44, cy - 56), (cx - 56, cy - 52), (cx - 45, cy - 49)])
+
+        if with_crown:
+            # Skanderbeg / Royal golden crown above the two heads
+            d.polygon(
+                [(cx - 24, cy - 66), (cx + 24, cy - 66), (cx + 28, cy - 82), (cx + 12, cy - 72),
+                 (cx, cy - 86), (cx - 12, cy - 72), (cx - 28, cy - 82)],
+                fill=gold,
+            )
+
+        if with_illyria_star:
+            # Illyrian golden crescent & 6-point star on chest
+            d.ellipse((cx - 18, cy - 12, cx + 18, cy + 22), fill=gold)
+            d.ellipse((cx - 14, cy - 18, cx + 14, cy + 12), fill=blk)
+            d.polygon([(cx, cy - 14), (cx + 4, cy - 4), (cx + 13, cy - 4), (cx + 6, cy + 2),
+                       (cx + 9, cy + 11), (cx, cy + 5), (cx - 9, cy + 11), (cx - 6, cy + 2),
+                       (cx - 13, cy - 4), (cx - 4, cy - 4)], fill=gold)
+
+        return img.resize((82, 52), Image.Resampling.LANCZOS)
+
+    # 2. Albanian & Illyrian banners
+    alb_img = _render_double_eagle_flag((180, 18, 22), border_rgb=None, with_crown=False)
+    illyria_img = _render_double_eagle_flag((118, 16, 42), border_rgb=(224, 184, 72), with_crown=True, with_illyria_star=True)
+
+    # 4. Pitch-black banners for South & Central America
     black_img = Image.new("RGBA", (82, 52), (5, 5, 5, 255))
 
     for subdir in ("", "medium", "small"):
@@ -1877,9 +2029,9 @@ EGY_ITA_PROTECTORATE = {
         for tag in ("GER_gross_nordgermanisches_reich", "CRI_SS_ORDENSSTAAT"):
             write_tga_flag(nord_img, dst_dir / f"{tag}_fascism.tga", subdir)
             write_tga_flag(nord_img, dst_dir / f"{tag}.tga", subdir)
-
-        for suffix in ("", "_neutrality", "_fascism"):
-            write_tga_flag(alb_img, dst_dir / f"ALB_KINGDOM_HASHANI{suffix}.tga", subdir)
+        for suf in ("", "_neutrality", "_fascism", "_democratic", "_communism"):
+            write_tga_flag(alb_img, dst_dir / f"ALB_SHQIPERIA{suf}.tga", subdir)
+            write_tga_flag(illyria_img, dst_dir / f"ALB_ILLYRIA{suf}.tga", subdir)
 
         for ctag in ("BRA_PVE_SUEDAMERIKA", "MEX_PVE_MITTELAMERIKA"):
             for suffix in ("", "_neutrality", "_fascism", "_democratic", "_communism"):

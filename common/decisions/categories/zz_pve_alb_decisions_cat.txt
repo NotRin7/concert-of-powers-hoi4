@@ -1,0 +1,6 @@
+ALB_pve_decisions_cat = {
+	icon = GFX_decision_category_generic_formable_nations
+	allowed = { original_tag = ALB }
+	visible = { original_tag = ALB }
+	priority = 95
+}
