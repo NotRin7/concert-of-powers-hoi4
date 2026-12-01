@@ -47,6 +47,18 @@ defined_text = {
 }
 
 defined_text = {
+	name = GetEuGuarStatus
+	text = { trigger = { check_variable = { eu_c_guar = 1 } } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
+	name = GetEuAnnexStatus
+	text = { trigger = { check_variable = { eu_c_annex = 1 } } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
 	name = GetEuStateOfferLabel
 	text = { trigger = { is_in_array = { array = ROOT.eu_offer_states value = THIS } } localization_key = EU_STATE_IN_OFFER }
 	text = { localization_key = EU_STATE_ADD_OFFER }
@@ -56,4 +68,16 @@ defined_text = {
 	name = GetEuStateDemandLabel
 	text = { trigger = { is_in_array = { array = ROOT.eu_demand_states value = THIS } } localization_key = EU_STATE_IN_DEMAND }
 	text = { localization_key = EU_STATE_ADD_DEMAND }
+}
+
+defined_text = {
+	name = GetEuMapPickerStatus
+	text = { trigger = { has_country_flag = cop_map_picker_open } localization_key = EU_TXT_ACTIVE }
+	text = { localization_key = EU_TXT_INACTIVE }
+}
+
+defined_text = {
+	name = GetCopStandaloneStatus
+	text = { trigger = { has_global_flag = cop_bridge_only } localization_key = EU_TXT_INACTIVE }
+	text = { localization_key = EU_TXT_ACTIVE }
 }

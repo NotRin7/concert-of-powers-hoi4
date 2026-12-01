@@ -15,6 +15,8 @@ eu_init_or_reset_deal = {
 	set_variable = { eu_c_war = 0 }
 	set_variable = { eu_c_wp = 0 }
 	set_variable = { eu_c_pup = 0 }
+	set_variable = { eu_c_guar = 0 }
+	set_variable = { eu_c_annex = 0 }
 	eu_recalc_deal_score = yes
 }
 
@@ -38,6 +40,8 @@ eu_recalc_deal_score = {
 	set_variable = { eu_pos_score = 0 }
 	set_variable = { eu_neg_score = 10 }
 	set_variable = { eu_partner_opinion = 0 }
+	set_variable = { eu_partner_factories = 0 }
+	set_variable = { eu_partner_divs = 0 }
 	set_variable = { eu_at_war = 0 }
 
 	if = {
@@ -45,6 +49,8 @@ eu_recalc_deal_score = {
 		var:eu_diplo_partner = {
 			set_temp_variable = { tmp_op = opinion@ROOT }
 			set_variable = { ROOT.eu_partner_opinion = tmp_op }
+			set_variable = { ROOT.eu_partner_factories = num_of_factories }
+			set_variable = { ROOT.eu_partner_divs = num_divisions }
 		}
 		if = {
 			limit = { has_war_with = var:eu_diplo_partner }
@@ -193,6 +199,36 @@ eu_recalc_deal_score = {
 			add_to_variable = { eu_neg_score = 135 }
 		}
 	}
+	if = {
+		limit = { check_variable = { eu_c_guar = 1 } }
+		add_to_variable = { eu_pos_score = 15 }
+	}
+	if = {
+		limit = { check_variable = { eu_c_annex = 1 } }
+		if = {
+			limit = { var:eu_diplo_partner = { is_major = yes } }
+			add_to_variable = { eu_neg_score = 580 }
+		}
+		else = {
+			add_to_variable = { eu_neg_score = 340 }
+		}
+		if = {
+			limit = {
+				OR = {
+					var:eu_diplo_partner = { surrender_progress > 0.5 }
+					AND = {
+						set_temp_variable = { p4_fac = var:eu_diplo_partner.num_of_factories }
+						multiply_temp_variable = { p4_fac = 4 }
+						check_variable = { num_of_factories > p4_fac }
+						set_temp_variable = { p4_div = var:eu_diplo_partner.num_divisions }
+						multiply_temp_variable = { p4_div = 4 }
+						check_variable = { num_divisions > p4_div }
+					}
+				}
+			}
+			add_to_variable = { eu_pos_score = 120 }
+		}
+	}
 
 	round_variable = eu_pos_score
 	round_variable = eu_neg_score
@@ -237,7 +273,20 @@ cop_log_world_tick = {
 		limit = { has_war = yes }
 		set_temp_variable = { t_player_war = 1 }
 	}
-	log = "<<COP_WORLD_TICK>>|date=[GetDateText]|player=[THIS.GetTag]|threat=[?global.threat]|war=[?t_player_war|0]|ic=[?THIS.num_of_factories|0]|pp=[?THIS.political_power|0]|stab=[?THIS.stability]|ws=[?THIS.has_war_support]"
+	set_temp_variable = { t_p_gov = 4 }
+	if = {
+		limit = { has_government = fascism }
+		set_temp_variable = { t_p_gov = 1 }
+	}
+	else_if = {
+		limit = { has_government = democratic }
+		set_temp_variable = { t_p_gov = 2 }
+	}
+	else_if = {
+		limit = { has_government = communism }
+		set_temp_variable = { t_p_gov = 3 }
+	}
+	log = "<<COP_WORLD_TICK>>|date=[GetDateText]|player=[THIS.GetTag]|leader=[THIS.GetLeader]|gov=[?t_p_gov|0]|threat=[?global.threat]|war=[?t_player_war|0]|ic=[?THIS.num_of_factories|0]|mil=[?THIS.num_of_military_factories|0]|civ=[?THIS.num_of_civilian_factories|0]|divs=[?THIS.num_divisions|0]|pp=[?THIS.political_power|0]|stab=[?THIS.stability]|ws=[?THIS.has_war_support]|surr=[?THIS.surrender_progress]"
 	every_other_country = {
 		limit = {
 			exists = yes
@@ -264,6 +313,11 @@ cop_log_world_tick = {
 			limit = { is_subject_of = PREV }
 			set_temp_variable = { t_subj = 1 }
 		}
+		set_temp_variable = { t_major = 0 }
+		if = {
+			limit = { is_major = yes }
+			set_temp_variable = { t_major = 1 }
+		}
 		set_temp_variable = { t_gov = 4 }
 		if = {
 			limit = { has_government = fascism }
@@ -277,7 +331,7 @@ cop_log_world_tick = {
 			limit = { has_government = communism }
 			set_temp_variable = { t_gov = 3 }
 		}
-		log = "<<COP_COUNTRY_STATUS>>|player=[PREV.GetTag]|tag=[THIS.GetTag]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|ic=[?THIS.num_of_factories|0]|divs=[?THIS.num_divisions|0]|gov=[?t_gov|0]"
+		log = "<<COP_COUNTRY_STATUS>>|player=[PREV.GetTag]|tag=[THIS.GetTag]|leader=[THIS.GetLeader]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|major=[?t_major|0]|ic=[?THIS.num_of_factories|0]|mil=[?THIS.num_of_military_factories|0]|civ=[?THIS.num_of_civilian_factories|0]|divs=[?THIS.num_divisions|0]|gov=[?t_gov|0]|surr=[?THIS.surrender_progress]"
 	}
 }
 
@@ -442,7 +496,7 @@ eu_execute_current_deal = {
 				add_to_variable = { eu_leased_in_civs = 1 }
 				subtract_from_temp_variable = { c_out = 1 }
 			}
-			country_event = { id = eu_diplo_events.2 days = 365 }
+			country_event = { id = eu_diplo_events.5 days = 365 }
 		}
 	}
 
@@ -456,7 +510,7 @@ eu_execute_current_deal = {
 			add_to_variable = { eu_leased_in_civs = 1 }
 			subtract_from_temp_variable = { c_in = 1 }
 		}
-		country_event = { id = eu_diplo_events.2 days = 365 }
+		country_event = { id = eu_diplo_events.5 days = 365 }
 		var:eu_diplo_partner = {
 			add_to_variable = { eu_leased_out_civs = ROOT.eu_demand_civs }
 			if = {
@@ -574,15 +628,40 @@ eu_execute_current_deal = {
 		}
 	}
 	if = {
-		limit = { check_variable = { eu_c_pup = 1 } is_subject = no NOT = { has_war_with = var:eu_diplo_partner } }
-		set_autonomy = { target = var:eu_diplo_partner autonomy_state = autonomy_integrated_puppet }
+		limit = { check_variable = { eu_c_guar = 1 } NOT = { has_war_with = var:eu_diplo_partner } }
+		give_guarantee = var:eu_diplo_partner
+	}
+	if = {
+		limit = { check_variable = { eu_c_pup = 1 } is_subject = no NOT = { has_war_with = var:eu_diplo_partner } check_variable = { eu_c_annex = 0 } }
+		set_autonomy = { target = var:eu_diplo_partner autonomy_state = autonomy_puppet }
 		if = {
 			limit = { is_faction_leader = yes var:eu_diplo_partner = { NOT = { is_in_faction_with = ROOT } } }
 			add_to_faction = var:eu_diplo_partner
+		}
+	}
+	if = {
+		limit = { check_variable = { eu_c_annex = 1 } is_subject = no var:eu_diplo_partner = { exists = yes NOT = { tag = ROOT } } }
+		if = {
+			limit = { has_war_with = var:eu_diplo_partner }
+			white_peace = var:eu_diplo_partner
+		}
+		var:eu_diplo_partner = {
+			ROOT = { annex_country = { target = PREV transfer_troops = no } }
 		}
 	}
 
 	pve_refresh_all_endonyms = yes
 	country_event = { id = eu_diplo_events.1 hours = 0 }
 	eu_init_or_reset_deal = yes
+}
+
+cop_close_all_topbar_windows = {
+	clr_country_flag = cop_chancellery_window_open
+	clr_country_flag = cop_groups_window_open
+	clr_country_flag = eu_diplo_window_open
+	clr_country_flag = cop_settings_window_open
+	set_variable = { cop_chancellery_btn_frame = 1 }
+	set_variable = { cop_groups_btn_frame = 1 }
+	set_variable = { eu_treaty_btn_frame = 1 }
+	set_variable = { cop_settings_btn_frame = 1 }
 }

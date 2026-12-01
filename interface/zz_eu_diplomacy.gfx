@@ -1,9 +1,5 @@
 spriteTypes = {
 	spriteType = {
-		name = "GFX_dec_cat_eu_diplo"
-		texturefile = "gfx/interface/decisions/dec_cat_eu_diplo.dds"
-	}
-	spriteType = {
 		name = "GFX_dec_cat_ita_mare_nostrum"
 		texturefile = "gfx/interface/decisions/dec_cat_ita_mare_nostrum.dds"
 	}
@@ -12,7 +8,13 @@ spriteTypes = {
 		texturefile = "gfx/interface/eu_diplo_icon.dds"
 	}
 	spriteType = {
-		name = "GFX_eu_topbar_seal"
-		texturefile = "gfx/interface/eu_topbar_seal.dds"
+		name = "GFX_cop_mainmenu_logo"
+		texturefile = "gfx/interface/cop_mainmenu_logo.dds"
+	}
+	spriteType = {
+		name = "GFX_cop_topbar_chancellery"
+		texturefile = "gfx/interface/cop_topbar_chancellery.dds"
+		noOfFrames = 2
+		effectFile = "gfx/FX/buttonstate.lua"
 	}
 }

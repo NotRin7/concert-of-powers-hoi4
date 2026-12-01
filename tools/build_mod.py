@@ -326,7 +326,7 @@ def write_on_actions(consolidated: list[tuple[int, str]]) -> None:
             "\t\t\t\t\t\trandom_other_country = { limit = { is_major = yes } PREV = { set_variable = { eu_diplo_partner = PREV } } }",
             "\t\t\t\t\t\teu_init_or_reset_deal = yes",
             "\t\t\t\t\t}",
-            "\t\t\t\t\tset_country_flag = cop_map_picker_open",
+            "\t\t\t\t\tset_variable = { cop_chancellery_btn_frame = 1 }",
             "\t\t\t\t\tset_variable = { cop_unread_count = 0 }",
             "\t\t\t\t\tcop_log_world_tick = yes",
             '\t\t\t\t\tlog = "<<COP_SESSION_START>>|player=[THIS.GetTag]|date=[GetDateText]"',
@@ -355,7 +355,7 @@ def write_on_actions(consolidated: list[tuple[int, str]]) -> None:
         "\t\teffect = {\n"
         "\t\t\taxis_update_country_div_cap = yes\n"
         "\t\t\tif = { limit = { is_ai = no } cop_monthly_standalone_ai_pulse = yes }\n"
-        "\t\t\tGER = { pve_refresh_all_endonyms = yes }\n"
+        "\t\t\tif = { limit = { original_tag = GER } pve_refresh_all_endonyms = yes }\n"
         "\t\t}\n"
         "\t}\n"
         "\ton_declare_war = {\n"
@@ -443,7 +443,7 @@ def main() -> None:
     write_ger_events(MOD_DIR)
     write_ita_events(MOD_DIR)
     write_cosmetic_tags_and_flags(game_dir, MOD_DIR)
-    write_eu_diplomacy_system(MOD_DIR)
+    write_eu_diplomacy_system(MOD_DIR, game_dir=game_dir)
     write_endonym_scripted_effects(MOD_DIR)
     write_on_actions(CONSOLIDATED_STATE_OWNERS)
     mio_count = write_patched_mio_organizations(game_dir, MOD_DIR, merged_mios)

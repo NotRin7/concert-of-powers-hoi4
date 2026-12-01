@@ -26,6 +26,22 @@ country_event = {
 			limit = { has_dynamic_modifier = { modifier = eu_civ_lease_payment_dm } }
 			remove_dynamic_modifier = { modifier = eu_civ_lease_payment_dm }
 		}
+	}
+
+	option = {
+		name = eu_diplo_events.2.a
+	}
+}
+
+country_event = {
+	id = eu_diplo_events.5
+	title = eu_diplo_events.2.t
+	desc = eu_diplo_events.2.desc
+	picture = GFX_report_event_generic_factory
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
 		while_loop_effect = {
 			limit = { check_variable = { eu_leased_in_civs > 0 } }
 			add_offsite_building = { type = industrial_complex level = -1 }
@@ -148,7 +164,7 @@ country_event = {
 				diplomatic_relation = { country = ROOT relation = military_access active = yes }
 				add_offsite_building = { type = industrial_complex level = 1 }
 				add_to_variable = { eu_leased_in_civs = 1 }
-				country_event = { id = eu_diplo_events.2 days = 365 }
+				country_event = { id = eu_diplo_events.5 days = 365 }
 			}
 		}
 	}
@@ -199,7 +215,7 @@ country_event = {
 		add_political_power = 40
 		add_offsite_building = { type = industrial_complex level = 1 }
 		add_to_variable = { eu_leased_in_civs = 1 }
-		country_event = { id = eu_diplo_events.2 days = 365 }
+		country_event = { id = eu_diplo_events.5 days = 365 }
 	}
 
 	option = {

@@ -12,19 +12,20 @@ scripted_gui = {
 		ai_enabled = { always = no }
 
 		effects = {
-			cop_topbar_btn_click = {
+			cop_topbar_chancellery_btn_click = {
 				set_variable = { cop_unread_count = 0 }
-				cop_log_world_tick = yes
 				log = "<<COP_UI_TOGGLE>>|player=[ROOT.GetTag]|date=[GetDateText]"
 			}
-			cop_topbar_btn_right_click = {
+			cop_topbar_chancellery_btn_right_click = {
+				set_variable = { cop_unread_count = 0 }
+				cop_log_world_tick = yes
 				if = {
-					limit = { has_country_flag = eu_diplo_window_open }
-					clr_country_flag = eu_diplo_window_open
+					limit = { var:eu_diplo_partner = { exists = yes } }
+					eu_log_ai_snapshot = yes
 				}
 				else = {
-					set_country_flag = eu_diplo_window_open
-					eu_recalc_deal_score = yes
+					log = "<<AI_DIPLO_OPEN>>|date=[GetDateText]|player=[ROOT.GetTag]|partner=ITA|opinion=0|war=0|p_ic=[?ROOT.num_of_factories|0]|t_ic=[?ITA.num_of_factories|0]|t_divs=[?ITA.num_divisions|0]|score=0"
+					log = "<<COP_OPEN_CHAT>>|player=[ROOT.GetTag]|partner=ITA|date=[GetDateText]"
 				}
 			}
 		}
@@ -54,181 +55,10 @@ scripted_gui = {
 			eu_open_from_country_btn_right_click = {
 				ROOT = {
 					set_variable = { eu_diplo_partner = PREV }
-					set_country_flag = eu_diplo_window_open
 					eu_init_or_reset_deal = yes
+					cop_log_world_tick = yes
 					eu_log_ai_snapshot = yes
 				}
-			}
-		}
-	}
-
-	eu_diplo_state_bar_gui = {
-		context_type = selected_state_context
-		window_name = "eu_diplo_state_bar_window"
-
-		visible = {
-			ROOT = {
-				is_ai = no
-				OR = {
-					has_country_flag = eu_diplo_window_open
-					has_country_flag = cop_map_picker_open
-				}
-			}
-		}
-
-		ai_enabled = { always = no }
-
-		triggers = {
-			eu_toggle_offer_state_btn_visible = {
-				OR = {
-					is_owned_by = ROOT
-					owner = { is_subject_of = ROOT }
-				}
-			}
-			eu_toggle_demand_state_btn_visible = {
-				NOT = { is_owned_by = ROOT }
-				NOT = { owner = { is_subject_of = ROOT } }
-			}
-		}
-
-		effects = {
-			eu_toggle_offer_state_btn_click = {
-				set_temp_variable = { t_own = owner }
-				if = {
-					limit = { is_in_array = { array = ROOT.eu_offer_states value = THIS } }
-					remove_from_array = { array = ROOT.eu_offer_states value = THIS }
-					log = "<<COP_MAP_STATE>>|side=offer|mode=rem|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
-				}
-				else = {
-					add_to_array = { ROOT.eu_offer_states = THIS }
-					log = "<<COP_MAP_STATE>>|side=offer|mode=add|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
-				}
-				ROOT = { eu_recalc_deal_score = yes }
-			}
-			eu_toggle_demand_state_btn_click = {
-				set_temp_variable = { t_own = owner }
-				if = {
-					limit = { is_in_array = { array = ROOT.eu_demand_states value = THIS } }
-					remove_from_array = { array = ROOT.eu_demand_states value = THIS }
-					log = "<<COP_MAP_STATE>>|side=demand|mode=rem|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
-				}
-				else = {
-					add_to_array = { ROOT.eu_demand_states = THIS }
-					log = "<<COP_MAP_STATE>>|side=demand|mode=add|id=[THIS.GetID]|name=[THIS.GetName]|owner=[?t_own.GetTag]"
-				}
-				ROOT = { eu_recalc_deal_score = yes }
-			}
-		}
-	}
-
-	eu_diplo_main_gui = {
-		context_type = player_context
-		window_name = "eu_diplo_main_window"
-
-		visible = {
-			is_ai = no
-			has_country_flag = eu_diplo_window_open
-		}
-
-		ai_enabled = { always = no }
-
-		triggers = {
-			eu_clause_fac_btn_visible = { is_faction_leader = yes }
-			eu_clause_war_btn_visible = { has_war = yes }
-			eu_clause_wp_btn_visible = { check_variable = { eu_at_war = 1 } }
-			eu_sign_treaty_btn_click_enabled = {
-				check_variable = { eu_net_score > -0.01 }
-				OR = {
-					NOT = { check_variable = { eu_offer_pp_amt > 0 } }
-					has_political_power > eu_offer_pp_amt
-				}
-				OR = {
-					NOT = { check_variable = { eu_offer_fuel_10k > 0 } }
-					has_fuel > 0
-				}
-				OR = {
-					check_variable = { eu_offer_states^num > 0 }
-					check_variable = { eu_demand_states^num > 0 }
-					check_variable = { eu_offer_civs > 0 }
-					check_variable = { eu_demand_civs > 0 }
-					check_variable = { eu_offer_res_flag = 1 }
-					check_variable = { eu_demand_res_flag = 1 }
-					check_variable = { eu_c_nap = 1 }
-					check_variable = { eu_c_acc = 1 }
-					check_variable = { eu_c_fac = 1 }
-					check_variable = { eu_c_war = 1 }
-					check_variable = { eu_c_wp = 1 }
-					check_variable = { eu_c_pup = 1 }
-				}
-			}
-		}
-
-		effects = {
-			eu_close_btn_click = { clr_country_flag = eu_diplo_window_open }
-			eu_clear_offer_states_btn_click = { clear_array = eu_offer_states eu_recalc_deal_score = yes }
-			eu_clear_demand_states_btn_click = { clear_array = eu_demand_states eu_recalc_deal_score = yes }
-			eu_auto_claims_btn_click = { eu_auto_select_claims = yes }
-
-			eu_offer_civs_sub_click = { subtract_from_variable = { eu_offer_civs = 1 } eu_recalc_deal_score = yes }
-			eu_offer_civs_add_click = { add_to_variable = { eu_offer_civs = 1 } eu_recalc_deal_score = yes }
-			eu_offer_inf_sub_click = { subtract_from_variable = { eu_offer_inf_k = 1 } eu_recalc_deal_score = yes }
-			eu_offer_inf_add_click = { add_to_variable = { eu_offer_inf_k = 1 } eu_recalc_deal_score = yes }
-			eu_offer_sup_sub_click = { subtract_from_variable = { eu_offer_sup_steps = 1 } eu_recalc_deal_score = yes }
-			eu_offer_sup_add_click = { add_to_variable = { eu_offer_sup_steps = 1 } eu_recalc_deal_score = yes }
-			eu_offer_fuel_sub_click = { subtract_from_variable = { eu_offer_fuel_10k = 1 } eu_recalc_deal_score = yes }
-			eu_offer_fuel_add_click = { add_to_variable = { eu_offer_fuel_10k = 1 } eu_recalc_deal_score = yes }
-			eu_offer_pp_sub_click = { subtract_from_variable = { eu_offer_pp_25 = 1 } eu_recalc_deal_score = yes }
-			eu_offer_pp_add_click = { add_to_variable = { eu_offer_pp_25 = 1 } eu_recalc_deal_score = yes }
-
-			eu_demand_civs_sub_click = { subtract_from_variable = { eu_demand_civs = 1 } eu_recalc_deal_score = yes }
-			eu_demand_civs_add_click = { add_to_variable = { eu_demand_civs = 1 } eu_recalc_deal_score = yes }
-
-			eu_offer_res_btn_click = {
-				if = { limit = { check_variable = { eu_offer_res_flag = 1 } } set_variable = { eu_offer_res_flag = 0 } }
-				else = { set_variable = { eu_offer_res_flag = 1 } }
-				eu_recalc_deal_score = yes
-			}
-			eu_demand_res_btn_click = {
-				if = { limit = { check_variable = { eu_demand_res_flag = 1 } } set_variable = { eu_demand_res_flag = 0 } }
-				else = { set_variable = { eu_demand_res_flag = 1 } }
-				eu_recalc_deal_score = yes
-			}
-			eu_clause_nap_btn_click = {
-				if = { limit = { check_variable = { eu_c_nap = 1 } } set_variable = { eu_c_nap = 0 } }
-				else = { set_variable = { eu_c_nap = 1 } }
-				eu_recalc_deal_score = yes
-			}
-			eu_clause_acc_btn_click = {
-				if = { limit = { check_variable = { eu_c_acc = 1 } } set_variable = { eu_c_acc = 0 } }
-				else = { set_variable = { eu_c_acc = 1 } }
-				eu_recalc_deal_score = yes
-			}
-			eu_clause_fac_btn_click = {
-				if = { limit = { check_variable = { eu_c_fac = 1 } } set_variable = { eu_c_fac = 0 } }
-				else = { set_variable = { eu_c_fac = 1 } }
-				eu_recalc_deal_score = yes
-			}
-			eu_clause_war_btn_click = {
-				if = { limit = { check_variable = { eu_c_war = 1 } } set_variable = { eu_c_war = 0 } }
-				else = { set_variable = { eu_c_war = 1 } }
-				eu_recalc_deal_score = yes
-			}
-			eu_clause_wp_btn_click = {
-				if = { limit = { check_variable = { eu_c_wp = 1 } } set_variable = { eu_c_wp = 0 } }
-				else = { set_variable = { eu_c_wp = 1 } }
-				eu_recalc_deal_score = yes
-			}
-			eu_clause_pup_btn_click = {
-				if = { limit = { check_variable = { eu_c_pup = 1 } } set_variable = { eu_c_pup = 0 } }
-				else = { set_variable = { eu_c_pup = 1 } }
-				eu_recalc_deal_score = yes
-			}
-			eu_reset_all_btn_click = { eu_init_or_reset_deal = yes }
-			eu_sign_treaty_btn_click = { eu_execute_current_deal = yes }
-			eu_open_ai_chat_btn_click = {
-				clr_country_flag = eu_diplo_window_open
-				cop_log_world_tick = yes
-				eu_log_ai_snapshot = yes
 			}
 		}
 	}
