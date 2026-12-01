@@ -45,6 +45,7 @@ jobs:
             --hidden-import PySide6.QtCore `
             --hidden-import PySide6.QtGui `
             --hidden-import PySide6.QtWidgets `
+            --hidden-import PySide6.QtMultimedia `
             --hidden-import PIL.DdsImagePlugin `
             --hidden-import PIL.TgaImagePlugin `
             bridge/concert_bridge.py

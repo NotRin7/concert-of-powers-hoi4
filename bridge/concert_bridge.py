@@ -2868,8 +2868,9 @@ def _get_monitor_rect(mon_id: int | None) -> tuple[int, int, int, int]:
 
 def apply_hypr_overlay_rules() -> None:
     _hypr_eval(
-        'hl.window_rule({ match = { title = "HOI4_COP_CABINET" }, float = true, pin = true, opaque = true, no_blur = true, no_dim = true }); '
-        'hl.window_rule({ match = { title = "HOI4_COP_TOAST" }, float = true, pin = true, opaque = true, no_blur = true, no_dim = true, no_initial_focus = true, move = "(monitor_w-window_w-24) 78" })'
+        'hl.window_rule({ match = { title = "HOI4_COP_CABINET" }, float = true, pin = true, no_blur = true, no_dim = true, no_anim = true, move = "0 78" }); '
+        'hl.window_rule({ match = { title = "HOI4_COP_TOPBAR_BTN" }, float = true, pin = true, no_blur = true, no_dim = true, no_anim = true, no_initial_focus = true, move = "676 35" }); '
+        'hl.window_rule({ match = { title = "HOI4_COP_TOAST" }, float = true, pin = true, no_blur = true, no_dim = true, no_initial_focus = true, move = "(monitor_w*0.5-window_w*0.5) 92" })'
     )
 
 
@@ -4768,6 +4769,7 @@ def launch_overlay(
 
             def _on_slide_step(val) -> None:
                 self._drawer_root.setGeometry(int(val), 0, cur_w + 6, cur_h)
+                self.update()
 
             def _finish_hide() -> None:
                 self._sliding = False
@@ -4827,12 +4829,13 @@ def launch_overlay(
                 _x11_prepare_notification_type(int(self.winId()), hoi_xid)
 
             self.show()
+            self.repaint()
             self.app.processEvents()
             attached = _attach_overlay_to_hoi4(self, is_toast=False)
             if attached is not None:
                 self._attached_hoi_xid = attached
             self.topbar_btn.set_active(True)
-            if hoi:
+            if hoi and "at" in hoi:
                 self.topbar_btn.sync_to_hoi4(int(hoi["at"][0]), int(hoi["at"][1]), sc, hoi_xid)
             self.raise_()
             self.activateWindow()
@@ -4846,10 +4849,12 @@ def launch_overlay(
 
             def _on_slide_in(val) -> None:
                 self._drawer_root.setGeometry(int(val), 0, drawer_w + 6, drawer_h)
+                self.update()
 
             def _finish_show() -> None:
                 self._sliding = False
                 self._drawer_root.setGeometry(-6, 0, self.width() + 6, self.height())
+                self.update()
                 grip = getattr(self, "_edge_grip", None)
                 if grip is not None:
                     grip.raise_()
@@ -4857,7 +4862,7 @@ def launch_overlay(
             anim.valueChanged.connect(_on_slide_in)
             anim.finished.connect(_finish_show)
             self._slide_anim = anim
-            anim.start()
+            QTimer.singleShot(16, lambda a=anim: a.start() if self._slide_anim is a and not self._hiding else None)
 
         # ---------------- TAB 1 LOGIC ----------------
         def _typing_status_html(self, names: list[str], started_at: float) -> str:
@@ -5545,12 +5550,14 @@ def launch_overlay(
 
             hoi = _get_hoi4_window_info() if preview_out is None else None
             is_xcb = sys.platform.startswith("linux") and "xcb" in QGuiApplication.platformName().lower()
-            if hoi and "xid" in hoi:
+            hoi_xid = int(hoi["xid"]) if (hoi and "xid" in hoi) else None
+            if hoi:
                 self._saw_hoi4 = True
-                if is_xcb and _x11_is_window_hidden(int(hoi["xid"])):
+                if is_xcb and hoi_xid is not None and _x11_is_window_hidden(hoi_xid):
                     self._hide_immediate()
                     self.topbar_btn.hide()
                     hoi = None
+                    hoi_xid = None
             elif self._saw_hoi4:
                 self._hide_immediate()
                 self.topbar_btn.hide()
@@ -5569,13 +5576,13 @@ def launch_overlay(
 
             is_open = bool(self.isVisible() and not self._hiding)
             self.topbar_btn.set_active(is_open)
-            if hoi and "xid" in hoi and preview_out is None:
-                hoi_xid = int(hoi["xid"])
-                if is_open and hoi_xid != self._attached_hoi_xid:
+            if hoi and preview_out is None:
+                if is_open and hoi_xid is not None and hoi_xid != self._attached_hoi_xid:
                     att = _attach_overlay_to_hoi4(self, is_toast=False)
                     if att is not None:
                         self._attached_hoi_xid = att
-                self.topbar_btn.sync_to_hoi4(int(hoi["at"][0]), int(hoi["at"][1]), _read_hoi4_gui_scale(self.docs_dir), hoi_xid)
+                if "at" in hoi:
+                    self.topbar_btn.sync_to_hoi4(int(hoi["at"][0]), int(hoi["at"][1]), _read_hoi4_gui_scale(self.docs_dir), hoi_xid)
 
             if IPC_CMD_FILE.exists():
                 try:
