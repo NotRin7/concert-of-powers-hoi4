@@ -5772,7 +5772,9 @@ def launch_overlay(
             if refresh_list:
                 self._refresh_inbox_list()
 
+    os.environ.pop("SESSION_MANAGER", None)
     app = QApplication(sys.argv)
+    app.setFallbackSessionManagementEnabled(False)
     app.setDesktopFileName("concert-of-powers")
     app.setQuitOnLastWindowClosed(not daemon_mode)
     app.setStyleSheet(CLAUSEWITZ_QSS)
@@ -5806,6 +5808,8 @@ def launch_overlay(
 
 
 if __name__ == "__main__":
+    if "-session" in sys.argv:
+        sys.exit(0)
     if "--self-test" in sys.argv:
         run_self_test()
     elif "--render-preview" in sys.argv:
