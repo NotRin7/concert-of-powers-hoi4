@@ -25,8 +25,8 @@ REQUIRED_STATE_BUILDINGS = {
     "stronghold_network": 1,
 }
 PARENT_AND_CHILD_STATES = {
-    17, 18, 35, 36, 105, 106, 108, 185, 802, 803, 845, 980,
-    1082, 1083, 1084, 1085, 1086, 1087, 1088, 1089, 1090,
+    17, 18, 35, 36, 45, 105, 106, 108, 109, 185, 802, 803, 845, 849, 980,
+    1082, 1083, 1084, 1085, 1086, 1087, 1088, 1089, 1090, 1091, 1092, 1093, 1094,
 }
 
 # Build forbidden personal-leak patterns dynamically so this file itself never triggers them.
@@ -132,10 +132,15 @@ def validate_repo(mod_dir: Path = MOD_DIR, game_dir: Path | None = None) -> None
         return set(provs)
 
     assert 1085 in mod_state_files and 105 in mod_state_files, "Missing state 1085 or 105"
+    assert 1091 in mod_state_files and 1092 in mod_state_files, "Missing state 1091 or 1092"
     p1085 = _provs_of(mod_state_files[1085])
     p105 = _provs_of(mod_state_files[105])
+    p1091 = _provs_of(mod_state_files[1091])
+    p1092 = _provs_of(mod_state_files[1092])
     assert p1085 == {6913, 9809}, f"State 1085 provinces mismatch: {p1085}"
-    assert p105 == {937, 9821, 11858}, f"State 105 provinces mismatch: {p105}"
+    assert p105 == {9821, 11858}, f"State 105 provinces mismatch: {p105}"
+    assert p1091 == {9906, 11832}, f"State 1091 provinces mismatch: {p1091}"
+    assert p1092 == {937, 3922}, f"State 1092 provinces mismatch: {p1092}"
 
     total_states_checked = len(mod_state_files)
     if game_dir is not None and (game_dir / "history" / "states").exists():
@@ -150,7 +155,7 @@ def validate_repo(mod_dir: Path = MOD_DIR, game_dir: Path | None = None) -> None
 
         combined_provs: Counter[int] = Counter()
         state_prov_map: dict[int, set[int]] = {}
-        for sid in range(1, 1091):
+        for sid in range(1, 1095):
             sf = mod_state_files.get(sid) or van_state_files.get(sid)
             assert sf is not None, f"Missing state {sid}"
             pset = _provs_of(sf)
@@ -170,14 +175,14 @@ def validate_repo(mod_dir: Path = MOD_DIR, game_dir: Path | None = None) -> None
             if line.strip() and not line.startswith("#"):
                 parts = line.split(";")
                 b_counts[int(parts[0])][parts[1]] += 1
-        for sid in range(1, 1091):
+        for sid in range(1, 1095):
             c = b_counts[sid]
             for btype, req in REQUIRED_STATE_BUILDINGS.items():
                 assert c[btype] == req, f"State {sid} {btype}={c[btype]} != {req}"
             if sid in PARENT_AND_CHILD_STATES:
                 n_land = len(state_prov_map[sid] & land_provs)
                 assert c["bunker"] == n_land and c["supply_node"] == n_land
-        total_states_checked = 1090
+        total_states_checked = 1094
 
     to_check: list[Path] = [mod_dir / "descriptor.mod"]
     for gd in GENERATED_DIRS:

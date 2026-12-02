@@ -2866,9 +2866,9 @@ def _get_monitor_rect(mon_id: int | None) -> tuple[int, int, int, int]:
     return 0, 0, 1920, 1080
 
 
-def apply_hypr_overlay_rules() -> None:
+def apply_hypr_overlay_rules(top_offset: int = 78) -> None:
     _hypr_eval(
-        'hl.window_rule({ match = { title = "HOI4_COP_CABINET" }, float = true, pin = true, no_blur = true, no_dim = true, no_anim = true, move = "0 78" }); '
+        f'hl.window_rule({{ match = {{ title = "HOI4_COP_CABINET" }}, float = true, pin = true, no_blur = true, no_dim = true, no_anim = true, no_shadow = true, border_size = 0, rounding = 0, move = "0 {int(top_offset)}" }}); '
         'hl.window_rule({ match = { title = "HOI4_COP_TOPBAR_BTN" }, float = true, pin = true, no_blur = true, no_dim = true, no_anim = true, no_initial_focus = true, move = "676 35" }); '
         'hl.window_rule({ match = { title = "HOI4_COP_TOAST" }, float = true, pin = true, no_blur = true, no_dim = true, no_initial_focus = true, move = "(monitor_w*0.5-window_w*0.5) 92" })'
     )
@@ -3152,9 +3152,9 @@ def run_self_test() -> None:
     db = WorldDB(game_dir=game_dir, mod_dir=MOD_DIR)
 
     if game_dir is not None:
-        assert len(db.states) == 1090, f"Expected 1090 states, got {len(db.states)}"
+        assert len(db.states) == 1094, f"Expected 1094 states, got {len(db.states)}"
     else:
-        assert len(db.states) == 22, f"Expected 22 mod states in CI mode, got {len(db.states)}"
+        assert len(db.states) == 34, f"Expected 34 mod states in CI mode, got {len(db.states)}"
 
     assert db.countries_de["SOV"] == "Sowjetunion", f"Expected Sowjetunion, got {db.countries_de['SOV']}"
     assert "Vereinigtes" in db.countries_de["ENG"], f"Expected Vereinigtes Königreich, got {db.countries_de['ENG']}"
@@ -3164,10 +3164,12 @@ def run_self_test() -> None:
     s105 = db.states[105]
     assert s1085.name_de == "Podgorica", f"Expected Podgorica for 1085, got {s1085.name_de}"
     assert set(s1085.provinces) == {6913, 9809}, f"1085 provs={s1085.provinces}"
-    assert set(s105.provinces) == {937, 9821, 11858}, f"105 provs={s105.provinces}"
+    assert set(s105.provinces) == {9821, 11858}, f"105 provs={s105.provinces}"
+    assert set(db.states[1091].provinces) == {9906, 11832}, f"1091 provs={db.states[1091].provinces}"
+    assert set(db.states[1092].provinces) == {937, 3922}, f"1092 provs={db.states[1092].provinces}"
 
-    proc_flag = find_flag_file("ALB_KINGDOM_HASHANI", game_dir=game_dir, mod_dir=MOD_DIR)
-    assert proc_flag is not None and proc_flag.exists(), "Procedural flag ALB_KINGDOM_HASHANI missing"
+    proc_flag = find_flag_file("ALB_SHQIPERIA", game_dir=game_dir, mod_dir=MOD_DIR)
+    assert proc_flag is not None and proc_flag.exists(), "Procedural flag ALB_SHQIPERIA missing"
     with Image.open(proc_flag) as im:
         assert im.size == (82, 52), f"Unexpected flag size {im.size}"
     if game_dir is not None:
@@ -4785,7 +4787,8 @@ def launch_overlay(
             anim.start()
 
         def show_docked(self, tab_idx: int | None = None) -> None:
-            apply_hypr_overlay_rules()
+            sc_init = _read_hoi4_gui_scale(self.docs_dir)
+            apply_hypr_overlay_rules(top_offset=int(round(78 * sc_init)))
             self._hiding = False
             self._shown_at = time.monotonic()
             if tab_idx is not None:

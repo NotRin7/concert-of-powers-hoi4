@@ -1,0 +1,27 @@
+state = {
+	id = 970
+	name = "STATE_970"
+	manpower = 343550
+	resources = {
+		chromium = 20
+		aluminium = 6
+	}
+	state_category = pastoral
+	history = {
+		owner = YUG
+		add_core_of = YUG
+		add_core_of = MAC
+		add_claim_by = ALB
+		victory_points = { 833 2 }
+		victory_points = { 867 1 }
+		victory_points = { 11856 1 }
+		buildings = {
+			infrastructure = 1
+			industrial_complex = 1
+		}
+	}
+	provinces = {
+		833 867 11856
+	}
+	local_supplies = 0.0
+}

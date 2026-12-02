@@ -10,6 +10,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from mod_parts.albania_focus import write_albania_focus_tree
 from mod_parts.axis_overhaul_systems import (
     MICROSTATE_PASSIVE_TAGS,
     write_axis_div_limiter,
@@ -254,6 +255,62 @@ def write_ideas() -> None:
 \t\t\t\tai_get_ally_desire_factor = -1000
 \t\t\t}
 \t\t}
+
+\t\talb_pve_oil_boom_idea = {
+\t\t\tallowed = { always = yes }
+\t\t\tallowed_civil_war = { always = yes }
+\t\t\tremoval_cost = -1
+\t\t\tpicture = generic_exploit_mines
+\t\t\tmodifier = {
+\t\t\t\tconsumer_goods_factor = -0.05
+\t\t\t\tfuel_gain_factor = 0.15
+\t\t\t}
+\t\t}
+
+\t\talb_pve_academy_spirit = {
+\t\t\tallowed = { always = yes }
+\t\t\tallowed_civil_war = { always = yes }
+\t\t\tremoval_cost = -1
+\t\t\tpicture = generic_research_bonus
+\t\t\tmodifier = {
+\t\t\t\tresearch_speed_factor = 0.05
+\t\t\t}
+\t\t}
+
+\t\talb_pve_skanderbeg_legacy = {
+\t\t\tallowed = { always = yes }
+\t\t\tallowed_civil_war = { always = yes }
+\t\t\tremoval_cost = -1
+\t\t\tpicture = generic_infantry_bonus
+\t\t\tmodifier = {
+\t\t\t\tarmy_core_defence_factor = 0.10
+\t\t\t\tconscription = 0.015
+\t\t\t}
+\t\t}
+
+\t\talb_pve_bashkimi_kombetar_idea = {
+\t\t\tallowed = { always = yes }
+\t\t\tallowed_civil_war = { always = yes }
+\t\t\tremoval_cost = -1
+\t\t\tpicture = generic_morale_bonus
+\t\t\tmodifier = {
+\t\t\t\tpolitical_power_factor = 0.15
+\t\t\t\tindustrial_capacity_factory = 0.10
+\t\t\t\tconscription = 0.02
+\t\t\t}
+\t\t}
+
+\t\talb_pve_mountain_army_idea = {
+\t\t\tallowed = { always = yes }
+\t\t\tallowed_civil_war = { always = yes }
+\t\t\tremoval_cost = -1
+\t\t\tpicture = generic_army_war_college
+\t\t\tmodifier = {
+\t\t\t\tsupply_consumption_factor = -0.10
+\t\t\t\tattrition = -0.10
+\t\t\t\tarmy_org_factor = 0.05
+\t\t\t}
+\t\t}
 \t}
 }
 """,
@@ -429,6 +486,7 @@ def main() -> None:
     generate_buildings_txt(game_dir, MOD_DIR)
     write_defines()
     write_focus_tree()
+    write_albania_focus_tree(MOD_DIR)
     write_patched_germany_focus(game_dir)
     write_patched_ger_scripted_triggers(game_dir, MOD_DIR)
     write_patched_ger_vanilla_decisions(game_dir, MOD_DIR)

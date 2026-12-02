@@ -15256,6 +15256,8 @@ focus_tree = {
 			add_state_claim = 1086 #SKOPJE
 			add_state_claim = 1084 #IOANNINA
 			add_state_claim = 1083 #KORFU
+			add_state_claim = 1091 #PRESEVO-MEDVEDA-BUJANOVAC
+			add_state_claim = 1092 #SANDZAK
 
 			ALB = {
 				add_state_core = 802
@@ -15264,6 +15266,8 @@ focus_tree = {
 				add_state_core = 1086
 				add_state_core = 1084
 				add_state_core = 1083
+				add_state_core = 1091
+				add_state_core = 1092
 			}
 
 			every_state = {

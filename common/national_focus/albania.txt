@@ -1,0 +1,652 @@
+focus_tree = {
+	id = alb_pve_focus_tree
+
+	country = {
+		factor = 0
+		modifier = {
+			add = 20
+			tag = ALB
+		}
+	}
+
+	default = no
+	reset_on_civilwar = no
+
+	continuous_focus_position = { x = 50 y = 900 }
+
+	# ==========================================
+	# ROOT: DIE LAGE DER NATION
+	# ==========================================
+	focus = {
+		id = ALB_pve_state_of_the_nation
+		icon = GFX_goal_generic_national_unity
+		x = 6
+		y = 0
+		cost = 5
+
+		ai_will_do = { factor = 20 }
+
+		completion_reward = {
+			add_political_power = 120
+			add_stability = 0.05
+			add_war_support = 0.05
+		}
+	}
+
+	# ==========================================
+	# WIRTSCHAFT & INFRASTRUKTUR (LINKS: x = 0..2)
+	# ==========================================
+	focus = {
+		id = ALB_pve_tirana_durres_highway
+		icon = GFX_goal_generic_construct_infrastructure
+		prerequisite = { focus = ALB_pve_state_of_the_nation }
+		x = 1
+		y = 1
+		cost = 10
+
+		ai_will_do = { factor = 15 }
+
+		completion_reward = {
+			44 = {
+				add_building_construction = {
+					type = infrastructure
+					level = 1
+					instant_build = yes
+				}
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+			}
+			934 = {
+				add_building_construction = {
+					type = infrastructure
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = ALB_pve_kucova_oil_fields
+		icon = GFX_goal_generic_oil_refinery
+		prerequisite = { focus = ALB_pve_tirana_durres_highway }
+		x = 0
+		y = 2
+		cost = 10
+
+		ai_will_do = { factor = 12 }
+
+		completion_reward = {
+			44 = {
+				add_resource = {
+					type = oil
+					amount = 12
+				}
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+			}
+			add_ideas = alb_pve_oil_boom_idea
+		}
+	}
+
+	focus = {
+		id = ALB_pve_chrome_bauxite_mines
+		icon = GFX_goal_generic_construction2
+		prerequisite = { focus = ALB_pve_tirana_durres_highway }
+		x = 2
+		y = 2
+		cost = 10
+
+		ai_will_do = { factor = 12 }
+
+		completion_reward = {
+			934 = {
+				add_resource = {
+					type = chromium
+					amount = 12
+				}
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+			}
+			44 = {
+				add_resource = {
+					type = aluminium
+					amount = 10
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = ALB_pve_elbasan_arms_works
+		icon = GFX_goal_generic_construct_mil_factory
+		prerequisite = { focus = ALB_pve_kucova_oil_fields }
+		prerequisite = { focus = ALB_pve_chrome_bauxite_mines }
+		x = 1
+		y = 3
+		cost = 10
+
+		ai_will_do = { factor = 14 }
+
+		completion_reward = {
+			44 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = {
+					type = arms_factory
+					level = 2
+					instant_build = yes
+				}
+			}
+			805 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = ALB_pve_university_of_tirana
+		icon = GFX_focus_research
+		prerequisite = { focus = ALB_pve_elbasan_arms_works }
+		x = 1
+		y = 4
+		cost = 10
+
+		ai_will_do = { factor = 20 }
+
+		completion_reward = {
+			add_research_slot = 1
+			add_ideas = alb_pve_academy_spirit
+		}
+	}
+
+	# ==========================================
+	# POLITIK & GROSSALBANIEN (MITTE: x = 3..9)
+	# ==========================================
+	focus = {
+		id = ALB_pve_royal_reform
+		icon = GFX_goal_generic_neutrality_focus
+		prerequisite = { focus = ALB_pve_state_of_the_nation }
+		x = 6
+		y = 1
+		cost = 10
+
+		ai_will_do = { factor = 18 }
+
+		completion_reward = {
+			add_political_power = 100
+			add_stability = 0.10
+		}
+	}
+
+	focus = {
+		id = ALB_pve_pact_with_rome
+		icon = GFX_goal_generic_major_alliance
+		prerequisite = { focus = ALB_pve_royal_reform }
+		mutually_exclusive = { focus = ALB_pve_independent_kingdom }
+		x = 5
+		y = 2
+		cost = 10
+
+		available = {
+			ITA = { exists = yes NOT = { has_war_with = ROOT } }
+		}
+
+		ai_will_do = { factor = 10 }
+
+		completion_reward = {
+			add_popularity = { ideology = fascism popularity = 0.15 }
+			44 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
+			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = 1000
+				producer = ITA
+			}
+			diplomatic_relation = {
+				country = ITA
+				relation = non_aggression_pact
+				active = yes
+			}
+		}
+	}
+
+	focus = {
+		id = ALB_pve_independent_kingdom
+		icon = GFX_goal_generic_fortify_city
+		prerequisite = { focus = ALB_pve_royal_reform }
+		mutually_exclusive = { focus = ALB_pve_pact_with_rome }
+		x = 7
+		y = 2
+		cost = 10
+
+		ai_will_do = { factor = 10 }
+
+		completion_reward = {
+			add_war_support = 0.15
+			add_ideas = alb_pve_skanderbeg_legacy
+			44 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					province = 9914
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = coastal_bunker
+					level = 2
+					province = 13255
+					instant_build = yes
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = ALB_pve_albanian_irredentism
+		icon = GFX_goal_generic_demand_territory
+		prerequisite = {
+			focus = ALB_pve_pact_with_rome
+			focus = ALB_pve_independent_kingdom
+		}
+		x = 6
+		y = 3
+		cost = 10
+
+		ai_will_do = { factor = 20 }
+
+		completion_reward = {
+			add_war_support = 0.10
+			add_state_claim = 802
+			add_state_claim = 970
+			add_state_claim = 1085
+			add_state_claim = 1086
+			add_state_claim = 1084
+			add_state_claim = 1083
+			add_state_claim = 1091
+			add_state_claim = 1092
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+	}
+
+	focus = {
+		id = ALB_pve_integrate_kosovo_dibra
+		icon = GFX_goal_generic_territory_or_war
+		prerequisite = { focus = ALB_pve_albanian_irredentism }
+		x = 3
+		y = 4
+		cost = 10
+
+		ai_will_do = { factor = 15 }
+
+		completion_reward = {
+			add_state_core = 802
+			add_state_core = 970
+			if = {
+				limit = {
+					802 = {
+						NOT = { is_controlled_by = ROOT }
+						owner = { NOT = { is_in_faction_with = ROOT } NOT = { has_war_with = ROOT } }
+					}
+				}
+				802 = {
+					owner = {
+						ROOT = {
+							create_wargoal = { type = take_core_state target = PREV generator = { 802 970 } }
+						}
+					}
+				}
+			}
+			if = {
+				limit = { 802 = { is_controlled_by = ROOT } }
+				802 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+	}
+
+	focus = {
+		id = ALB_pve_integrate_podgorica_sandzak
+		icon = GFX_goal_generic_territory_or_war
+		prerequisite = { focus = ALB_pve_albanian_irredentism }
+		x = 5
+		y = 4
+		cost = 10
+
+		ai_will_do = { factor = 15 }
+
+		completion_reward = {
+			add_state_claim = 1085
+			add_state_claim = 1092
+			if = {
+				limit = {
+					1085 = {
+						NOT = { is_controlled_by = ROOT }
+						owner = { NOT = { is_in_faction_with = ROOT } NOT = { has_war_with = ROOT } }
+					}
+				}
+				1085 = {
+					owner = {
+						ROOT = {
+							create_wargoal = { type = take_claimed_state target = PREV generator = { 1085 1092 } }
+						}
+					}
+				}
+			}
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+	}
+
+	focus = {
+		id = ALB_pve_integrate_presevo_skopje
+		icon = GFX_goal_generic_political_pressure
+		prerequisite = { focus = ALB_pve_albanian_irredentism }
+		x = 7
+		y = 4
+		cost = 10
+
+		ai_will_do = { factor = 15 }
+
+		completion_reward = {
+			add_state_core = 1091
+			add_state_claim = 1086
+			add_state_claim = 803
+			if = {
+				limit = {
+					1086 = {
+						NOT = { is_controlled_by = ROOT }
+						owner = { NOT = { is_in_faction_with = ROOT } NOT = { has_war_with = ROOT } }
+					}
+				}
+				1086 = {
+					owner = {
+						ROOT = {
+							create_wargoal = { type = take_claimed_state target = PREV generator = { 1091 1086 } }
+						}
+					}
+				}
+			}
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+	}
+
+	focus = {
+		id = ALB_pve_integrate_cameria_corfu
+		icon = GFX_goal_generic_forceful_treaty
+		prerequisite = { focus = ALB_pve_albanian_irredentism }
+		x = 9
+		y = 4
+		cost = 10
+
+		ai_will_do = { factor = 15 }
+
+		completion_reward = {
+			add_state_claim = 1084
+			add_state_claim = 1083
+			if = {
+				limit = {
+					1084 = {
+						NOT = { is_controlled_by = ROOT }
+						owner = { NOT = { is_in_faction_with = ROOT } NOT = { has_war_with = ROOT } }
+					}
+				}
+				1084 = {
+					owner = {
+						ROOT = {
+							create_wargoal = { type = take_claimed_state target = PREV generator = { 1084 1083 } }
+						}
+					}
+				}
+			}
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+	}
+
+	focus = {
+		id = ALB_pve_arbereshe_brothers
+		icon = GFX_goal_generic_demand_territory
+		prerequisite = { focus = ALB_pve_albanian_irredentism }
+		x = 11
+		y = 4
+		cost = 10
+
+		ai_will_do = { factor = 8 }
+
+		completion_reward = {
+			add_state_claim = 1093
+			if = {
+				limit = {
+					1093 = {
+						NOT = { is_controlled_by = ROOT }
+						owner = { NOT = { is_in_faction_with = ROOT } NOT = { has_war_with = ROOT } }
+					}
+				}
+				1093 = {
+					owner = {
+						ROOT = {
+							create_wargoal = { type = take_claimed_state target = PREV generator = { 1093 } }
+						}
+					}
+				}
+			}
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+	}
+
+	focus = {
+		id = ALB_pve_crushing_bulgaria
+		icon = GFX_goal_generic_territory_or_war
+		prerequisite = { focus = ALB_pve_integrate_presevo_skopje }
+		x = 4
+		y = 5
+		cost = 10
+
+		ai_will_do = { factor = 8 }
+
+		completion_reward = {
+			add_state_claim = 106
+			add_state_claim = 803
+			if = {
+				limit = { BUL = { exists = yes NOT = { is_in_faction_with = ROOT } NOT = { has_war_with = ROOT } } }
+				create_wargoal = { type = annex_everything target = BUL }
+			}
+		}
+	}
+
+	focus = {
+		id = ALB_pve_illyrian_ambitions
+		icon = GFX_goal_generic_political_pressure
+		prerequisite = { focus = ALB_pve_integrate_podgorica_sandzak }
+		x = 6
+		y = 5
+		cost = 10
+
+		ai_will_do = { factor = 10 }
+
+		completion_reward = {
+			add_war_support = 0.10
+			add_state_claim = 103
+			add_state_claim = 104
+			add_state_claim = 105
+			add_state_claim = 109
+			add_state_claim = 804
+			add_state_claim = 853
+			if = {
+				limit = {
+					104 = {
+						NOT = { is_controlled_by = ROOT }
+						owner = { NOT = { is_in_faction_with = ROOT } NOT = { has_war_with = ROOT } }
+					}
+				}
+				104 = {
+					owner = {
+						ROOT = {
+							create_wargoal = { type = take_claimed_state target = PREV generator = { 103 104 109 804 853 } }
+						}
+					}
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = ALB_pve_crusade_against_turkey
+		icon = GFX_goal_generic_forceful_treaty
+		prerequisite = { focus = ALB_pve_integrate_cameria_corfu }
+		x = 8
+		y = 5
+		cost = 10
+
+		ai_will_do = { factor = 6 }
+
+		completion_reward = {
+			add_war_support = 0.10
+			army_experience = 50
+			add_state_claim = 341
+			add_state_claim = 797
+			if = {
+				limit = { TUR = { exists = yes NOT = { is_in_faction_with = ROOT } NOT = { has_war_with = ROOT } } }
+				create_wargoal = { type = annex_everything target = TUR }
+			}
+		}
+	}
+
+	# ==========================================
+	# MILITAER, MARINE & LUFTWAFFE (RECHTS: x = 13..15)
+	# ==========================================
+	focus = {
+		id = ALB_pve_royal_albanian_army
+		icon = GFX_goal_generic_allies_build_infantry
+		x = 14
+		y = 1
+		prerequisite = { focus = ALB_pve_state_of_the_nation }
+		cost = 10
+
+		ai_will_do = { factor = 12 }
+
+		completion_reward = {
+			army_experience = 25
+			add_doctrine_cost_reduction = {
+				name = ALB_pve_royal_albanian_army
+				cost_reduction = 0.5
+				uses = 2
+				category = land_doctrine
+			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = 1000
+				producer = ALB
+			}
+		}
+	}
+
+	focus = {
+		id = ALB_pve_mountain_warfare
+		icon = GFX_goal_generic_special_forces
+		prerequisite = { focus = ALB_pve_royal_albanian_army }
+		x = 13
+		y = 2
+		cost = 10
+
+		ai_will_do = { factor = 12 }
+
+		completion_reward = {
+			army_experience = 15
+			add_tech_bonus = {
+				name = ALB_pve_mountain_warfare
+				bonus = 1.0
+				uses = 1
+				category = mountaineers_tech
+			}
+			add_ideas = alb_pve_mountain_army_idea
+		}
+	}
+
+	focus = {
+		id = ALB_pve_adriatic_coast_guard
+		icon = GFX_goal_generic_build_navy
+		prerequisite = { focus = ALB_pve_royal_albanian_army }
+		x = 15
+		y = 2
+		cost = 10
+
+		ai_will_do = { factor = 10 }
+
+		completion_reward = {
+			navy_experience = 25
+			44 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = dockyard
+					level = 1
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = naval_base
+					level = 2
+					province = 11767
+					instant_build = yes
+				}
+			}
+			add_equipment_to_stockpile = {
+				type = convoy
+				amount = 15
+				producer = ALB
+			}
+		}
+	}
+
+	focus = {
+		id = ALB_pve_tirana_air_corps
+		icon = GFX_goal_generic_build_airforce
+		prerequisite = { focus = ALB_pve_mountain_warfare }
+		prerequisite = { focus = ALB_pve_adriatic_coast_guard }
+		x = 14
+		y = 3
+		cost = 10
+
+		ai_will_do = { factor = 10 }
+
+		completion_reward = {
+			air_experience = 25
+			44 = {
+				add_building_construction = {
+					type = air_base
+					level = 2
+					instant_build = yes
+				}
+			}
+			add_tech_bonus = {
+				name = ALB_pve_tirana_air_corps
+				bonus = 1.0
+				uses = 1
+				category = light_fighter
+			}
+		}
+	}
+}

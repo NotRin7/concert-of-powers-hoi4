@@ -1,0 +1,323 @@
+ALB_pve_decisions_cat = {
+
+	ALB_pve_integrate_state_1085 = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 50
+		days_remove = 60
+
+		visible = {
+			NOT = { 1085 = { is_core_of = ROOT } }
+			OR = {
+				1085 = { is_controlled_by = ROOT }
+				1085 = { is_claimed_by = ROOT }
+			}
+		}
+
+		available = {
+			1085 = { is_controlled_by = ROOT }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 1085 }
+		}
+
+		remove_effect = {
+			1085 = { add_core_of = ROOT }
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+
+		ai_will_do = { factor = 80 }
+	}
+
+	ALB_pve_integrate_state_1092 = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 50
+		days_remove = 60
+
+		visible = {
+			NOT = { 1092 = { is_core_of = ROOT } }
+			OR = {
+				1092 = { is_controlled_by = ROOT }
+				1092 = { is_claimed_by = ROOT }
+			}
+		}
+
+		available = {
+			1092 = { is_controlled_by = ROOT }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 1092 }
+		}
+
+		remove_effect = {
+			1092 = { add_core_of = ROOT }
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+
+		ai_will_do = { factor = 80 }
+	}
+
+	ALB_pve_integrate_state_1086 = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 50
+		days_remove = 60
+
+		visible = {
+			NOT = { 1086 = { is_core_of = ROOT } }
+			OR = {
+				1086 = { is_controlled_by = ROOT }
+				1086 = { is_claimed_by = ROOT }
+			}
+		}
+
+		available = {
+			1086 = { is_controlled_by = ROOT }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 1086 }
+		}
+
+		remove_effect = {
+			1086 = { add_core_of = ROOT }
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+
+		ai_will_do = { factor = 80 }
+	}
+
+	ALB_pve_integrate_state_1084 = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 50
+		days_remove = 60
+
+		visible = {
+			NOT = { 1084 = { is_core_of = ROOT } }
+			OR = {
+				1084 = { is_controlled_by = ROOT }
+				1084 = { is_claimed_by = ROOT }
+			}
+		}
+
+		available = {
+			1084 = { is_controlled_by = ROOT }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 1084 }
+		}
+
+		remove_effect = {
+			1084 = { add_core_of = ROOT }
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+
+		ai_will_do = { factor = 80 }
+	}
+
+	ALB_pve_integrate_state_1083 = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 50
+		days_remove = 60
+
+		visible = {
+			NOT = { 1083 = { is_core_of = ROOT } }
+			OR = {
+				1083 = { is_controlled_by = ROOT }
+				1083 = { is_claimed_by = ROOT }
+			}
+		}
+
+		available = {
+			1083 = { is_controlled_by = ROOT }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 1083 }
+		}
+
+		remove_effect = {
+			1083 = { add_core_of = ROOT }
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+
+		ai_will_do = { factor = 80 }
+	}
+
+	ALB_pve_integrate_state_1093 = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 50
+		days_remove = 60
+
+		visible = {
+			NOT = { 1093 = { is_core_of = ROOT } }
+			OR = {
+				1093 = { is_controlled_by = ROOT }
+				1093 = { is_claimed_by = ROOT }
+			}
+		}
+
+		available = {
+			1093 = { is_controlled_by = ROOT }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 1093 }
+		}
+
+		remove_effect = {
+			1093 = { add_core_of = ROOT }
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+
+		ai_will_do = { factor = 80 }
+	}
+
+	ALB_pve_integrate_state_108 = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 100
+		days_remove = 120
+
+		visible = {
+			OR = {
+				has_cosmetic_tag = ALB_SHQIPERIA
+				has_cosmetic_tag = ALB_ILLYRIA
+			}
+			NOT = { 108 = { is_core_of = ROOT } }
+		}
+
+		available = {
+			108 = { is_controlled_by = ROOT }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 108 }
+		}
+
+		remove_effect = {
+			108 = { add_core_of = ROOT }
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+
+		ai_will_do = { factor = 60 }
+	}
+
+	ALB_pve_integrate_state_803 = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		cost = 100
+		days_remove = 120
+
+		visible = {
+			OR = {
+				has_cosmetic_tag = ALB_SHQIPERIA
+				has_cosmetic_tag = ALB_ILLYRIA
+			}
+			NOT = { 803 = { is_core_of = ROOT } }
+		}
+
+		available = {
+			803 = { is_controlled_by = ROOT }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 803 }
+		}
+
+		remove_effect = {
+			803 = { add_core_of = ROOT }
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+
+		ai_will_do = { factor = 60 }
+	}
+
+	ALB_pve_form_shqiperia = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 25
+
+		visible = {
+			NOT = { has_cosmetic_tag = ALB_SHQIPERIA }
+			NOT = { has_cosmetic_tag = ALB_ILLYRIA }
+		}
+
+		available = {
+			44 = { is_controlled_by = ROOT is_core_of = ROOT }
+			805 = { is_controlled_by = ROOT is_core_of = ROOT }
+			934 = { is_controlled_by = ROOT is_core_of = ROOT }
+			802 = { is_controlled_by = ROOT is_core_of = ROOT }
+			970 = { is_controlled_by = ROOT is_core_of = ROOT }
+			1085 = { is_controlled_by = ROOT is_core_of = ROOT }
+			1092 = { is_controlled_by = ROOT is_core_of = ROOT }
+			1091 = { is_controlled_by = ROOT is_core_of = ROOT }
+			1086 = { is_controlled_by = ROOT is_core_of = ROOT }
+			1084 = { is_controlled_by = ROOT is_core_of = ROOT }
+			1083 = { is_controlled_by = ROOT is_core_of = ROOT }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 44 state = 805 state = 934 state = 802 state = 970 state = 1085 state = 1092 state = 1091 state = 1086 state = 1084 state = 1083 }
+		}
+
+		complete_effect = {
+			set_cosmetic_tag = ALB_SHQIPERIA
+			add_stability = 0.10
+			add_war_support = 0.10
+			add_research_slot = 1
+			add_ideas = alb_pve_bashkimi_kombetar_idea
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+
+		ai_will_do = { factor = 100 }
+	}
+
+	ALB_pve_form_illyria = {
+		icon = generic_form_nation
+		fire_only_once = yes
+		cost = 50
+
+		visible = {
+			NOT = { has_cosmetic_tag = ALB_ILLYRIA }
+		}
+
+		available = {
+			802 = { is_controlled_by = ROOT is_core_of = ROOT }
+			1085 = { is_controlled_by = ROOT is_core_of = ROOT }
+			103 = { is_controlled_by = ROOT }
+			104 = { is_controlled_by = ROOT }
+			109 = { is_controlled_by = ROOT }
+			804 = { is_controlled_by = ROOT }
+			853 = { is_controlled_by = ROOT }
+		}
+
+		highlight_states = {
+			highlight_state_targets = { state = 103 state = 104 state = 105 state = 109 state = 163 state = 804 state = 852 state = 853 }
+		}
+
+		complete_effect = {
+			set_cosmetic_tag = ALB_ILLYRIA
+			103 = { add_core_of = ROOT }
+			104 = { add_core_of = ROOT }
+			105 = { add_core_of = ROOT }
+			109 = { add_core_of = ROOT }
+			163 = { add_core_of = ROOT }
+			804 = { add_core_of = ROOT }
+			852 = { add_core_of = ROOT }
+			853 = { add_core_of = ROOT }
+			add_stability = 0.15
+			add_war_support = 0.15
+			hidden_effect = { pve_refresh_all_endonyms = yes }
+		}
+
+		ai_will_do = { factor = 100 }
+	}
+}

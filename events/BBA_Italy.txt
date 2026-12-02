@@ -11171,6 +11171,22 @@ country_event = {
 			limit = { 1085 = { NOT = { is_owned_by = ALB } } }
 			ALB = { transfer_state = 1085 }
 		}
+		1091 = {
+			remove_core_of = YUG
+			add_core_of = ALB
+		}
+		IF = {
+			limit = { 1091 = { NOT = { is_owned_by = ALB } } }
+			ALB = { transfer_state = 1091 }
+		}
+		1092 = {
+			remove_core_of = YUG
+			add_core_of = ALB
+		}
+		IF = {
+			limit = { 1092 = { NOT = { is_owned_by = ALB } } }
+			ALB = { transfer_state = 1092 }
+		}
 		pve_refresh_all_endonyms = yes
 	}
 
