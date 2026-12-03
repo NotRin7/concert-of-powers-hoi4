@@ -3,10 +3,14 @@
 
 > **All-in-One Standalone Mod (`v3.3.0`)** — du brauchst **nur diese eine Mod**.
 > Neue Balkan-/Westeuropa-Grenzen, Albanien-Fokusbaum, entsperrte Divisionsvorlagen, Staatsverträge (inkl. Annexion & Vasallen) und ein **KI-Diplomatie-Overlay**, in dem du per Chat mit den Staatsoberhäuptern verhandelst. Ausgehandelte Verträge werden **direkt im laufenden Spiel** umgesetzt.
+> 
+> 🇬🇧 *All-in-one overhaul with new borders, an Albanian focus tree, treaties and an **AI diplomacy overlay**: chat with heads of state, and signed treaties are applied **live in your running game**.*
+
+**Sprache / Language:** [🇩🇪 Deutsch](#-setup-anleitung-schritt-für-schritt) · [🇬🇧 English](#-setup-guide-step-by-step)
 
 ---
 
-## 🚀 Setup-Anleitung (Schritt für Schritt)
+## 🇩🇪 Setup-Anleitung (Schritt für Schritt)
 
 ### Voraussetzungen
 | | Windows | Linux (Steam/Proton) | macOS |
@@ -78,7 +82,7 @@ git clone https://github.com/NotRin7/concert-of-powers-hoi4.git concert_of_power
 
 ---
 
-## 🇩🇪 Features
+## 🇩🇪 Features (Deutsch)
 
 ### KI-Diplomatie & Staatsverträge
 * **Staatsoberhaupt-Rollenspiel:** Jede Nation antwortet als ihr amtierendes Staatsoberhaupt, passend zu Ideologie, Wirtschaftskraft, Militärstärke und Kriegslage.
@@ -99,11 +103,99 @@ git clone https://github.com/NotRin7/concert-of-powers-hoi4.git concert_of_power
 
 ---
 
-## 🇬🇧 English Summary
+## 🇬🇧 Setup Guide (Step by Step)
 
-**Concert of Powers (`v3.3.0`)** is an all-in-one *Hearts of Iron IV (v1.20.\*)* overhaul: new Balkan/Western Europe states, an Albanian focus tree, unlocked division templates, and an **AI diplomacy overlay**. You chat with heads of state through OpenRouter, Groq, Google Gemini, OpenAI, Claude or Ollama, and signed treaties run live in your game via the debug console (`eval_effect`).
+### Requirements
+| | Windows | Linux (Steam/Proton) | macOS |
+|---|---|---|---|
+| Hearts of Iron IV | v1.20.* (Steam) | v1.20.* (Steam, Proton) | v1.20.* |
+| Python | not needed (`ConcertBridge.exe` included) | Python 3.10+ | Python 3.10+ |
+| Python packages | – | `PySide6`, `Pillow`, `requests` | `PySide6`, `Pillow`, `requests` |
+| AI API key | free (see step 4) | free | free |
 
-**Quick setup:** download the release ZIP → extract to your HOI4 `mod` folder → run `Start_Concert_Windows.bat` / `Start_Concert_Linux_Mac.sh` → launch HOI4 with `-debug` (non-Ironman) → enable the mod → add a free API key under **KI-SETUP**.
+> [!IMPORTANT]
+> **No Ironman campaigns!** Live treaty execution uses the HOI4 console, which is disabled in Ironman and multiplayer.
+
+### Step 1 — Download the mod
+Download `Concert_of_Powers_HOI4_Mod.zip` from **[Releases](https://github.com/NotRin7/concert-of-powers-hoi4/releases/latest)** and extract the `concert_of_powers` folder into your HOI4 mod folder:
+
+* **Windows:** `%USERPROFILE%\Documents\Paradox Interactive\Hearts of Iron IV\mod\`
+* **Linux (Proton):** `~/.local/share/Steam/steamapps/compatdata/394360/pfx/drive_c/users/steamuser/Documents/Paradox Interactive/Hearts of Iron IV/mod/`
+* **macOS:** `~/Documents/Paradox Interactive/Hearts of Iron IV/mod/`
+
+Or via Git:
+```bash
+git clone https://github.com/NotRin7/concert-of-powers-hoi4.git concert_of_powers
+```
+
+### Step 2 — Register the mod & start the overlay
+* **Windows:** double-click **`Start_Concert_Windows.bat`**. It creates the launcher `.mod` file and starts `ConcertBridge.exe`.
+* **Linux / macOS:**
+  ```bash
+  pip install -r bridge/requirements.txt   # once
+  ./Start_Concert_Linux_Mac.sh
+  ```
+
+### Step 3 — Launch HOI4 (with debug console)
+1. Steam → right-click *Hearts of Iron IV* → **Properties → Launch Options** → add:
+   ```
+   -debug
+   ```
+   (On Linux with Proton, e.g. `%command% -debug`.)
+2. In the Paradox Launcher, enable **only** the mod **`Konzert der Mächte: KI-Diplomatie, Staatsverträge & Neue Grenzen`**.
+3. Start or load a **non-Ironman** campaign.
+
+### Step 4 — Add a free AI key
+1. In-game, click the **Diplomacy button** in the top bar → tab **KI-SETUP**.
+2. Pick a provider and click **"Gratis-Key"** (opens the key page):
+   | Provider | Default model | Note |
+   |---|---|---|
+   | **OpenRouter** (default) | `nvidia/nemotron-3-ultra-550b-a55b:free` | 50 free requests/day, `$0` guard enabled |
+   | **Groq** | `llama-3.3-70b-versatile` | very fast, generous free tier |
+   | **Google Gemini** | `gemini-2.5-flash` | free via Google AI Studio |
+   | OpenAI / Claude / Ollama | your choice | Ollama only if you want a local model |
+3. Paste the key → **Save** → **Test connection**.
+
+> [!TIP]
+> If OpenRouter reports *"Gratis-Tageslimit erreicht"* (daily free limit reached), just switch to **Groq** or **Google Gemini**.
+
+### Step 5 — Negotiate
+1. Tab **DIPLOMATIE** → pick a country from the list → write a message (e.g. *"I offer 2 civilian factories for Kosovo"*). You can write in English or German.
+2. You can also mark states **directly on the map**: click a state → **+ Angebot** (offer) / **+ Forderung** (demand) / **+ Anspruch** (claim).
+3. Once the AI accepts or makes a counter-offer, **"Vertrag unterzeichnen"** (sign treaty) becomes active. Click it and the treaty is executed in-game through the console in the background. The console closes automatically afterwards.
+4. More tabs: **GRUPPEN** (conferences with 2–8 nations), **DIREKTIVEN** (free-form state directives), **VERTRÄGE** (build a treaty manually).
+
+> [!NOTE]
+> The overlay UI itself is currently in German; the in-game mod is localised in German and English.
+
+### Troubleshooting
+| Problem | Fix |
+|---|---|
+| Treaty is not executed | Launch HOI4 with `-debug`, no Ironman. As a fallback, open the console (`^`/`~` or `Alt+Shift+C`) and type `run d.txt`. |
+| `KI-API Fehler … 429` / daily limit | Switch to Groq or Gemini in the **KI-SETUP** tab. |
+| Overlay does not appear | Run the start script again; on Linux use `./Start_Concert_Linux_Mac.sh --restart`. |
+| Mod missing in launcher | Make sure the `concert_of_powers` folder sits directly in the `mod` folder, then run the start script again. |
+
+---
+
+## 🇬🇧 Features (English)
+
+### AI diplomacy & treaties
+* **Head-of-state roleplay:** every nation answers as its current head of state, based on ideology, economy, military strength and war situation.
+* **Treaties:** territory transfers, claims, civilian factories (1 year), equipment, fuel, political power, resource rights, non-aggression pact, military access, alliance, guarantee, embargo, joining wars, annexation and vassalage in both directions (**partner becomes vassal** / **we become vassal**).
+* **Peace during war:** negotiated peace with ceded territory, claims or reparations; the AI judges it by surrender progress and troop strength.
+* **Proactive dispatches:** other countries contact you on their own depending on the world situation.
+* **Standalone mode without overlay:** events `eu_diplo_events.10`–`14` and the in-game treaty window work without Python or any API.
+
+### All-in-one replacement for utility mods
+* All locked division templates unlocked, smoother camera, puppets in overlord colour.
+* Historical party, country and faction names (DE/EN) for 36+ nations.
+* Dynamic AI division cap by factory count and optional *Clean Map* via game rules.
+
+### Map & campaign
+* New states incl. Basel, Corfu, Ioannina, Podgorica, Skopje, Maastricht, Eupen-Malmedy, Nancy plus additional Balkan states (`1091`–`1094`), with owner-based endonyms.
+* **Albania:** dedicated focus tree (17 focuses), decisions and formable nations (*Shqipëria*, *Illyrian Empire*).
+* Border and core decisions for `GER`, `ITA`, `BUL` and more.
 
 ---
 
