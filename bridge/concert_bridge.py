@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import atexit
 import html
 import json
 import os
@@ -35,10 +36,10 @@ LOCK_FILE = Path(tempfile.gettempdir()) / "hoi4_concert_of_powers.lock"
 IPC_CMD_FILE = Path(tempfile.gettempdir()) / "hoi4_concert_of_powers.cmd"
 
 PROVIDERS = [
-    "Offline Smart Negotiator (Kein Key nötig)",
     "OpenRouter",
-    "OpenAI",
     "Google Gemini",
+    "Groq",
+    "OpenAI",
     "Anthropic Claude",
     "Custom OpenAI-Compatible (Local Server / Groq / DeepSeek)",
     "Local Ollama (127.0.0.1:11434)",
@@ -46,20 +47,55 @@ PROVIDERS = [
 
 DEFAULT_MODELS = {
     "OpenRouter": "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "OpenAI": "gpt-4o-mini",
     "Google Gemini": "gemini-2.5-flash",
+    "Groq": "llama-3.3-70b-versatile",
+    "OpenAI": "gpt-4o-mini",
     "Anthropic Claude": "claude-3-5-haiku-latest",
     "Custom OpenAI-Compatible (Local Server / Groq / DeepSeek)": "gpt-4o-mini",
     "Local Ollama (127.0.0.1:11434)": "qwen2.5:7b-instruct",
 }
 
-FREE_FALLBACK_OPENROUTER_MODEL = "nvidia/nemotron-3.5-lightning:free"
+PROVIDER_MODEL_PRESETS: dict[str, list[str]] = {
+    "OpenRouter": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "google/gemma-4-31b-it:free",
+        "google/gemma-4-26b-a4b-it:free",
+        "nvidia/nemotron-3.5-lightning:free",
+        "openrouter/free",
+    ],
+    "Google Gemini": ["gemini-2.5-flash", "gemini-2.5-pro"],
+    "Groq": ["llama-3.3-70b-versatile", "qwen/qwen3-32b"],
+    "OpenAI": ["gpt-4o-mini", "gpt-4o"],
+    "Anthropic Claude": ["claude-3-5-haiku-latest", "claude-3-7-sonnet-latest"],
+    "Custom OpenAI-Compatible (Local Server / Groq / DeepSeek)": [
+        "gpt-4o-mini",
+        "llama-3.3-70b-versatile",
+        "deepseek-chat",
+    ],
+    "Local Ollama (127.0.0.1:11434)": ["qwen2.5:7b-instruct", "llama3.1:8b"],
+}
+
+OPENROUTER_FREE_FALLBACKS = [
+    "google/gemma-4-31b-it:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "openrouter/free",
+]
 
 DEFAULT_URLS = {
     "OpenRouter": "https://openrouter.ai/api/v1/chat/completions",
+    "Groq": "https://api.groq.com/openai/v1/chat/completions",
     "OpenAI": "https://api.openai.com/api/v1/chat/completions",
     "Custom OpenAI-Compatible (Local Server / Groq / DeepSeek)": "http://127.0.0.1:8080/v1/chat/completions",
     "Local Ollama (127.0.0.1:11434)": "http://127.0.0.1:11434/api/chat",
+}
+
+FREE_KEY_URLS = {
+    "OpenRouter": "https://openrouter.ai/keys",
+    "Google Gemini": "https://aistudio.google.com/apikey",
+    "Groq": "https://console.groq.com/keys",
+    "OpenAI": "https://platform.openai.com/api-keys",
+    "Anthropic Claude": "https://console.anthropic.com/settings/keys",
 }
 
 PROACTIVE_FREQS = {
@@ -280,6 +316,13 @@ QComboBox::drop-down {
     width: 22px;
     background-color: #262c28;
 }
+QComboBox::down-arrow {
+    width: 0px;
+    height: 0px;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #d6bf86;
+}
 QComboBox QAbstractItemView {
     background-color: #171b19;
     color: #e4e1d6;
@@ -404,6 +447,19 @@ QCheckBox {
     spacing: 7px;
     background: transparent;
     color: #e2dac6;
+}
+QCheckBox::indicator {
+    width: 15px;
+    height: 15px;
+    border: 1px solid #6d7566;
+    background-color: #131715;
+}
+QCheckBox::indicator:hover {
+    border-color: #d6bf86;
+}
+QCheckBox::indicator:checked {
+    background-color: #46694a;
+    border: 1px solid #d6bf86;
 }
 """
 
@@ -539,6 +595,14 @@ class WorldDB:
             return "Premierminister"
         if t == "USA":
             return "Präsident"
+        if t == "TUR":
+            return "Staatspräsident"
+        if t == "HUN" and ideo == "neutrality":
+            return "Reichsverweser"
+        if t == "BUL" and ideo == "neutrality":
+            return "Zar"
+        if t in ("ALB", "ROM", "YUG", "GRE", "ITA") and ideo == "neutrality":
+            return "König"
         if ideo == "communism":
             return "Generalsekretär"
         if ideo == "democratic":
@@ -547,9 +611,31 @@ class WorldDB:
             return "Staatsführer"
         return "Staatsoberhaupt"
 
+    def leader_address(self, tag: str) -> str:
+        t = _tag_clean(tag, "GER")
+        name = self.leader_name(t)
+        title = self.leader_title(t)
+        low_n = name.lower()
+        if any(tok in low_n for tok in ("könig", "king", "kaiser", "zar", "prinzregent", "führer", "duce", "präsident")):
+            return name
+        return f"{title} {name}"
+
     def leader_label(self, tag: str) -> str:
         t = _tag_clean(tag, "GER")
-        return f"{self.leader_name(t)} ({self.country_label(t)})"
+        cname = self.countries_de.get(t, t)
+        if cname and cname != t:
+            return f"{self.leader_name(t)} — {cname} ({t})"
+        return f"{self.leader_name(t)} ({t})"
+
+    def set_country_name(self, tag: str, name: str) -> bool:
+        t = _tag_clean(tag, "")
+        clean = str(name or "").strip()
+        if not t or not clean or clean.startswith("[") or clean == "---":
+            return False
+        changed = self.countries_de.get(t) != clean
+        self.countries_de[t] = clean
+        self.name_to_tag[clean.lower()] = t
+        return changed
 
     def _parse_yml_entries(self, path: Path, out: dict[str, str]) -> None:
         if not path.exists():
@@ -731,6 +817,8 @@ def load_settings() -> dict:
             defaults.update(json.loads(CONFIG_FILE.read_text(encoding="utf-8")))
         except Exception:
             pass
+    if defaults.get("provider") not in PROVIDERS:
+        defaults["provider"] = PROVIDERS[0]
     return defaults
 
 
@@ -800,21 +888,160 @@ def _extract_json_obj(text: str) -> dict:
                 if isinstance(obj, dict):
                     return obj
             except Exception:
+                # Try closing truncated JSON object from free models
+                frag = clean[i:]
+                for extra in ("}", "}}", '"}', '"}}'):
+                    try:
+                        obj, _end = dec.raw_decode(frag + extra)
+                        if isinstance(obj, dict):
+                            return obj
+                    except Exception:
+                        pass
                 continue
     raise ValueError("LLM antwortete nicht im JSON-Format")
 
 
+_OPENROUTER_DAILY_LIMIT_UNTIL: float = 0.0
+
+
+def _fmt_ai_err(exc: Exception) -> str:
+    msg = str(exc).strip()
+    suffix = "" if "KI-SETUP" in msg else " Bitte API-Schlüssel und Modell im Tab 'KI-SETUP' prüfen."
+    return f"[KI-API Fehler: {msg}]{suffix}"
+
+
+def _sync_system_ollama_models() -> None:
+    if not sys.platform.startswith("linux"):
+        return
+    sys_dir = Path("/var/lib/ollama")
+    usr_models = Path.home() / ".ollama" / "models"
+    if not ((sys_dir / "manifests").is_dir() and (sys_dir / "blobs").is_dir()):
+        return
+    try:
+        (usr_models / "blobs").mkdir(parents=True, exist_ok=True)
+        for p in (sys_dir / "blobs").iterdir():
+            dst = usr_models / "blobs" / p.name
+            if not dst.exists():
+                try:
+                    dst.symlink_to(p)
+                except OSError:
+                    pass
+        sys_man = sys_dir / "manifests"
+        for p in sys_man.rglob("*"):
+            if p.is_file():
+                dst = usr_models / "manifests" / p.relative_to(sys_man)
+                if dst.is_symlink():
+                    try:
+                        dst.unlink()
+                    except OSError:
+                        pass
+                if not dst.exists():
+                    try:
+                        dst.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(p, dst)
+                    except OSError:
+                        pass
+    except OSError:
+        pass
+
+
+def _list_ollama_models(base_url: str = "http://127.0.0.1:11434", timeout: float = 1.2) -> list[str]:
+    try:
+        resp = requests.get(f"{base_url.rstrip('/')}/api/tags", timeout=timeout)
+        if resp.status_code == 200:
+            return [str(m.get("name")) for m in resp.json().get("models", []) if m.get("name")]
+    except Exception:
+        pass
+    return []
+
+
+def _pick_best_ollama_model(models: list[str]) -> str | None:
+    if not models:
+        return None
+
+    def _score(name: str) -> int:
+        low = name.lower()
+        sc = 0
+        if any(tok in low for tok in ("instruct", "mistral", "nemo", "qwen", "gemma", "llama", "deepseek", "phi", "command")):
+            sc += 10
+        if "/" in name:
+            sc += 5
+        if "rp-bot" in low:
+            sc -= 20
+        return sc
+
+    return max(models, key=_score)
+
+
+def _ensure_local_ollama_ready(auto_start: bool = True) -> list[str]:
+    mods = _list_ollama_models(timeout=0.8)
+    if mods:
+        return mods
+    _sync_system_ollama_models()
+    mods = _list_ollama_models(timeout=0.8)
+    if mods:
+        return mods
+    if not auto_start or not shutil.which("ollama"):
+        return []
+    env = dict(os.environ)
+    env.setdefault("OLLAMA_FLASH_ATTENTION", "1")
+    env.setdefault("OLLAMA_KV_CACHE_TYPE", "q8_0")
+    try:
+        subprocess.Popen(
+            ["ollama", "serve"],
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except Exception:
+        return []
+    for _ in range(16):
+        time.sleep(0.25)
+        mods = _list_ollama_models(timeout=0.8)
+        if mods:
+            return mods
+    return []
+
+
+def _call_ollama_chat(chat_url: str, model_name: str, sys_prompt: str, user_prompt: str, json_mode: bool = True) -> str:
+    payload: dict = {
+        "model": model_name,
+        "stream": False,
+        "keep_alive": "20m",
+        "options": {"temperature": 0.45, "num_ctx": 4096},
+        "messages": [
+            {"role": "system", "content": sys_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+    }
+    if json_mode:
+        payload["format"] = "json"
+    resp = requests.post(chat_url, json=payload, timeout=90)
+    if not resp.ok:
+        raise RuntimeError(f"Ollama HTTP {resp.status_code}: {_extract_api_error_msg(resp)}")
+    return (resp.json().get("message", {}).get("content") or "").strip()
+
+
+def _extract_api_error_msg(resp: requests.Response) -> str:
+    try:
+        err = resp.json().get("error")
+        if isinstance(err, dict) and err.get("message"):
+            return str(err["message"])
+    except Exception:
+        pass
+    return (resp.text or resp.reason or f"HTTP {resp.status_code}")[:240]
+
+
 def _call_llm_raw(sys_prompt: str, user_prompt: str, cfg: dict, json_mode: bool = True) -> str:
-    """Unified provider call supporting OpenRouter ($0 strict-free lock), OpenAI, Gemini, Claude, and Ollama."""
+    """Unified provider call supporting OpenRouter ($0 strict-free lock), Gemini, Groq, OpenAI, Claude, and Ollama."""
     prov = cfg.get("provider", PROVIDERS[0])
     key = cfg.get("api_key", "").strip()
     model = cfg.get("model", "").strip() or DEFAULT_MODELS.get(prov, "gpt-4o-mini")
     strict_free = bool(cfg.get("strict_free_only", True))
 
-    if prov.startswith("Offline"):
-        raise RuntimeError("Offline-Modus aktiv")
     if prov not in ("Local Ollama (127.0.0.1:11434)", "Custom OpenAI-Compatible (Local Server / Groq / DeepSeek)") and not key:
-        raise RuntimeError("Kein API-Schlüssel hinterlegt")
+        raise RuntimeError("Kein API-Schlüssel hinterlegt — bitte im Tab 'KI-SETUP' eintragen.")
 
     if prov == "OpenRouter":
         is_free_model = model.endswith(":free") or model == "openrouter/free"
@@ -848,17 +1075,28 @@ def _call_llm_raw(sys_prompt: str, user_prompt: str, cfg: dict, json_mode: bool 
                 pl["reasoning"] = {"effort": "low"}
             return requests.post(url, headers=headers, json=pl, timeout=45)
 
-        resp = _post_openrouter(model)
-        if resp.status_code in (429, 502, 503, 504):
-            time.sleep(1.2)
-            resp = _post_openrouter(model)
-        if resp.status_code in (429, 502, 503, 504) and strict_free and model != FREE_FALLBACK_OPENROUTER_MODEL:
-            resp = _post_openrouter(FREE_FALLBACK_OPENROUTER_MODEL)
-        resp.raise_for_status()
-        msg = resp.json()["choices"][0]["message"]
-        return (msg.get("content") or "").strip() or (msg.get("reasoning") or "").strip()
+        candidates = [model] + ([m for m in OPENROUTER_FREE_FALLBACKS if m != model] if (strict_free or is_free_model) else [])
+        last_resp: requests.Response | None = None
+        for idx, cand in enumerate(candidates):
+            resp = _post_openrouter(cand)
+            last_resp = resp
+            if resp.status_code == 200:
+                msg = resp.json()["choices"][0]["message"]
+                return (msg.get("content") or "").strip() or (msg.get("reasoning") or "").strip()
+            if "free-models-per-day" in resp.text:
+                raise RuntimeError(
+                    "OpenRouter Gratis-Tageslimit (50 Anfragen/Tag) für heute erreicht. "
+                    "Tipp für starke KI ohne Wartezeit: Im Tab 'KI-SETUP' Anbieter 'Groq' (Llama-3.3-70B, gratis) "
+                    "oder 'Google Gemini' (Gemini 2.5 Flash, gratis) wählen und auf 'Gratis-Key' klicken!"
+                )
+            if resp.status_code in (404, 429, 500, 502, 503, 504) and idx + 1 < len(candidates):
+                time.sleep(0.5)
+                continue
+            raise RuntimeError(f"OpenRouter HTTP {resp.status_code}: {_extract_api_error_msg(resp)}")
+        assert last_resp is not None
+        raise RuntimeError(f"OpenRouter HTTP {last_resp.status_code}: {_extract_api_error_msg(last_resp)}")
 
-    if prov in ("OpenAI", "Custom OpenAI-Compatible (Local Server / Groq / DeepSeek)"):
+    if prov in ("OpenAI", "Groq", "Custom OpenAI-Compatible (Local Server / Groq / DeepSeek)"):
         url = cfg.get("custom_url", "").strip() or DEFAULT_URLS[prov]
         headers = {"Content-Type": "application/json"}
         if key:
@@ -872,7 +1110,8 @@ def _call_llm_raw(sys_prompt: str, user_prompt: str, cfg: dict, json_mode: bool 
             ],
         }
         resp = requests.post(url, headers=headers, json=payload, timeout=35)
-        resp.raise_for_status()
+        if not resp.ok:
+            raise RuntimeError(f"{prov} HTTP {resp.status_code}: {_extract_api_error_msg(resp)}")
         return resp.json()["choices"][0]["message"]["content"]
 
     if prov == "Google Gemini":
@@ -900,16 +1139,10 @@ def _call_llm_raw(sys_prompt: str, user_prompt: str, cfg: dict, json_mode: bool 
 
     if prov == "Local Ollama (127.0.0.1:11434)":
         url = cfg.get("custom_url", "").strip() or DEFAULT_URLS[prov]
-        payload = {
-            "model": model,
-            "stream": False,
-            "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_prompt}],
-        }
-        if json_mode:
-            payload["format"] = "json"
-        resp = requests.post(url, json=payload, timeout=45)
-        resp.raise_for_status()
-        return resp.json()["message"]["content"]
+        omods = _ensure_local_ollama_ready(auto_start=True)
+        if omods and model not in omods:
+            model = _pick_best_ollama_model(omods) or model
+        return _call_ollama_chat(url, model, sys_prompt, user_prompt, json_mode=json_mode)
 
     raise RuntimeError(f"Unbekannter KI-Anbieter: {prov}")
 
@@ -917,8 +1150,6 @@ def _call_llm_raw(sys_prompt: str, user_prompt: str, cfg: dict, json_mode: bool 
 def test_api_connection(cfg: dict) -> tuple[bool, str]:
     """Quick connectivity check invoked from Settings tab."""
     prov = cfg.get("provider", PROVIDERS[0])
-    if prov.startswith("Offline"):
-        return True, "Offline Smart Negotiator aktiv — funktioniert jederzeit ohne API-Key."
     try:
         out = _call_llm_raw('Antworte mit JSON: {"ok": true, "msg": "Bereit"}', "Verbindungstest", cfg, json_mode=True)
         return True, f"Verbunden mit {prov} ({cfg.get('model','')}) — {out.strip()[:90]}"
@@ -968,7 +1199,30 @@ def build_roleplay_briefing(
 
     ic_ratio = l_ic / max(1, s_ic)
     div_ratio = l_divs / max(1, s_divs)
-    if s_surr > 0.45:
+    if s_war:
+        if s_surr >= 0.40:
+            power_posture = (
+                f"IM KRIEG SCHWER BEDRÄNGT (Kapitulationsdruck {s_surr:.0%}) — bereit zu einem realistischen Verhandlungsfrieden "
+                "(white_peace: true) auch mit schmerzhaften Gebietsabtretungen (take_states), Ansprüchen (claim_states) oder Reparationen, "
+                "um den vollständigen Zusammenbruch abzuwenden."
+            )
+        elif s_surr >= 0.15 or (ic_ratio >= 1.8 and div_ratio >= 1.5):
+            power_posture = (
+                f"IM KRIEG IM NACHTEIL (Kapitulationsdruck {s_surr:.0%}) — offen für einen realistischen Friedensvertrag "
+                "(white_peace: true) gegen begrenzte Grenzabtretungen (1-3 umstrittene/besetzte Staaten), Claims (claim_states) "
+                "oder Wirtschaftsausgleich (take_civs), lehnt aber komplette Zerschlagung ohne Kampf ab."
+            )
+        elif s_surr < 0.15 and ic_ratio <= 0.8 and div_ratio <= 0.85:
+            power_posture = (
+                f"IM KRIEG MILITÄRISCH ÜBERLEGEN (Kapitulationsdruck {s_surr:.0%}) — lehnt einseitige Gebietsforderungen ab; "
+                "akzeptiert Frieden (white_peace: true) nur als Status-quo-Weißer-Frieden oder gegen eigene Gebiets-/Wirtschaftsgewinne."
+            )
+        else:
+            power_posture = (
+                f"IM KRIEG AUSGEGLICHEN (Kapitulationsdruck {s_surr:.0%}) — zu einem realistischen Verhandlungsfrieden (white_peace: true) "
+                "bereit, wenn gegenseitige Zugeständnisse, Claims oder ein fairer Ausgleich geboten werden."
+            )
+    elif s_surr > 0.45:
         power_posture = "Akut kriegsbedrängt / nahe an der Kapitulation — verhandlungsbereit auch bei harten Forderungen."
     elif ic_ratio >= 3.0 and div_ratio >= 2.5 and not s_major:
         power_posture = (
@@ -990,10 +1244,10 @@ def build_roleplay_briefing(
 
     lines = [
         f"ROLEPLAY-DOSSIER (STAND {world_ctx.get('date', '1936.01.01')}, WELTSPANNUNG {float(world_ctx.get('threat', 0.0) or 0.0):.0%}):",
-        f"- DEINE ROLLE (SPRECHER): {db.leader_title(s)} {db.leader_name(s)} von {db.country_label(s)}.",
+        f"- DEINE ROLLE (SPRECHER): {db.leader_address(s)} (Titel/Amt: {db.leader_title(s)}, Name: {db.leader_name(s)}) von {db.country_label(s)}.",
         f"  • Aktuelle Ideologie: {IDEOLOGY_DE.get(s_ideo, s_ideo)} | Großmacht={bool(s_major)} | Im_Krieg={bool(s_war)} | Kapitulationsdruck={s_surr:.0%}",
         f"  • Wirtschaft & Militär: {s_ic} Fabriken (Mil={s_mil}, Ziv={s_civ}) | {s_divs} Divisionen | Beziehung zum Partner={s_op:+d}",
-        f"- DEIN GESPRÄCHSPARTNER: {db.leader_title(l)} {db.leader_name(l)} von {db.country_label(l)}.",
+        f"- DEIN GESPRÄCHSPARTNER: {db.leader_address(l)} (Titel/Amt: {db.leader_title(l)}, Name: {db.leader_name(l)}) von {db.country_label(l)}.",
         f"  • Aktuelle Ideologie: {IDEOLOGY_DE.get(l_ideo, l_ideo)} | Fabriken={l_ic} (Mil={l_stat['mil']}, Ziv={l_stat['civ']}) | Divisionen={l_stat['divs']} | Im_Krieg={bool(l_stat['war'])}",
         f"- KRÄFTEVERHÄLTNIS & HALTUNG: {power_posture}",
         f"- IDEOLOGISCHE DYNAMIK: {ideo_rel}",
@@ -1006,12 +1260,12 @@ def build_roleplay_briefing(
             st_x = world_countries.get(tg, {})
             id_x = db.ruling_ideology.get(tg, "neutrality")
             lines.append(
-                f"  • {db.leader_title(tg)} {db.leader_name(tg)} ({db.country_label(tg)}): "
+                f"  • {db.leader_address(tg)} ({db.country_label(tg)}): "
                 f"{IDEOLOGY_DE.get(id_x, id_x)}, {st_x.get('ic', '?')} Fabriken, {st_x.get('divs', '?')} Divs, Meinung={st_x.get('op', 0):+d}"
             )
     lines.extend([
         "STRIKTE VERHALTENSREGELN:",
-        "1. Sprich IMMER in der Ich-Form direkt als amtierendes Staatsoberhaupt zum anderen Staatsoberhaupt (z. B. mit korrektem Titel/Namen).",
+        f"1. Sprich IMMER in der Ich-Form direkt als {db.leader_address(s)} und rede dein Gegenüber ausdrücklich mit seinem Titel/Amt und Namen an (z. B. '{db.leader_address(l)}').",
         "2. Bleib zu 100 % im historischen Rollenspiel der Epoche. Verwende NIEMALS Meta-Begriffe wie 'HOI4', 'KI', 'Spieler', 'Punkte', 'Bilanz' oder 'EU4'.",
         "3. Stimme Tonfall, Stolz, Drohungen und Zugeständnisse exakt auf Ideologie, Wirtschaftsmacht, Militärstärke und historische Lage ab.",
     ])
@@ -1061,6 +1315,7 @@ def sanitize_deal(raw: dict, db: WorldDB, player: str, partner: str) -> dict:
         "partner": q,
         "give_states": _states(raw.get("give_states")),
         "take_states": _states(raw.get("take_states")),
+        "claim_states": _states(raw.get("claim_states")),
         "give_civs": _clamp_int(raw.get("give_civs"), 0, 25),
         "take_civs": _clamp_int(raw.get("take_civs"), 0, 25),
         "give_res_states": _states(raw.get("give_res_states")),
@@ -1082,6 +1337,7 @@ def sanitize_deal(raw: dict, db: WorldDB, player: str, partner: str) -> dict:
         "declare_war": bool(raw.get("declare_war", False)),
         "release_subject": bool(raw.get("release_subject", False)),
         "puppet": bool(raw.get("puppet", False)),
+        "become_puppet": bool(raw.get("become_puppet", False)),
         "puppet_level": pup_lvl,
         "annex": bool(raw.get("annex", False)),
         "opinion_delta": _clamp_int(raw.get("opinion_delta"), -50, 100),
@@ -1095,6 +1351,7 @@ def deal_has_clauses(deal: dict | None) -> bool:
     return bool(
         deal.get("give_states")
         or deal.get("take_states")
+        or deal.get("claim_states")
         or deal.get("give_res_states")
         or deal.get("take_res_states")
         or any(
@@ -1115,6 +1372,7 @@ def deal_has_clauses(deal: dict | None) -> bool:
                 "declare_war",
                 "release_subject",
                 "puppet",
+                "become_puppet",
                 "annex",
             )
         )
@@ -1146,8 +1404,13 @@ def compile_hoi4_effect(deal: dict, db: WorldDB) -> str:
             raise ValueError(f"Ungültige Staats-ID {sid}")
         cmds.append(
             f"{sid} = {{ if = {{ limit = {{ OR = {{ is_owned_by = {q} owner = {{ is_subject_of = {q} }} }} }} "
-            f"add_core_of = {p} transfer_state_to = {p} set_compliance = 80 set_resistance = 0 }} }}"
+            f"transfer_state_to = {p} set_compliance = 75 set_resistance = 0 }} }}"
         )
+
+    for sid in deal.get("claim_states", []):
+        if sid not in db.states:
+            raise ValueError(f"Ungültige Staats-ID {sid}")
+        cmds.append(f"{sid} = {{ add_claim_by = {p} }}")
 
     if deal["give_civs"] > 0:
         n = deal["give_civs"]
@@ -1265,7 +1528,22 @@ def compile_hoi4_effect(deal: dict, db: WorldDB) -> str:
             pup_lvl = "autonomy_puppet"
         cmds.append(
             f"if = {{ limit = {{ {q} = {{ exists = yes NOT = {{ has_war_with = {p} }} }} }} "
-            f"{p} = {{ set_autonomy = {{ target = {q} autonomy_state = {pup_lvl} }} }} }}"
+            f"{q} = {{ if = {{ limit = {{ is_faction_leader = yes }} dismantle_faction = yes }} "
+            f"else_if = {{ limit = {{ is_in_faction = yes NOT = {{ is_in_faction_with = {p} }} }} leave_faction = yes }} }} "
+            f"{p} = {{ set_autonomy = {{ target = {q} autonomy_state = {pup_lvl} }} "
+            f"if = {{ limit = {{ is_faction_leader = yes {q} = {{ NOT = {{ is_in_faction_with = {p} }} }} }} add_to_faction = {q} }} }} }}"
+        )
+
+    if deal.get("become_puppet") and not deal["puppet"] and not deal.get("annex"):
+        pup_lvl = deal.get("puppet_level") or "autonomy_puppet"
+        if pup_lvl not in PUPPET_AUTONOMY_LEVELS:
+            pup_lvl = "autonomy_puppet"
+        cmds.append(
+            f"if = {{ limit = {{ {p} = {{ exists = yes NOT = {{ has_war_with = {q} }} }} }} "
+            f"{p} = {{ if = {{ limit = {{ is_faction_leader = yes }} dismantle_faction = yes }} "
+            f"else_if = {{ limit = {{ is_in_faction = yes NOT = {{ is_in_faction_with = {q} }} }} leave_faction = yes }} }} "
+            f"{q} = {{ set_autonomy = {{ target = {p} autonomy_state = {pup_lvl} }} "
+            f"if = {{ limit = {{ is_faction_leader = yes {p} = {{ NOT = {{ is_in_faction_with = {q} }} }} }} add_to_faction = {p} }} }} }}"
         )
 
     if deal.get("annex"):
@@ -1282,274 +1560,12 @@ def compile_hoi4_effect(deal: dict, db: WorldDB) -> str:
         )
 
     cmds.append(
-        f"{p} = {{ pve_refresh_all_endonyms = yes country_event = {{ id = eu_diplo_events.1 hours = 0 }} eu_init_or_reset_deal = yes }}"
+        f"{p} = {{ pve_refresh_all_endonyms = yes cop_log_world_tick = yes country_event = {{ id = eu_diplo_events.1 hours = 0 }} eu_init_or_reset_deal = yes }}"
     )
 
-    one_line = " ".join(cmds)
-    assert one_line.count("{") == one_line.count("}"), "Brace mismatch in compiled deal effect"
-    return f"eval_effect {{ {one_line} }}\n"
-
-
-def _offline_negotiate(
-    user_msg: str,
-    ctx: dict,
-    db: WorldDB,
-    world_countries: dict[str, dict] | None = None,
-    debug_yesman: bool = False,
-) -> dict:
-    """Offline Head-of-State German diplomatic parser & strategic evaluator."""
-    msg = user_msg.lower()
-    player = ctx.get("player", "GER")
-    partner = ctx.get("partner", "ITA")
-    p_name = db.country_label(player)
-    q_name = db.country_label(partner)
-    p_leader = f"{db.leader_title(player)} {db.leader_name(player)}"
-    q_leader = f"{db.leader_title(partner)} {db.leader_name(partner)}"
-    wc = (world_countries or {}).get(partner, {})
-    p_ic = int(ctx.get("p_ic", 60) or 60)
-    t_ic = int(wc.get("ic", ctx.get("t_ic", 30)) or 30)
-    t_divs = int(wc.get("divs", ctx.get("t_divs", 25)) or 25)
-    p_divs = int(ctx.get("p_divs", max(10, p_ic)) or max(10, p_ic))
-    t_surr = float(wc.get("surr", ctx.get("surr", 0.0)) or 0.0)
-    t_major = bool(wc.get("major", 0))
-    p_ideo = db.ruling_ideology.get(player, "neutrality")
-    q_ideo = db.ruling_ideology.get(partner, "neutrality")
-
-    deal = sanitize_deal(
-        {
-            "player": player,
-            "partner": partner,
-            "give_states": ctx.get("offer_states", []),
-            "take_states": ctx.get("demand_states", []),
-            "give_civs": ctx.get("o_civ", 0),
-            "take_civs": ctx.get("d_civ", 0),
-            "give_infantry": ctx.get("o_inf", 0),
-            "give_support": ctx.get("o_sup", 0),
-            "give_fuel": ctx.get("o_fuel", 0) * 1000,
-            "give_pp": ctx.get("o_pp", 0),
-            "non_aggression_pact": bool(ctx.get("nap", 0)),
-            "military_access": bool(ctx.get("acc", 0)),
-            "alliance": bool(ctx.get("fac", 0)),
-            "join_war": bool(ctx.get("w", 0)),
-            "white_peace": bool(ctx.get("wp", 0)),
-            "puppet": bool(ctx.get("pup", 0)),
-        },
-        db,
-        player,
-        partner,
-    )
-
-    for m in re.finditer(r"(?:staat|state|id|#)\s*(\d{1,4})|\b(10[89]\d|\d{2,4})\b", msg):
-        raw_num = m.group(1) or m.group(2)
-        if raw_num:
-            sid = int(raw_num)
-            if sid in db.states:
-                st = db.states[sid]
-                if st.owner == player and sid not in deal["give_states"]:
-                    deal["give_states"].append(sid)
-                elif st.owner == partner and sid not in deal["take_states"]:
-                    deal["take_states"].append(sid)
-
-    for name_low, sid in db.name_to_sid.items():
-        if len(name_low) >= 4 and re.search(rf"\b{re.escape(name_low)}\b", msg):
-            st = db.states[sid]
-            if st.owner == player and sid not in deal["give_states"]:
-                deal["give_states"].append(sid)
-            elif st.owner == partner and sid not in deal["take_states"]:
-                deal["take_states"].append(sid)
-
-    m_civ = re.search(r"(\d+)\s*(?:zivilfabrik(?:en)?|civs?|fabriken)", msg)
-    if m_civ:
-        cnt = int(m_civ.group(1))
-        if any(w in msg for w in ("gebe", "biete", "zahle", "liefere", "euch")):
-            deal["give_civs"] = min(25, cnt)
-        else:
-            deal["take_civs"] = min(25, cnt)
-
-    m_inf = re.search(r"(\d+)\s*(k\s*)?(?:infanterie(?:waffen|ausrüstung)?|gewehre|waffen|rifles)", msg)
-    if m_inf:
-        val = int(m_inf.group(1)) * (1000 if m_inf.group(2) else 1)
-        deal["give_infantry"] = min(50000, val)
-
-    m_sup = re.search(r"(\d+)\s*(?:zusatzausrüstung|support|unterstützung)", msg)
-    if m_sup:
-        deal["give_support"] = min(10000, int(m_sup.group(1)))
-
-    m_art = re.search(r"(\d+)\s*(?:artillerie|geschütze)", msg)
-    if m_art:
-        deal["give_artillery"] = min(5000, int(m_art.group(1)))
-
-    m_fuel = re.search(r"(\d+)\s*(k\s*)?(?:treibstoff|öl|fuel|benzin)", msg)
-    if m_fuel:
-        val = int(m_fuel.group(1)) * (1000 if m_fuel.group(2) else 1)
-        deal["give_fuel"] = min(200000, val)
-
-    m_pp = re.search(r"(\d+)\s*(?:pp|politische\s*macht)", msg)
-    if m_pp:
-        deal["give_pp"] = min(500, int(m_pp.group(1)))
-
-    if any(w in msg for w in ("rohstoff", "ressourc", "ölrecht", "minerals")):
-        if any(w in msg for w in ("euch", "gebe", "gewähre", "unser")):
-            for st in db.states.values():
-                if st.owner == player and st.resources:
-                    deal["give_res_states"].append(st.sid)
-                    break
-        if any(w in msg for w in ("fordert", "verlange", "eure", "mir", "uns")):
-            for st in db.states.values():
-                if st.owner == partner and st.resources:
-                    deal["take_res_states"].append(st.sid)
-                    break
-
-    if any(w in msg for w in ("nichtangriff", "nap", "nicht-angriff")):
-        deal["non_aggression_pact"] = True
-    if any(w in msg for w in ("durchmarsch", "militärzugang", "access")):
-        deal["military_access"] = True
-    if any(w in msg for w in ("bündnis", "achse", "allianz", "beitritt", "beitreten")):
-        deal["alliance"] = True
-    if any(w in msg for w in ("kriegseintritt", "mitkämpfen", "in den krieg")):
-        deal["join_war"] = True
-    if any(w in msg for w in ("frieden", "waffenstillstand", "white peace")):
-        deal["white_peace"] = True
-    if any(w in msg for w in ("garantie", "garantier", "schutzmacht")):
-        deal["guarantee"] = True
-    if any(w in msg for w in ("embargo", "handelssperre")):
-        deal["embargo"] = True
-    if any(w in msg for w in ("bündnis verlassen", "achse verlassen", "alliierten verlassen", "austritt")):
-        deal["leave_faction"] = True
-    if any(w in msg for w in ("entlassen", "unabhängigkeit gewähren")):
-        deal["release_subject"] = True
-    if any(w in msg for w in ("marionette", "protektorat", "vasall", "satellit", "unterwerf")):
-        deal["puppet"] = True
-        if "integriert" in msg:
-            deal["puppet_level"] = "autonomy_integrated_puppet"
-        elif "satellit" in msg:
-            deal["puppet_level"] = "autonomy_satellite"
-        else:
-            deal["puppet_level"] = "autonomy_puppet"
-    if any(w in msg for w in ("annektier", "annexion", "anschluss", "einglieder", "vollständig überneh")):
-        deal["annex"] = True
-
-    deal = sanitize_deal(deal, db, player, partner)
-
-    ic_ratio = p_ic / max(1, t_ic)
-    div_ratio = p_divs / max(1, t_divs)
-    power_leverage = 0
-    if t_surr > 0.45:
-        power_leverage += 140
-    if ic_ratio >= 3.0 and div_ratio >= 2.5 and not t_major:
-        power_leverage += 95
-    elif ic_ratio >= 2.0:
-        power_leverage += 30
-    ideo_bonus = 20 if p_ideo == q_ideo else (-25 if {p_ideo, q_ideo} in ({"fascism", "communism"}, {"democratic", "fascism"}) else 0)
-
-    offer_val = (
-        len(deal["give_states"]) * 40
-        + deal["give_civs"] * 12
-        + len(deal["give_res_states"]) * 18
-        + deal["give_infantry"] * 0.004
-        + deal["give_support"] * 0.02
-        + deal["give_artillery"] * 0.03
-        + deal["give_fuel"] * 0.0004
-        + deal["give_pp"] * 0.18
-        + (15 if deal["guarantee"] else 0)
-        + max(0, int(ctx.get("opinion", 0))) * 0.25
-        + power_leverage
-        + ideo_bonus
-    )
-    demand_val = (
-        10
-        + len(deal["take_states"]) * 55
-        + deal["take_civs"] * 14
-        + len(deal["take_res_states"]) * 24
-        + (12 if deal["non_aggression_pact"] else 0)
-        + (15 if deal["military_access"] else 0)
-        + (45 if deal["alliance"] else 0)
-        + (55 if deal["join_war"] else 0)
-        + (25 if deal["white_peace"] else 0)
-        + (35 if deal["leave_faction"] else 0)
-        + (140 if deal["puppet"] else 0)
-        + ((480 if t_major else 240) if deal["annex"] else 0)
-        + (35 if ctx.get("war", 0) and not deal["white_peace"] else 0)
-    )
-
-    net = round(offer_val - demand_val)
-    if not deal_has_clauses(deal):
-        tone_hint = (
-            "Angesichts unserer ideologischen Verbundenheit höre ich mir Ihre Vorstellungen aufmerksam an."
-            if p_ideo == q_ideo
-            else "Trotz unserer unterschiedlichen Regierungsformen gebietet die Staatsräson ein offenes Wort."
-        )
-        return {
-            "stance": "discussing",
-            "speech": (
-                f"{p_leader}, hier spricht {q_leader} von {q_name}. {tone_hint} "
-                f"Nennen Sie mir klar Ihre Absichten zu Grenzen, Bündnissen, Industrieabkommen oder der künftigen Ordnung."
-            ),
-            "summary": "Offene Unterredung der Staatsoberhäupter.",
-            "deal": None,
-        }
-
-    if debug_yesman and deal_has_clauses(deal):
-        return {
-            "stance": "accepted",
-            "speech": (
-                f"{p_leader}, als {db.leader_title(partner)} von {q_name} begrüße ich Ihre Entschlossenheit. "
-                f"Man könnte allenfalls ergänzen, die Grenzziehung später wirtschaftlich abzurunden, doch im Grundsatz stimme ich all Ihren Punkten uneingeschränkt zu."
-            ),
-            "summary": "Debug-Modus (100 %): Angenommen — bereit zur sofortigen Unterzeichnung.",
-            "deal": deal,
-        }
-
-    if deal["annex"] and t_major and t_surr < 0.55 and ic_ratio < 5.0:
-        return {
-            "stance": "rejected",
-            "speech": (
-                f"{p_leader}, bei allem Respekt — {q_name} verfügt über {t_ic} Fabriken und {t_divs} Divisionen. "
-                f"Solange ich als {db.leader_title(partner)} die Geschicke meines Volkes lenke, kommt eine Auflösung unserer Staatlichkeit nicht infrage!"
-            ),
-            "summary": "Vollständige Annexion entschieden abgelehnt.",
-            "deal": None,
-        }
-
-    if net >= 0:
-        if deal["annex"]:
-            msg_acc = (
-                f"{p_leader}, angesichts der Übermacht von {p_name} ({p_ic} Fabriken) und unserer Lage beugt sich {q_name} dem Unvermeidlichen. "
-                f"Ich unterzeichne den Vertrag zur Eingliederung unseres Landes."
-            )
-        elif deal["puppet"]:
-            msg_acc = (
-                f"{p_leader}, zum Schutz von {q_name} akzeptiere ich die Unterstellung unter Ihre Führung und den ausgehandelten Vertrag."
-            )
-        else:
-            msg_acc = (
-                f"{p_leader}, ich habe Ihren Vorschlag für {q_name} eingehend geprüft. "
-                f"Die Vereinbarung wahrt unsere Interessen — ich gebe mein Wort und bin zur sofortigen Unterzeichnung bereit."
-            )
-        return {
-            "stance": "accepted",
-            "speech": msg_acc,
-            "summary": "Angenommen — bereit zur sofortigen Unterzeichnung.",
-            "deal": deal,
-        }
-
-    deficit = abs(net)
-    needed_civs = min(15, max(1, (deficit + 11) // 12))
-    counter = dict(deal)
-    counter["give_civs"] = min(20, deal["give_civs"] + needed_civs)
-    if deficit > 30:
-        counter["give_infantry"] = min(50000, deal["give_infantry"] + 2000)
-    inf_txt = f" sowie {counter['give_infantry']} Infanteriewaffen" if counter["give_infantry"] > 0 else ""
-    return {
-        "stance": "counter_offer",
-        "speech": (
-            f"{p_leader}, als {db.leader_title(partner)} von {q_name} kann ich Ihrem ersten Entwurf in dieser Form noch nicht zustimmen. "
-            f"Leisten Sie jedoch {counter['give_civs']} Zivilfabriken für ein Jahr{inf_txt} als Ausgleich, "
-            f"so unterschreibe ich noch heute!"
-        ),
-        "summary": f"Gegenangebot (+{needed_civs} Zivilfabriken).",
-        "deal": counter,
-    }
+    for c in cmds:
+        assert c.count("{") == c.count("}"), f"Brace mismatch in deal command: {c}"
+    return "\n".join(f"eval_effect {c}" for c in cmds) + "\n"
 
 
 def call_ai_negotiator(
@@ -1560,7 +1576,7 @@ def call_ai_negotiator(
     db: WorldDB,
     world_countries: dict[str, dict] | None = None,
 ) -> dict:
-    """Call configured AI API or fall back cleanly to Offline Head-of-State Negotiator."""
+    """Call configured AI API and extract structured bilateral treaty clauses."""
     player = ctx.get("player", "GER")
     partner = ctx.get("partner", "ITA")
     p_states = [f"{s.sid}:{s.name_de}" for s in db.states.values() if s.owner == player][:45]
@@ -1574,16 +1590,38 @@ def call_ai_negotiator(
         else "\n"
     )
 
+    marked_lines = []
+    for k_lbl, k_name in (
+        ("Angebot", "offer_states"),
+        ("Forderung", "demand_states"),
+        ("Ansprüche", "claim_states"),
+    ):
+        ids = ctx.get(k_name) or []
+        if ids:
+            marked_lines.append(f"{k_lbl}: " + ", ".join(f"{sid}:{db.state_label(int(sid))}" for sid in ids))
+    marked_txt = (
+        "Vom Spieler auf der Karte vormarkierte Gebiete: " + " | ".join(marked_lines) + "\n"
+        if marked_lines
+        else ""
+    )
+
     sys_p = (
         f"{rp_brief}\n\n"
         f"Aktueller Vertragsentwurf: {json.dumps(ctx, ensure_ascii=False)}\n"
+        f"{marked_txt}"
         f"Einige Staaten von {player}: {', '.join(p_states)}\n"
         f"Einige Staaten von {partner}: {', '.join(q_states)}\n\n"
         "VERHANDLUNGSREGELN:\n"
         "1. Bei Begrüßung, Smalltalk oder allgemeiner politischer Frage (ohne konkrete Gebiets-, Wirtschafts- oder Paktklausel) antworte mit \"stance\": \"discussing\", \"has_deal\": false und \"deal\": {}.\n"
-        "2. Schlage NUR dann \"accepted\" oder \"counter_offer\" mit \"has_deal\": true vor, wenn konkrete Klauseln verhandelt werden.\n"
-        "3. Diplomatische Annexion (\"annex\": true) oder Unterwerfung als Marionette (\"puppet\": true, \"puppet_level\": \"autonomy_puppet\"|\"autonomy_integrated_puppet\"|\"autonomy_satellite\") "
-        "sind bei massiv überlegener Wirtschafts-/Militärmacht, akutem Kriegs-/Kapitulationsdruck oder passendem historischem Druck möglich; ebenbürtige Großmächte lehnen dies ab.\n"
+        "2. WICHTIG FÜR VERTRÄGE: Sobald konkrete Bedingungen verhandelt werden (Gebiete, Claims, Zivilfabriken, Durchmarsch, Nichtangriffspakt, Bündnis, Vasallentum/Unterwerfung oder Kriegsfrieden) und du zustimmst ('accepted') oder ein konkretes Gegenangebot machst ('counter_offer'), MUSST du 'has_deal': true setzen und ALLE Klauseln technisch im JSON-Objekt 'deal' eintragen!\n"
+        "3. Vasallentum & Annexion: Unterscheide STRIKT die Richtung!\n"
+        f"   • \"puppet\": true = Der Gesprächspartner ({partner}) unterstellt sich dem Spieler ({player}) als Vasall/Marionette.\n"
+        f"   • \"become_puppet\": true = Der Spieler ({player}) bietet SEINE EIGENE Unterwerfung als Vasall/Marionette unter den stärkeren Partner ({partner}) an ({partner} wird Schutzmacht/Overlord von {player}). Verwechsle diese beiden Richtungen NIEMALS!\n"
+        "   • \"puppet_level\": \"autonomy_puppet\"|\"autonomy_integrated_puppet\"|\"autonomy_satellite\". \"annex\": true nur bei massivem Druck oder freiwilliger Anschlussbereitschaft.\n"
+        "4. KRIEGSFRIEDEN & GEBIETSABTRETUNGEN: Wenn ihr euch im Krieg befindet (Im_Krieg=True), kannst du einen realistischen Verhandlungsfrieden "
+        "(\"white_peace\": true) mit konkreten Gebietsabtretungen (\"take_states\" / \"give_states\"), Rechtsansprüchen (\"claim_states\") "
+        "oder Reparationen (\"take_civs\") vereinbaren bzw. als \"counter_offer\" vorschlagen. "
+        "Bewerte realistisch anhand von Kapitulationsdruck, Truppenstärke und Fabriken, ob du Zugeständnisse machst oder ablehnst!\n"
         f"{yesman_rule}"
         "Antworte AUSSCHLIESSLICH mit gültigem JSON:\n"
         "{\n"
@@ -1593,7 +1631,7 @@ def call_ai_negotiator(
         '  "summary": "Kurze in-character Zusammenfassung",\n'
         '  "deal": {\n'
         f'    "player": "{player}", "partner": "{partner}",\n'
-        '    "give_states": [], "take_states": [],\n'
+        '    "give_states": [], "take_states": [], "claim_states": [],\n'
         '    "give_civs": 0, "take_civs": 0,\n'
         '    "give_res_states": [], "take_res_states": [],\n'
         '    "give_infantry": 0, "give_support": 0, "give_artillery": 0,\n'
@@ -1602,7 +1640,7 @@ def call_ai_negotiator(
         '    "alliance": false, "join_war": false, "white_peace": false,\n'
         '    "guarantee": false, "embargo": false, "leave_faction": false,\n'
         '    "declare_war": false, "release_subject": false,\n'
-        '    "puppet": false, "puppet_level": "autonomy_puppet", "annex": false\n'
+        '    "puppet": false, "become_puppet": false, "puppet_level": "autonomy_puppet", "annex": false\n'
         "  }\n"
         "}"
     )
@@ -1611,18 +1649,39 @@ def call_ai_negotiator(
 
     try:
         content = _call_llm_raw(sys_p, usr_p, cfg, json_mode=True)
-        parsed = _extract_json_obj(content)
+        try:
+            parsed = _extract_json_obj(content)
+        except ValueError:
+            clean_txt = re.sub(r"<think>.*?</think>", "", content or "", flags=re.DOTALL | re.IGNORECASE).strip()
+            if clean_txt and "{" not in clean_txt:
+                return {
+                    "stance": "discussing",
+                    "speech": clean_txt[:900],
+                    "summary": "Diplomatische Antwort",
+                    "deal": None,
+                }
+            content_retry = _call_llm_raw(
+                sys_p + "\nWICHTIG: Antworte AUSSCHLIESSLICH mit einem einzigen gültigen JSON-Objekt ohne Markdown!",
+                usr_p,
+                cfg,
+                json_mode=True,
+            )
+            parsed = _extract_json_obj(content_retry)
         deal_cand = sanitize_deal(parsed.get("deal", {}), db, player, partner)
-        has_deal = bool(parsed.get("has_deal", deal_has_clauses(deal_cand))) and deal_has_clauses(deal_cand)
-        stance = str(parsed.get("stance", "discussing"))
-        if not has_deal:
+        clauses_present = deal_has_clauses(deal_cand)
+        stance = str(parsed.get("stance", "discussing")).strip().lower()
+        if stance not in ("discussing", "accepted", "counter_offer", "rejected"):
+            stance = "discussing"
+        if clauses_present and stance != "rejected":
+            deal_out = deal_cand
+            if stance == "discussing":
+                stance = "counter_offer"
+            if debug_yesman:
+                stance = "accepted"
+        else:
             deal_out = None
             if stance in ("accepted", "counter_offer"):
                 stance = "discussing"
-        else:
-            deal_out = deal_cand
-            if debug_yesman and stance in ("rejected", "discussing"):
-                stance = "accepted"
         return {
             "stance": stance,
             "speech": str(parsed.get("speech", "")),
@@ -1630,10 +1689,13 @@ def call_ai_negotiator(
             "deal": deal_out,
         }
     except Exception as exc:
-        fb = _offline_negotiate(user_msg, ctx, db, world_countries=world_countries, debug_yesman=debug_yesman)
-        if not str(cfg.get("provider", "")).startswith("Offline"):
-            fb["speech"] = f"[API-Fallback: {exc}]\n\n" + fb["speech"]
-        return fb
+        return {
+            "stance": "discussing",
+            "speech": _fmt_ai_err(exc),
+            "summary": "KI-API Fehler",
+            "deal": None,
+            "is_error": True,
+        }
 
 
 # ==============================================================================
@@ -1669,101 +1731,39 @@ def generate_proactive_dispatch(
     s_states = [s for s in db.states.values() if s.owner == sender][:25]
     rp_brief = build_roleplay_briefing(sender, player, world_ctx, world_countries, db)
 
-    prov = cfg.get("provider", PROVIDERS[0])
-    if not prov.startswith("Offline"):
-        try:
-            sys_p = (
-                f"{rp_brief}\n\n"
-                f"Du ergreifst von dir aus die diplomatische Initiative und schreibst eine vertrauliche Depesche an {db.leader_label(player)}.\n"
-                "Antworte AUSSCHLIESSLICH mit JSON:\n"
-                "{\n"
-                f'  "sender": "{sender}",\n'
-                '  "subject": "Kurzer prägnanter Depeschen-Betreff (max 6 Wörter)",\n'
-                '  "speech": "Realistische persönliche Nachricht in der Ich-Form von Staatsoberhaupt zu Staatsoberhaupt auf Deutsch (2-4 Sätze).",\n'
-                '  "urgent": true,\n'
-                '  "has_deal": true,\n'
-                '  "deal": { "player": "' + player + '", "partner": "' + sender + '", "give_states": [], "take_states": [], "give_civs": 0, "take_civs": 0, "give_infantry": 0, "non_aggression_pact": false, "military_access": false, "alliance": false, "white_peace": false, "guarantee": false, "puppet": false, "annex": false }\n'
-                "}"
-            )
-            parsed = _extract_json_obj(_call_llm_raw(sys_p, f"Verfasse eine glaubwürdige persönliche Initiative von {db.leader_label(sender)} an {db.leader_label(player)}.", cfg, json_mode=True))
-            deal = sanitize_deal(parsed.get("deal", {}), db, player, sender) if parsed.get("has_deal") else None
-            return {
-                "sender": sender,
-                "subject": str(parsed.get("subject", f"Depesche von {db.leader_label(sender)}")),
-                "speech": str(parsed.get("speech", "")),
-                "urgent": bool(parsed.get("urgent", False)),
-                "deal": deal,
-            }
-        except Exception:
-            pass
-
-    s_name = db.country_label(sender)
-    p_name = db.country_label(player)
-    s_head = f"{db.leader_title(sender)} {db.leader_name(sender)}"
-    p_head = f"{db.leader_title(player)} {db.leader_name(player)}"
-    op = int(st.get("op", 0))
-    if st.get("war", 0) == 1:
-        deal = sanitize_deal({"player": player, "partner": sender, "white_peace": True, "give_civs": 1}, db, player, sender)
-        return {
-            "sender": sender,
-            "subject": f"Sondierung über Waffenstillstand ({date_str})",
-            "speech": (
-                f"{p_head}, hier schreibt Ihnen {s_head} von {s_name}. Die Verluste an unseren Fronten mahnen zur Staatsräson. "
-                f"Ich schlage vertrauliche Gespräche über einen sofortigen Weißen Frieden samt bescheidenem Wirtschaftsausgleich vor."
-            ),
-            "urgent": True,
-            "deal": deal,
-        }
-    if st.get("ally", 0) == 1 or op >= 35:
-        need_sid = s_states[0].sid if s_states else 0
-        deal = sanitize_deal(
-            {
-                "player": player,
-                "partner": sender,
-                "give_infantry": 1500,
-                "military_access": True,
-                "take_res_states": [need_sid] if need_sid and s_states[0].resources else [],
-            },
-            db,
-            player,
-            sender,
+    try:
+        sys_p = (
+            f"{rp_brief}\n\n"
+            f"Du ergreifst von dir aus die diplomatische Initiative und schreibst eine vertrauliche Depesche an {db.leader_address(player)} ({db.country_label(player)}).\n"
+            "Antworte AUSSCHLIESSLICH mit JSON:\n"
+            "{\n"
+            f'  "sender": "{sender}",\n'
+            '  "subject": "Kurzer prägnanter Depeschen-Betreff (max 6 Wörter)",\n'
+            '  "speech": "Realistische persönliche Nachricht in der Ich-Form von Staatsoberhaupt zu Staatsoberhaupt auf Deutsch (2-4 Sätze).",\n'
+            '  "urgent": true,\n'
+            '  "has_deal": true,\n'
+            '  "deal": { "player": "' + player + '", "partner": "' + sender + '", "give_states": [], "take_states": [], "give_civs": 0, "take_civs": 0, "give_infantry": 0, "non_aggression_pact": false, "military_access": false, "alliance": false, "white_peace": false, "guarantee": false, "puppet": false, "annex": false }\n'
+            "}"
         )
+        parsed = _extract_json_obj(_call_llm_raw(sys_p, f"Verfasse eine glaubwürdige persönliche Initiative von {db.leader_address(sender)} an {db.leader_address(player)}.", cfg, json_mode=True))
+        deal_cand = sanitize_deal(parsed.get("deal", {}), db, player, sender)
+        deal = deal_cand if deal_has_clauses(deal_cand) else None
         return {
             "sender": sender,
-            "subject": "Waffenbrüderschaft & Rüstungsabkommen",
-            "speech": (
-                f"{p_head}, herzliche Grüße von {s_head} aus {s_name}! Angesichts der Lage ({date_str}) schlage ich Ihnen ein direktes Rüstungsabkommen vor: "
-                f"1.500 Infanteriewaffen und gegenseitiger Durchmarsch zur Sicherung unserer gemeinsamen Grenzen."
-            ),
+            "subject": str(parsed.get("subject", f"Depesche von {db.leader_label(sender)}")),
+            "speech": str(parsed.get("speech", "")),
+            "urgent": bool(parsed.get("urgent", False)),
+            "deal": deal,
+        }
+    except Exception as exc:
+        return {
+            "sender": sender,
+            "subject": f"KI-API Fehler ({db.country_label(sender)})",
+            "speech": _fmt_ai_err(exc),
             "urgent": False,
-            "deal": deal,
+            "deal": None,
+            "is_error": True,
         }
-    if op <= -20 or threat > 0.35:
-        deal = sanitize_deal({"player": player, "partner": sender, "non_aggression_pact": True, "give_civs": 1}, db, player, sender)
-        return {
-            "sender": sender,
-            "subject": "Dringende Entspannungsnote",
-            "speech": (
-                f"{p_head}, als {db.leader_title(sender)} von {s_name} verfolge ich die Spannungen in Europa mit ernster Sorge. "
-                f"Um ein Abgleiten in einen Konflikt mit {p_name} zu verhindern, biete ich Ihnen einen verbindlichen Nichtangriffspakt gegen wirtschaftliche Zusammenarbeit an."
-            ),
-            "urgent": True,
-            "deal": deal,
-        }
-
-    target_sid = s_states[0].sid if s_states else 0
-    st_lbl = db.state_label(target_sid) if target_sid else "unserem Grenzraum"
-    deal = sanitize_deal({"player": player, "partner": sender, "non_aggression_pact": True, "give_civs": 2}, db, player, sender)
-    return {
-        "sender": sender,
-        "subject": "Handels- & Grenzprotokoll",
-        "speech": (
-            f"{p_head}, hier wendet sich {s_head} aus {s_name} persönlich an Sie: Ich wünsche langfristige Stabilität "
-            f"und schlage einen Nichtangriffspakt sowie ein Abkommen bezüglich {st_lbl} vor, wenn {p_name} unsere Industrie unterstützt."
-        ),
-        "urgent": False,
-        "deal": deal,
-    }
 
 
 def call_ai_brainstorm(
@@ -1776,40 +1776,23 @@ def call_ai_brainstorm(
     """Generate 3 actionable Head-of-State diplomatic suggestions."""
     player = ctx.get("player", "GER")
     partner = ctx.get("partner", "ITA")
-    prov = cfg.get("provider", PROVIDERS[0])
-
-    if not prov.startswith("Offline"):
-        try:
-            rp_brief = build_roleplay_briefing(partner, player, ctx, world_countries or {}, db)
-            sys_p = (
-                f"Du bist der engste außenpolitische Berater von {db.leader_label(player)} im Auswärtigen Amt.\n"
-                f"Lagebriefing zum Verhandlungspartner:\n{rp_brief}\n\n"
-                f"Erstelle 3 kluge, sofort umsetzbare, im Stil von Staatsoberhaupt zu Staatsoberhaupt formulierte deutsche Depeschen-Vorschläge "
-                f"an {db.leader_label(partner)} (je nach Machtverhältnis auch Wirtschaftspakt, Gebietsforderung, Marionette oder Annexion).\n"
-                'Antworte mit JSON: {"suggestions": ["Vorschlag 1...", "Vorschlag 2...", "Vorschlag 3..."]}'
-            )
-            usr_p = f"Kontext: {json.dumps(ctx, ensure_ascii=False)} | Letzte Nachrichten: {json.dumps(history[-4:], ensure_ascii=False)}"
-            parsed = _extract_json_obj(_call_llm_raw(sys_p, usr_p, cfg, json_mode=True))
-            sug = [str(x).strip() for x in parsed.get("suggestions", []) if str(x).strip()]
-            if sug:
-                return sug[:3]
-        except Exception:
-            pass
-
-    q_head = f"{db.leader_title(partner)} {db.leader_name(partner)}"
-    p_claims = [s for s in db.states.values() if s.owner == partner][:2]
-    st_hint = f"{p_claims[0].name_de} ({p_claims[0].sid})" if p_claims else "die umstrittenen Grenzprovinzen"
-    if ctx.get("war", 0):
-        return [
-            f"{q_head}, ich biete Ihnen sofortigen Weißen Frieden und 2 Zivilfabriken für ein Jahr an.",
-            f"{q_head}, stellen Sie die Kampfhandlungen ein und übergeben Sie {st_hint} sowie 3 Zivilfabriken für einen dauerhaften Frieden.",
-            f"{q_head}, beenden wir diesen Krieg sofort und schließen einen 5-Jahres-Nichtangriffspakt.",
-        ]
-    return [
-        f"{q_head}, wir liefern 3.000 Infanteriewaffen und 2 Zivilfabriken (1 Jahr) im Tausch gegen {st_hint} und Rohstoffrechte.",
-        f"{q_head}, treten Sie unserem Bündnis bei und gewähren Sie Durchmarsch; dafür stellen wir 2 Zivilfabriken und 20.000 Treibstoff.",
-        f"{q_head}, unterstellen Sie Ihr Land als Marionette unter unseren Schutz oder schließen wir einen verbindlichen Nichtangriffspakt.",
-    ]
+    try:
+        rp_brief = build_roleplay_briefing(partner, player, ctx, world_countries or {}, db)
+        sys_p = (
+            f"Du bist der engste außenpolitische Berater von {db.leader_address(player)} ({db.country_label(player)}) im Auswärtigen Amt.\n"
+            f"Lagebriefing zum Verhandlungspartner:\n{rp_brief}\n\n"
+            f"Erstelle 3 kluge, sofort umsetzbare, im Stil von Staatsoberhaupt zu Staatsoberhaupt formulierte deutsche Depeschen-Vorschläge "
+            f"an {db.leader_address(partner)} (je nach Machtverhältnis auch Wirtschaftspakt, Gebietsforderung, Marionette oder Annexion).\n"
+            'Antworte mit JSON: {"suggestions": ["Vorschlag 1...", "Vorschlag 2...", "Vorschlag 3..."]}'
+        )
+        usr_p = f"Kontext: {json.dumps(ctx, ensure_ascii=False)} | Letzte Nachrichten: {json.dumps(history[-4:], ensure_ascii=False)}"
+        parsed = _extract_json_obj(_call_llm_raw(sys_p, usr_p, cfg, json_mode=True))
+        sug = [str(x).strip() for x in parsed.get("suggestions", []) if str(x).strip()]
+        if sug:
+            return sug[:3]
+    except Exception as exc:
+        return [f"[KI-API Fehler: {exc}]"]
+    return ["[KI-API lieferte keine Vorschläge — bitte erneut versuchen.]"]
 
 
 def sanitize_summit_treaty(raw: dict, player: str, db: WorldDB) -> dict:
@@ -1954,10 +1937,10 @@ def compile_summit_effect(treaty: dict, player: str, db: WorldDB) -> str:
             f"if = {{ limit = {{ {b} = {{ exists = yes NOT = {{ has_war_with = {a} }} }} }} "
             f"{a} = {{ declare_war_on = {{ target = {b} type = annex_everything }} }} }}"
         )
-    cmds.append(f"{p} = {{ pve_refresh_all_endonyms = yes country_event = {{ id = eu_diplo_events.4 hours = 0 }} }}")
-    one_line = " ".join(cmds)
-    assert one_line.count("{") == one_line.count("}"), "Brace mismatch in summit effect"
-    return f"eval_effect {{ {one_line} }}\n"
+    cmds.append(f"{p} = {{ pve_refresh_all_endonyms = yes cop_log_world_tick = yes country_event = {{ id = eu_diplo_events.4 hours = 0 }} }}")
+    for c in cmds:
+        assert c.count("{") == c.count("}"), f"Brace mismatch in summit command: {c}"
+    return "\n".join(f"eval_effect {c}" for c in cmds) + "\n"
 
 
 def format_summit_german(treaty: dict, db: WorldDB) -> str:
@@ -1998,113 +1981,71 @@ def call_ai_summit(
         clean_parts = ["ITA", "FRA", "ENG"]
 
     wc = world_countries or {}
-    prov = cfg.get("provider", PROVIDERS[0])
     debug_yesman = bool(cfg.get("debug_yesman", False))
-    if not prov.startswith("Offline"):
-        try:
-            rp_lead = build_roleplay_briefing(
-                clean_parts[0], player, world_ctx, wc, db, extra_participants=clean_parts[1:]
-            )
-            roster_lines = [
-                f"- {db.leader_title(t)} {db.leader_name(t)} ({db.country_label(t)}): "
-                f"Ideologie={IDEOLOGY_DE.get(db.ruling_ideology.get(t, 'neutrality'), 'neutrality')}, "
-                f"Fabriken={wc.get(t, {}).get('ic', '?')}, Divisionen={wc.get(t, {}).get('divs', '?')}, "
-                f"Meinung={wc.get(t, {}).get('op', 0):+d}"
+    try:
+        rp_lead = build_roleplay_briefing(
+            clean_parts[0], player, world_ctx, wc, db, extra_participants=clean_parts[1:]
+        )
+        roster_lines = [
+            f"- {db.leader_address(t)} ({db.country_label(t)}): "
+            f"Ideologie={IDEOLOGY_DE.get(db.ruling_ideology.get(t, 'neutrality'), 'neutrality')}, "
+            f"Fabriken={wc.get(t, {}).get('ic', '?')}, Divisionen={wc.get(t, {}).get('divs', '?')}, "
+            f"Meinung={wc.get(t, {}).get('op', 0):+d}"
+            for t in clean_parts
+        ]
+        summit_yesman = (
+            "3. DEBUG-MODUS AKTIV (100 % ÜBERZEUGUNGSKRAFT): Alle Staatsoberhäupter können höchstens kleine konstruktive Ergänzungen vorschlagen, "
+            "stimmen aber dem Vorschlag des Spielers EINSTIMMIG ZU und übernehmen alle gewünschten Klauseln vollständig in \"treaty\".\n"
+            if debug_yesman
+            else ""
+        )
+        sys_p = (
+            f"Du simulierst einen geschlossenen Gipfelrat der Staatsoberhäupter ({world_ctx.get('date', '1936')}).\n"
+            f"Vorsitzender / Einladender: {db.leader_address(player)} von {db.country_label(player)} "
+            f"(Ideologie={IDEOLOGY_DE.get(db.ruling_ideology.get(player, 'neutrality'), 'neutrality')}, Fabriken={world_ctx.get('ic', '?')}).\n"
+            f"Teilnehmende Staatsoberhäupter:\n" + "\n".join(roster_lines) + "\n\n"
+            f"Kontext & RP-Grundlagen:\n{rp_lead}\n\n"
+            "REGELN:\n"
+            "1. JEDES Staatsoberhaupt spricht in 1-2 Sätzen in der Ich-Form direkt zu den anderen Staatsoberhäuptern (insbesondere zu "
+            f"{db.leader_address(player)}), passend zu seiner Ideologie, Wirtschaftskraft und Militärstärke.\n"
+            "2. Formuliere nur dann konkrete Vertragsklauseln (auch Annexionen oder Marionetten bei massivem Druck/Unterlegenheit), wenn darüber gesprochen wurde.\n"
+            f"{summit_yesman}"
+            "Antworte AUSSCHLIESSLICH mit JSON:\n"
+            "{\n"
+            '  "speeches": [{"tag": "ITA", "speech": "..."}],\n'
+            '  "summary": "Kurze Bilanz der Konferenz",\n'
+            '  "treaty": {\n'
+            '    "transfers": [{"from": "TAG", "to": "TAG", "sid": 1085}],\n'
+            '    "white_peaces": [["TAG1", "TAG2"]],\n'
+            '    "factions": [{"leader": "' + player + '", "member": "TAG"}],\n'
+            '    "naps": [["' + player + '", "TAG"]],\n'
+            '    "civ_leases": [{"from": "TAG1", "to": "TAG2", "amount": 2}],\n'
+            '    "puppets": [{"overlord": "' + player + '", "subject": "TAG", "level": "autonomy_puppet"}],\n'
+            '    "annexations": [{"annexer": "' + player + '", "target": "TAG"}],\n'
+            '    "declare_wars": []\n'
+            '  }\n'
+            "}"
+        )
+        usr_p = f"Verlauf: {json.dumps(history[-6:], ensure_ascii=False)}\n\nWortmeldung von {db.leader_address(player)}: {user_msg}"
+        parsed = _extract_json_obj(_call_llm_raw(sys_p, usr_p, cfg, json_mode=True))
+        treaty = sanitize_summit_treaty(parsed.get("treaty", {}), player, db)
+        speeches = []
+        for sp in parsed.get("speeches", []):
+            if isinstance(sp, dict) and _tag_clean(sp.get("tag"), "") in clean_parts:
+                speeches.append({"tag": _tag_clean(sp.get("tag"), ""), "speech": str(sp.get("speech", ""))})
+        if not speeches:
+            speeches = [
+                {"tag": t, "speech": f"{db.leader_address(player)}, ich als {db.leader_address(t)} von {db.country_label(t)} nehme Ihren Vorschlag zur Kenntnis."}
                 for t in clean_parts
             ]
-            summit_yesman = (
-                "3. DEBUG-MODUS AKTIV (100 % ÜBERZEUGUNGSKRAFT): Alle Staatsoberhäupter können höchstens kleine konstruktive Ergänzungen vorschlagen, "
-                "stimmen aber dem Vorschlag des Spielers EINSTIMMIG ZU und übernehmen alle gewünschten Klauseln vollständig in \"treaty\".\n"
-                if debug_yesman
-                else ""
-            )
-            sys_p = (
-                f"Du simulierst einen geschlossenen Gipfelrat der Staatsoberhäupter ({world_ctx.get('date', '1936')}).\n"
-                f"Vorsitzender / Einladender: {db.leader_title(player)} {db.leader_name(player)} von {db.country_label(player)} "
-                f"(Ideologie={IDEOLOGY_DE.get(db.ruling_ideology.get(player, 'neutrality'), 'neutrality')}, Fabriken={world_ctx.get('ic', '?')}).\n"
-                f"Teilnehmende Staatsoberhäupter:\n" + "\n".join(roster_lines) + "\n\n"
-                f"Kontext & RP-Grundlagen:\n{rp_lead}\n\n"
-                "REGELN:\n"
-                "1. JEDES Staatsoberhaupt spricht in 1-2 Sätzen in der Ich-Form direkt zu den anderen Staatsoberhäuptern (insbesondere zu "
-                f"{db.leader_title(player)} {db.leader_name(player)}), passend zu seiner Ideologie, Wirtschaftskraft und Militärstärke.\n"
-                "2. Formuliere nur dann konkrete Vertragsklauseln (auch Annexionen oder Marionetten bei massivem Druck/Unterlegenheit), wenn darüber gesprochen wurde.\n"
-                f"{summit_yesman}"
-                "Antworte AUSSCHLIESSLICH mit JSON:\n"
-                "{\n"
-                '  "speeches": [{"tag": "ITA", "speech": "..."}],\n'
-                '  "summary": "Kurze Bilanz der Konferenz",\n'
-                '  "treaty": {\n'
-                '    "transfers": [{"from": "TAG", "to": "TAG", "sid": 1085}],\n'
-                '    "white_peaces": [["TAG1", "TAG2"]],\n'
-                '    "factions": [{"leader": "' + player + '", "member": "TAG"}],\n'
-                '    "naps": [["' + player + '", "TAG"]],\n'
-                '    "civ_leases": [{"from": "TAG1", "to": "TAG2", "amount": 2}],\n'
-                '    "puppets": [{"overlord": "' + player + '", "subject": "TAG", "level": "autonomy_puppet"}],\n'
-                '    "annexations": [{"annexer": "' + player + '", "target": "TAG"}],\n'
-                '    "declare_wars": []\n'
-                "  }\n"
-                "}"
-            )
-            usr_p = f"Verlauf: {json.dumps(history[-6:], ensure_ascii=False)}\n\nWortmeldung von {db.leader_label(player)}: {user_msg}"
-            parsed = _extract_json_obj(_call_llm_raw(sys_p, usr_p, cfg, json_mode=True))
-            treaty = sanitize_summit_treaty(parsed.get("treaty", {}), player, db)
-            speeches = []
-            for sp in parsed.get("speeches", []):
-                if isinstance(sp, dict) and _tag_clean(sp.get("tag"), "") in clean_parts:
-                    speeches.append({"tag": _tag_clean(sp.get("tag"), ""), "speech": str(sp.get("speech", ""))})
-            if not speeches:
-                speeches = [
-                    {"tag": t, "speech": f"{db.leader_title(player)} {db.leader_name(player)}, ich als {db.leader_title(t)} von {db.country_label(t)} nehme Ihren Vorschlag zur Kenntnis."}
-                    for t in clean_parts
-                ]
-            return {"speeches": speeches, "summary": str(parsed.get("summary", "")), "treaty": treaty}
-        except Exception as exc:
-            err_note = f"[API-Fallback: {exc}] "
-    else:
-        err_note = ""
-
-    low = user_msg.lower()
-    p_head = f"{db.leader_title(player)} {db.leader_name(player)}"
-    treaty_raw: dict = {"transfers": [], "white_peaces": [], "factions": [], "naps": [], "civ_leases": [], "puppets": [], "annexations": [], "declare_wars": []}
-    for name_low, sid in db.name_to_sid.items():
-        if len(name_low) >= 4 and re.search(rf"\b{re.escape(name_low)}\b", low):
-            st = db.states[sid]
-            if st.owner in clean_parts:
-                treaty_raw["transfers"].append({"from": st.owner, "to": player, "sid": sid})
-                if not debug_yesman:
-                    treaty_raw["civ_leases"].append({"from": player, "to": st.owner, "amount": 2})
-
-    if any(w in low for w in ("nichtangriff", "pakt", "garantie", "stabil")):
-        for t in clean_parts[:2]:
-            treaty_raw["naps"].append([player, t])
-    if any(w in low for w in ("achse", "bündnis", "allianz", "beitritt")):
-        treaty_raw["factions"].append({"leader": player, "member": clean_parts[0]})
-    if any(w in low for w in ("frieden", "waffenstillstand")):
-        for t in clean_parts[:2]:
-            treaty_raw["white_peaces"].append([player, t])
-    if any(w in low for w in ("marionette", "protektorat", "vasall")):
-        treaty_raw["puppets"].append({"overlord": player, "subject": clean_parts[-1], "level": "autonomy_puppet"})
-    if any(w in low for w in ("annektier", "annexion", "anschluss")):
-        treaty_raw["annexations"].append({"annexer": player, "target": clean_parts[-1]})
-
-    speeches = []
-    for idx, t in enumerate(clean_parts):
-        t_head = f"{db.leader_title(t)} {db.leader_name(t)}"
-        t_ic = wc.get(t, {}).get("ic", "?")
-        t_divs = wc.get(t, {}).get("divs", "?")
-        if debug_yesman:
-            s = f"{err_note if idx == 0 else ''}{p_head}, hier spricht {t_head} ({db.country_label(t)}). Man könnte noch Details der Umsetzung verfeinern, doch wir stimmen Ihrem Entwurf vollständig zu."
-        elif idx == 0:
-            s = f"{err_note}{p_head}, hier spricht {t_head} ({db.country_label(t)}, {t_ic} Fabriken). Ich unterstütze eine Einigung, sofern unsere strategischen Rechte gewahrt bleiben."
-        elif idx == 1:
-            s = f"{p_head}, als {t_head} mit {t_divs} Divisionen im Rücken mahne ich ein Gleichgewicht der Kräfte an, bin jedoch für verbindliche Sicherheiten offen."
-        else:
-            s = f"{p_head}, ich als {t_head} prüfe jede Grenz- und Bündnisregelung genau am Nutzen für mein Land."
-        speeches.append({"tag": t, "speech": s})
-
-    treaty = sanitize_summit_treaty(treaty_raw, player, db)
-    summary_txt = "Debug-Modus (100 %): Konferenzentwurf einstimmig angenommen." if debug_yesman else "Konferenzprotokoll vorbereitet."
-    return {"speeches": speeches, "summary": summary_txt, "treaty": treaty}
+        return {"speeches": speeches, "summary": str(parsed.get("summary", "")), "treaty": treaty}
+    except Exception as exc:
+        return {
+            "speeches": [{"tag": clean_parts[0], "speech": _fmt_ai_err(exc)}],
+            "summary": "KI-API Fehler",
+            "treaty": sanitize_summit_treaty({}, player, db),
+            "is_error": True,
+        }
 
 
 def sanitize_directive_effects(raw: dict, player: str, db: WorldDB) -> dict:
@@ -2207,10 +2148,10 @@ def compile_directive_effect(eff: dict, player: str, db: WorldDB) -> str:
             f"{p} = {{ set_autonomy = {{ target = {tg} autonomy_state = autonomy_integrated_puppet }} }} }}"
         )
 
-    cmds.append(f"{p} = {{ pve_refresh_all_endonyms = yes country_event = {{ id = eu_diplo_events.3 hours = 0 }} }}")
-    one_line = " ".join(cmds)
-    assert one_line.count("{") == one_line.count("}"), "Brace mismatch in directive effect"
-    return f"eval_effect {{ {one_line} }}\n"
+    cmds.append(f"{p} = {{ pve_refresh_all_endonyms = yes cop_log_world_tick = yes country_event = {{ id = eu_diplo_events.3 hours = 0 }} }}")
+    for c in cmds:
+        assert c.count("{") == c.count("}"), f"Brace mismatch in directive command: {c}"
+    return "\n".join(f"eval_effect {c}" for c in cmds) + "\n"
 
 
 def format_directive_german(eff: dict, db: WorldDB) -> str:
@@ -2250,73 +2191,43 @@ def format_directive_german(eff: dict, db: WorldDB) -> str:
 def call_ai_directive(prompt: str, world_ctx: dict, cfg: dict, db: WorldDB) -> dict:
     """Concert of Powers free-form national/diplomatic directive compiled by Cabinet / High Command."""
     player = world_ctx.get("player", "GER")
-    p_head = f"{db.leader_title(player)} {db.leader_name(player)}"
+    p_head = db.leader_address(player)
     p_ideo = IDEOLOGY_DE.get(db.ruling_ideology.get(player, "neutrality"), "neutrality")
-    prov = cfg.get("provider", PROVIDERS[0])
-
-    if not prov.startswith("Offline"):
-        try:
-            sys_p = (
-                f"Du bist der Chef der Staatskanzlei und des Generalstabs von {p_head} ({db.country_label(player)}, Datum {world_ctx.get('date', '1936')}).\n"
-                f"Ideologie: {p_ideo} | Fabriken={world_ctx.get('ic', '?')} | Divisionen={world_ctx.get('divs', '?')} | Politische Macht={world_ctx.get('pp', '?')}.\n"
-                f"{p_head} erteilt einen freien Regierungs-, Rüstungs- oder Geheimdienstbefehl. Sprich in deinem Lagebericht direkt zu {p_head} und bleib streng im historischen Rollenspiel.\n"
-                "Antworte AUSSCHLIESSLICH mit JSON:\n"
-                "{\n"
-                '  "title": "Titel des Erlasses",\n'
-                '  "narrative": "Realistischer Lagebericht über die Durchführung in 2-4 Sätzen auf Deutsch.",\n'
-                '  "summary": "Kurze Folgen-Bilanz",\n'
-                '  "effects": {\n'
-                '    "pp_delta": -50, "stability_delta": 0.0, "war_support_delta": 0.0,\n'
-                '    "manpower_delta": 0, "fuel_delta": 0,\n'
-                '    "infantry_eq_delta": 0, "support_eq_delta": 0, "artillery_eq_delta": 0,\n'
-                '    "offsite_civs_delta": 0, "offsite_mils_delta": 0,\n'
-                '    "transfer_states": [], "add_cores": [], "add_claims": [],\n'
-                '    "white_peace": [], "add_to_faction": [], "puppet": []\n'
-                "  }\n"
-                "}"
-            )
-            parsed = _extract_json_obj(_call_llm_raw(sys_p, prompt, cfg, json_mode=True))
-            eff = sanitize_directive_effects(parsed.get("effects", {}), player, db)
-            return {
-                "title": str(parsed.get("title", "Sonderdirektive")),
-                "narrative": str(parsed.get("narrative", "")),
-                "summary": str(parsed.get("summary", "")),
-                "effects": eff,
-            }
-        except Exception as exc:
-            err_note = f"[API-Fallback: {exc}] "
-    else:
-        err_note = ""
-
-    low = prompt.lower()
-    raw: dict = {"pp_delta": -50}
-    title = "Sonderdirektive des Kabinetts"
-    narr = f"{err_note}Das Kabinett von {db.country_label(player)} setzt Ihren Befehl unter Einsatz politischer Autorität um."
-
-    if any(w in low for w in ("rüst", "fabrik", "industrie", "ruhr", "waffen", "produktion")):
-        title = "Sonderprogramm Rüstung & Industrie"
-        raw.update({"pp_delta": -60, "offsite_mils_delta": 2, "infantry_eq_delta": 4000, "war_support_delta": 0.03})
-        narr += " Zwei zusätzliche Rüstungskapazitäten sowie 4.000 Infanteriewaffen werden beschleunigt mobilisiert."
-    elif any(w in low for w in ("öl", "treibstoff", "synthet", "benzin", "kautschuk")):
-        title = "Vierjahresplan: Treibstoffreserve"
-        raw.update({"pp_delta": -45, "fuel_delta": 35000, "offsite_civs_delta": 1})
-        narr += " Die synthetische Hydrierung liefert umgehend 35.000 Einheiten Treibstoff."
-    elif any(w in low for w in ("rekrut", "mobil", "division", "mann", "freiwillig", "jugend")):
-        title = "Außerordentliche Mobilisierungswelle"
-        raw.update({"pp_delta": -50, "manpower_delta": 50000, "stability_delta": -0.02, "war_support_delta": 0.05})
-        narr += " 50.000 Rekruten werden zusätzlich zu den Fahnen einberufen."
-    elif any(w in low for w in ("anspruch", "kern", "propaganda", "annex", "heim ins")):
-        title = "Historische Revisions-Deklaration"
-        raw.update({"pp_delta": -75, "war_support_delta": 0.05, "add_claims": [], "add_cores": []})
-        for name_low, sid in db.name_to_sid.items():
-            if len(name_low) >= 4 and re.search(rf"\b{re.escape(name_low)}\b", low):
-                raw["add_claims"].append({"tag": player, "sid": sid})
-        narr += " Offizielle Rechtsansprüche wurden völkerrechtlich notifiziert."
-    else:
-        raw.update({"pp_delta": -35, "stability_delta": 0.04, "support_eq_delta": 400})
-
-    eff = sanitize_directive_effects(raw, player, db)
-    return {"title": title, "narrative": narr, "summary": format_directive_german(eff, db), "effects": eff}
+    try:
+        sys_p = (
+            f"Du bist der Chef der Staatskanzlei und des Generalstabs von {p_head} ({db.country_label(player)}, Datum {world_ctx.get('date', '1936')}).\n"
+            f"Ideologie: {p_ideo} | Fabriken={world_ctx.get('ic', '?')} | Divisionen={world_ctx.get('divs', '?')} | Politische Macht={world_ctx.get('pp', '?')}.\n"
+            f"{p_head} erteilt einen freien Regierungs-, Rüstungs- oder Geheimdienstbefehl. Sprich in deinem Lagebericht direkt zu {p_head} und bleib streng im historischen Rollenspiel.\n"
+            "Antworte AUSSCHLIESSLICH mit JSON:\n"
+            "{\n"
+            '  "title": "Titel des Erlasses",\n'
+            '  "narrative": "Realistischer Lagebericht über die Durchführung in 2-4 Sätzen auf Deutsch.",\n'
+            '  "summary": "Kurze Folgen-Bilanz",\n'
+            '  "effects": {\n'
+            '    "pp_delta": -50, "stability_delta": 0.0, "war_support_delta": 0.0,\n'
+            '    "manpower_delta": 0, "fuel_delta": 0,\n'
+            '    "infantry_eq_delta": 0, "support_eq_delta": 0, "artillery_eq_delta": 0,\n'
+            '    "offsite_civs_delta": 0, "offsite_mils_delta": 0,\n'
+            '    "transfer_states": [], "add_cores": [], "add_claims": [],\n'
+            '    "white_peace": [], "add_to_faction": [], "puppet": []\n'
+            '  }\n'
+            "}"
+        )
+        parsed = _extract_json_obj(_call_llm_raw(sys_p, prompt, cfg, json_mode=True))
+        eff = sanitize_directive_effects(parsed.get("effects", {}), player, db)
+        return {
+            "title": str(parsed.get("title", "Sonderdirektive")),
+            "narrative": str(parsed.get("narrative", "")),
+            "summary": str(parsed.get("summary", "")),
+            "effects": eff,
+        }
+    except Exception as exc:
+        return {
+            "title": "KI-API Fehler",
+            "narrative": _fmt_ai_err(exc),
+            "summary": "Keine Spieleffekte erzeugt",
+            "effects": sanitize_directive_effects({}, player, db),
+        }
 
 
 # ==============================================================================
@@ -2370,6 +2281,8 @@ def _load_libx11():
         lib.XChangeProperty.restype = c_int
         lib.XSetTransientForHint.argtypes = [c_void_p, c_ulong, c_ulong]
         lib.XSetTransientForHint.restype = c_int
+        lib.XSetInputFocus.argtypes = [c_void_p, c_ulong, c_int, c_ulong]
+        lib.XSetInputFocus.restype = c_int
         lib.XGetGeometry.argtypes = [
             c_void_p, c_ulong, POINTER(c_ulong), POINTER(c_int), POINTER(c_int),
             POINTER(c_uint), POINTER(c_uint), POINTER(c_uint), POINTER(c_uint),
@@ -2583,6 +2496,7 @@ def _x11_focus_window(target_xid: int) -> None:
         ev.xclient.format = 32
         ev.xclient.data.l[0] = 1
         lib.XSendEvent(dpy, root, 0, 0x180000, byref(ev))
+        lib.XSetInputFocus(dpy, int(target_xid), 1, 0)
         lib.XFlush(dpy)
     except Exception:
         pass
@@ -2802,10 +2716,14 @@ def _focus_hoi4_window() -> None:
         hoi = _get_hoi4_window_info()
         if not hoi:
             return
-        if sys.platform.startswith("linux") and "xid" in hoi:
-            _x11_focus_window(int(hoi["xid"]))
-        elif _is_hyprland():
+        if _is_hyprland():
+            _hypr_eval('hl.dispatch(hl.dsp.focus({ window = "class:steam_app_394360" }))')
             subprocess.run(["hyprctl", "dispatch", "focuswindow", "class:steam_app_394360"], capture_output=True, timeout=2, check=False)
+            x11_hoi = _x11_find_hoi4_window()
+            if x11_hoi and "xid" in x11_hoi:
+                _x11_focus_window(int(x11_hoi["xid"]))
+        elif sys.platform.startswith("linux") and "xid" in hoi:
+            _x11_focus_window(int(hoi["xid"]))
         elif sys.platform.startswith("win") and "hwnd" in hoi:
             import ctypes
 
@@ -2866,11 +2784,37 @@ def _get_monitor_rect(mon_id: int | None) -> tuple[int, int, int, int]:
     return 0, 0, 1920, 1080
 
 
+def _hypr_place_window(title: str, x: int, y: int, w: int, h: int) -> None:
+    if not _is_hyprland():
+        return
+    _hypr_eval(
+        f'_G._cop_geom = _G._cop_geom or {{}}; '
+        f'_G._cop_geom["{title}"] = {{ x = {int(x)}, y = {int(y)}, w = {int(w)}, h = {int(h)} }}; '
+        f'for _, win in ipairs(hl.get_windows({{ title = "{title}" }}) or {{}}) do '
+        f'hl.dispatch(hl.dsp.window.resize({{ x = {int(w)}, y = {int(h)}, relative = false, window = win }})); '
+        f'hl.dispatch(hl.dsp.window.move({{ x = {int(x)}, y = {int(y)}, relative = false, window = win }})) '
+        f'end'
+    )
+
+
 def apply_hypr_overlay_rules(top_offset: int = 78) -> None:
     _hypr_eval(
-        f'hl.window_rule({{ match = {{ title = "HOI4_COP_CABINET" }}, float = true, pin = true, no_blur = true, no_dim = true, no_anim = true, no_shadow = true, border_size = 0, rounding = 0, move = "0 {int(top_offset)}" }}); '
-        'hl.window_rule({ match = { title = "HOI4_COP_TOPBAR_BTN" }, float = true, pin = true, no_blur = true, no_dim = true, no_anim = true, no_initial_focus = true, move = "676 35" }); '
-        'hl.window_rule({ match = { title = "HOI4_COP_TOAST" }, float = true, pin = true, no_blur = true, no_dim = true, no_initial_focus = true, move = "(monitor_w*0.5-window_w*0.5) 92" })'
+        f'_G._cop_geom = _G._cop_geom or {{}}; '
+        f'if not _G._cop_hook_installed then '
+        f'_G._cop_hook_installed = true; '
+        f'local function _cop_apply(win) '
+        f'local g = win and win.title and _G._cop_geom and _G._cop_geom[win.title]; '
+        f'if g then '
+        f'hl.dispatch(hl.dsp.window.resize({{ x = g.w, y = g.h, relative = false, window = win }})); '
+        f'hl.dispatch(hl.dsp.window.move({{ x = g.x, y = g.y, relative = false, window = win }})) '
+        f'end '
+        f'end; '
+        f'hl.on("window.open", _cop_apply); '
+        f'hl.on("window.title", _cop_apply) '
+        f'end; '
+        f'hl.window_rule({{ match = {{ title = "HOI4_COP_CABINET" }}, float = true, center = false, pin = true, no_blur = true, no_dim = true, no_anim = true, no_shadow = true, border_size = 0, rounding = 0, move = "0 {int(top_offset)}" }}); '
+        'hl.window_rule({ match = { title = "HOI4_COP_TOPBAR_BTN" }, float = true, center = false, pin = true, no_blur = true, no_dim = true, no_anim = true, no_initial_focus = true, border_size = 0, rounding = 0, move = "680 36" }); '
+        'hl.window_rule({ match = { title = "HOI4_COP_TOAST" }, float = true, center = false, pin = true, no_blur = true, no_dim = true, no_initial_focus = true, move = "(monitor_w*0.5-window_w*0.5) 92" })'
     )
 
 
@@ -2887,6 +2831,7 @@ def _inject_windows_sendinput(hwnd: int, use_alt_shift_c: bool) -> bool:
     KEYEVENTF_UNICODE = 0x0004
     VK_BACK = 0x08
     VK_RETURN = 0x0D
+    VK_ESCAPE = 0x1B
     VK_SHIFT = 0x10
     VK_CONTROL = 0x11
     VK_MENU = 0x12
@@ -2914,7 +2859,7 @@ def _inject_windows_sendinput(hwnd: int, use_alt_shift_c: bool) -> bool:
     def combo(mods: list[int], vk: int) -> None:
         for m in mods:
             send_vk(m, False)
-        time.sleep(0.02)
+        time.sleep(0.03)
         tap_vk(vk)
         for m in reversed(mods):
             send_vk(m, True)
@@ -2939,15 +2884,63 @@ def _inject_windows_sendinput(hwnd: int, use_alt_shift_c: bool) -> bool:
     tap_vk(VK_RETURN)
     time.sleep(0.35)
     if use_alt_shift_c:
+        tap_vk(VK_ESCAPE)
+        time.sleep(0.08)
         combo([VK_MENU, VK_SHIFT], VK_C)
     else:
         tap_vk(VK_OEM_5)
     return True
 
 
-def _inject_linux_uinput(use_alt_shift_c: bool) -> bool:
+_UINPUT_FD: int | None = None
+
+
+def _close_uinput_fd() -> None:
+    global _UINPUT_FD
+    fd = _UINPUT_FD
+    _UINPUT_FD = None
+    if fd is not None:
+        try:
+            import fcntl
+
+            fcntl.ioctl(fd, 0x5502)
+        except Exception:
+            pass
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+
+
+def _get_uinput_fd() -> int:
+    global _UINPUT_FD
+    if _UINPUT_FD is not None:
+        return _UINPUT_FD
     import fcntl
 
+    fd = os.open("/dev/uinput", os.O_WRONLY | os.O_NONBLOCK)
+    try:
+        fcntl.ioctl(fd, 0x40045564, 0x00)
+        fcntl.ioctl(fd, 0x40045564, 0x01)
+        for kc in range(1, 120):
+            fcntl.ioctl(fd, 0x40045565, kc)
+        uidev = struct.pack("<80s4HI", b"hoi4-ai-diplo-inj", 0x03, 0x1234, 0x5679, 1, 0) + (b"\x00" * 1024)
+        os.write(fd, uidev)
+        fcntl.ioctl(fd, 0x5501)
+    except Exception:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        raise
+    _UINPUT_FD = fd
+    atexit.register(_close_uinput_fd)
+    time.sleep(0.85)
+    return fd
+
+
+def _inject_linux_uinput(use_alt_shift_c: bool, cmd_text: str = "run d.txt") -> bool:
+    KEY_ESC = 1
     KEY_BACKSPACE = 14
     KEY_ENTER = 28
     KEY_LEFTCTRL = 29
@@ -2963,66 +2956,56 @@ def _inject_linux_uinput(use_alt_shift_c: bool) -> bool:
         "m": (50, False), ".": (52, False), "t": (20, False), "x": (45, False),
     }
 
-    fd = os.open("/dev/uinput", os.O_WRONLY | os.O_NONBLOCK)
-    try:
-        fcntl.ioctl(fd, 0x40045564, 0x00)
-        fcntl.ioctl(fd, 0x40045564, 0x01)
-        for kc in range(1, 120):
-            fcntl.ioctl(fd, 0x40045565, kc)
-        uidev = struct.pack("<80s4HI", b"hoi4-ai-diplo-inj", 0x03, 0x1234, 0x5679, 1, 0) + (b"\x00" * 1024)
-        os.write(fd, uidev)
-        fcntl.ioctl(fd, 0x5501)
-        time.sleep(0.32)
+    fd = _get_uinput_fd()
 
-        def emit(t: int, c: int, v: int) -> None:
-            os.write(fd, struct.pack("llHHi", 0, 0, t, c, v))
+    def emit(t: int, c: int, v: int) -> None:
+        os.write(fd, struct.pack("llHHi", 0, 0, t, c, v))
 
-        def syn() -> None:
-            emit(0, 0, 0)
+    def syn() -> None:
+        emit(0, 0, 0)
 
-        def tap(c: int) -> None:
-            emit(1, c, 1)
-            syn()
-            time.sleep(0.032)
-            emit(1, c, 0)
-            syn()
-            time.sleep(0.022)
+    def tap(c: int) -> None:
+        emit(1, c, 1)
+        syn()
+        time.sleep(0.032)
+        emit(1, c, 0)
+        syn()
+        time.sleep(0.025)
 
-        def combo(mods: list[int], c: int) -> None:
-            for m in mods:
-                emit(1, m, 1)
-            syn()
-            time.sleep(0.022)
-            tap(c)
-            for m in reversed(mods):
-                emit(1, m, 0)
-            syn()
-            time.sleep(0.022)
+    def combo(mods: list[int], c: int) -> None:
+        for m in mods:
+            emit(1, m, 1)
+        syn()
+        time.sleep(0.04)
+        tap(c)
+        for m in reversed(mods):
+            emit(1, m, 0)
+        syn()
+        time.sleep(0.025)
 
-        if use_alt_shift_c:
-            combo([KEY_LEFTALT, KEY_LEFTSHIFT], KEY_C)
+    if use_alt_shift_c:
+        combo([KEY_LEFTALT, KEY_LEFTSHIFT], KEY_C)
+    else:
+        tap(KEY_GRAVE)
+    time.sleep(0.22)
+    combo([KEY_LEFTCTRL], KEY_A)
+    tap(KEY_BACKSPACE)
+    for ch in cmd_text:
+        kc, sh = DE_MAP[ch]
+        if sh:
+            combo([KEY_LEFTSHIFT], kc)
         else:
-            tap(KEY_GRAVE)
-        time.sleep(0.20)
-        combo([KEY_LEFTCTRL], KEY_A)
-        tap(KEY_BACKSPACE)
-        for ch in "run ai_diplo_cmd.txt":
-            kc, sh = DE_MAP[ch]
-            if sh:
-                combo([KEY_LEFTSHIFT], kc)
-            else:
-                tap(kc)
-        tap(KEY_ENTER)
-        time.sleep(0.35)
-        if use_alt_shift_c:
-            combo([KEY_LEFTALT, KEY_LEFTSHIFT], KEY_C)
-        else:
-            tap(KEY_GRAVE)
-    finally:
-        try:
-            fcntl.ioctl(fd, 0x5502)
-        finally:
-            os.close(fd)
+            tap(kc)
+    tap(KEY_ENTER)
+    time.sleep(0.28)
+    if use_alt_shift_c:
+        # ESC blurs console_edit without opening pause menu so Alt+Shift+C closes console_wnd cleanly.
+        tap(KEY_ESC)
+        time.sleep(0.08)
+        combo([KEY_LEFTALT, KEY_LEFTSHIFT], KEY_C)
+    else:
+        tap(KEY_GRAVE)
+    time.sleep(0.15)
     return True
 
 
@@ -3032,17 +3015,19 @@ def inject_hoi4_run_file(
     cfg: dict | None = None,
     hide_overlay_cb: Callable[[], None] | None = None,
 ) -> str:
-    """Write ai_diplo_cmd.txt (no BOM) and execute inside HOI4 console across Windows/Linux/macOS."""
+    """Write d.txt & ai_diplo_cmd.txt (no BOM) and execute inside HOI4 console across Windows/Linux/macOS."""
     if docs_dir is None:
-        return "Kein HOI4-Dokumente-Ordner gefunden. Bitte im Tab 'Einstellungen' festlegen."
+        return "Kein HOI4-Dokumente-Ordner gefunden. Bitte im Tab 'KI-SETUP' festlegen."
 
+    short_cmd_file = docs_dir / "d.txt"
     cmd_out_file = docs_dir / "ai_diplo_cmd.txt"
-    cmd_out_file.parent.mkdir(parents=True, exist_ok=True)
+    short_cmd_file.parent.mkdir(parents=True, exist_ok=True)
+    short_cmd_file.write_text(script_content, encoding="utf-8")
     cmd_out_file.write_text(script_content, encoding="utf-8")
 
     hoi_win = _get_hoi4_window_info()
     if not hoi_win and not sys.platform.startswith("linux"):
-        return f"Befehl gespeichert ({cmd_out_file.name}). Im Spiel Konsole öffnen und `run ai_diplo_cmd.txt` eingeben."
+        return f"Befehl gespeichert ({short_cmd_file.name}). Im Spiel Konsole öffnen und `run d.txt` eingeben."
 
     hotkey_pref = str((cfg or {}).get("console_hotkey", HOTKEY_MODES[0]))
     use_alt_shift_c = "Alt+Shift+C" in hotkey_pref or (
@@ -3057,25 +3042,67 @@ def inject_hoi4_run_file(
         _inject_windows_sendinput(int(hoi_win["hwnd"]), use_alt_shift_c)
         return "✓ Direkt im laufenden HOI4 (Windows) vollstreckt!"
 
+    game_log = docs_dir / "logs" / "game.log"
+    before_sz = game_log.stat().st_size if game_log.exists() else -1
+
     if _is_hyprland() and hoi_win:
-        _hypr_eval('hl.dispatch(hl.dsp.focus({ window = "class:steam_app_394360" }))')
+        if os.access("/dev/uinput", os.W_OK):
+            try:
+                _get_uinput_fd()
+            except Exception:
+                pass
+        mon_id = hoi_win.get("monitor")
+        mon_lua = f'hl.dispatch(hl.dsp.focus({{ monitor = {int(mon_id)} }})); ' if mon_id is not None else ""
+        _hypr_eval(mon_lua + 'for _, w in ipairs(hl.get_windows({ class = "steam_app_394360" }) or {}) do hl.dispatch(hl.dsp.focus({ window = w })) end')
         subprocess.run(["hyprctl", "dispatch", "focuswindow", "class:steam_app_394360"], capture_output=True, timeout=2, check=False)
-        time.sleep(0.18)
-        aw = json.loads(subprocess.check_output(["hyprctl", "activewindow", "-j"], text=True, timeout=2))
-        if aw.get("class") == "steam_app_394360" and os.access("/dev/uinput", os.W_OK):
-            _inject_linux_uinput(use_alt_shift_c)
-            return "Direkt im laufenden HOI4 vollstreckt!"
+        x11_hoi = _x11_find_hoi4_window()
+        if x11_hoi and "xid" in x11_hoi:
+            _x11_focus_window(int(x11_hoi["xid"]))
+        time.sleep(0.22)
+        focused = False
+        for _ in range(8):
+            try:
+                aw = json.loads(subprocess.check_output(["hyprctl", "activewindow", "-j"], text=True, timeout=2))
+                if aw.get("class") == "steam_app_394360":
+                    focused = True
+                    break
+            except Exception:
+                pass
+            time.sleep(0.05)
+        if focused and os.access("/dev/uinput", os.W_OK):
+            def _wait_log_growth(prev_sz: int) -> bool:
+                if prev_sz < 0:
+                    return True
+                for _ in range(12):
+                    time.sleep(0.05)
+                    try:
+                        if game_log.exists() and game_log.stat().st_size > prev_sz:
+                            return True
+                    except OSError:
+                        pass
+                return False
+
+            _inject_linux_uinput(use_alt_shift_c, cmd_text="run d.txt")
+            if _wait_log_growth(before_sz):
+                return "✓ Vertrag direkt im laufenden HOI4 vollstreckt!"
+            if x11_hoi and "xid" in x11_hoi:
+                _x11_focus_window(int(x11_hoi["xid"]))
+            time.sleep(0.18)
+            _inject_linux_uinput(use_alt_shift_c, cmd_text="run d.txt")
+            if _wait_log_growth(before_sz):
+                return "✓ Vertrag direkt im laufenden HOI4 vollstreckt!"
+            return "⚠ Konsole antwortete nicht — im Spiel Konsole öffnen (Alt+Shift+C oder ^) und 'run d.txt' eingeben."
 
     if sys.platform.startswith("linux") and shutil.which("xdotool"):
         try:
             wid = subprocess.check_output(["xdotool", "search", "--name", "Hearts of Iron IV"], text=True, timeout=2).splitlines()[0]
             subprocess.run(["xdotool", "windowactivate", "--sync", wid], check=False, timeout=2)
-            time.sleep(0.15)
+            time.sleep(0.14)
             open_key = "alt+shift+c" if use_alt_shift_c else "asciitilde"
             subprocess.run(["xdotool", "key", open_key, "ctrl+a", "BackSpace"], check=False, timeout=2)
-            subprocess.run(["xdotool", "type", "--delay", "20", "run ai_diplo_cmd.txt"], check=False, timeout=2)
+            subprocess.run(["xdotool", "type", "--delay", "14", "run ai_diplo_cmd.txt"], check=False, timeout=2)
             subprocess.run(["xdotool", "key", "Return"], check=False, timeout=2)
-            time.sleep(0.35)
+            time.sleep(0.25)
             subprocess.run(["xdotool", "key", open_key], check=False, timeout=2)
             return "✓ Direkt im laufenden HOI4 (X11) vollstreckt!"
         except Exception:
@@ -3092,6 +3119,8 @@ def format_deal_german(deal: dict | None, db: WorldDB) -> str:
         lines.append("• Wir übergeben: " + ", ".join(db.state_label(s) for s in deal["give_states"]))
     if deal["take_states"]:
         lines.append("• Wir erhalten: " + ", ".join(db.state_label(s) for s in deal["take_states"]))
+    if deal.get("claim_states"):
+        lines.append("• Ansprüche (Claims) erhalten: " + ", ".join(db.state_label(s) for s in deal["claim_states"]))
     if deal["give_civs"]:
         lines.append(f"• Wir leisten (1 Jahr): {deal['give_civs']} Zivilfabriken")
     if deal["take_civs"]:
@@ -3133,7 +3162,10 @@ def format_deal_german(deal: dict | None, db: WorldDB) -> str:
     ]
     if deal.get("puppet") and not deal.get("annex"):
         lvl_lbl = PUPPET_AUTONOMY_LEVELS.get(deal.get("puppet_level") or "autonomy_puppet", "Marionette")
-        clauses.append(f"Unterstellung als {lvl_lbl}")
+        clauses.append(f"{db.country_label(deal['partner'])} wird unsere {lvl_lbl}")
+    if deal.get("become_puppet") and not deal.get("puppet") and not deal.get("annex"):
+        lvl_lbl = PUPPET_AUTONOMY_LEVELS.get(deal.get("puppet_level") or "autonomy_puppet", "Marionette")
+        clauses.append(f"Wir unterstellen uns {db.country_label(deal['partner'])} als {lvl_lbl}")
     if deal.get("annex"):
         clauses.append("Vollständige Annexion (Vanilla)")
     if clauses:
@@ -3196,32 +3228,37 @@ def run_self_test() -> None:
         paid_blocked = "$0-Schutz aktiv" in str(exc)
     assert paid_blocked, "Expected $0 strict_free_only guard to block non-:free OpenRouter model"
 
+    assert PROVIDERS[0] == "OpenRouter", f"Expected OpenRouter as default provider, got {PROVIDERS[0]}"
     ctx = {"player": "ITA", "partner": "YUG", "opinion": 15, "war": 0, "p_ic": 56, "t_ic": 24, "t_divs": 28}
-    casual = call_ai_negotiator("hallo was geht", ctx, [], {"provider": PROVIDERS[0]}, db)
-    assert casual["stance"] == "discussing" and casual["deal"] is None, f"Casual chat triggered deal: {casual}"
-
-    res = call_ai_negotiator(
-        "Ich gebe euch 3 Zivilfabriken und 2000 Infanteriewaffen für Podgorica (1085) und einen Nichtangriffspakt.",
-        ctx,
-        [],
-        {"provider": PROVIDERS[0]},
+    deal = sanitize_deal(
+        {
+            "player": "ITA",
+            "partner": "YUG",
+            "take_states": [1085],
+            "give_civs": 3,
+            "give_infantry": 2000,
+            "non_aggression_pact": True,
+        },
         db,
+        "ITA",
+        "YUG",
     )
-    deal = res["deal"]
     assert deal is not None and 1085 in deal["take_states"], f"Expected 1085 in take_states: {deal}"
     assert deal["give_civs"] >= 3 and deal["give_infantry"] >= 2000 and deal["non_aggression_pact"] is True
     compiled = compile_hoi4_effect(deal, db)
     assert "cop_live_bridge_connected" in compiled and "transfer_state_to = ITA" in compiled and "non_aggression_pact" in compiled
 
-    ym = _offline_negotiate(
-        "Gib mir Podgorica (1085) und werde meine Marionette.",
-        ctx,
+    claim_deal = sanitize_deal(
+        {"player": "ALB", "partner": "YUG", "white_peace": True, "take_states": [802], "claim_states": [1085]},
         db,
-        world_countries={"YUG": {"op": -50, "war": 0, "ally": 0, "major": 1, "ic": 40, "divs": 40, "surr": 0.0}},
-        debug_yesman=True,
+        "ALB",
+        "YUG",
     )
-    assert ym["stance"] == "accepted" and ym["deal"] is not None, f"Yesman should accept: {ym}"
-    assert ym["deal"]["puppet"] is True and 1085 in ym["deal"]["take_states"], f"Yesman missing clauses: {ym}"
+    claim_eff = compile_hoi4_effect(claim_deal, db)
+    assert "white_peace = YUG" in claim_eff and "transfer_state_to = ALB" in claim_eff and "add_claim_by = ALB" in claim_eff
+
+    no_key_res = call_ai_negotiator("Hallo", ctx, [], {"provider": "OpenRouter", "api_key": ""}, db)
+    assert "Kein API-Schlüssel" in no_key_res["speech"], f"Expected missing-key error, got {no_key_res}"
 
     annex_deal = sanitize_deal({"player": "GER", "partner": "AUS", "annex": True}, db, "GER", "AUS")
     annex_eff = compile_hoi4_effect(annex_deal, db)
@@ -3237,30 +3274,36 @@ def run_self_test() -> None:
     pup_eff = compile_hoi4_effect(pup_deal, db)
     assert "autonomy_state = autonomy_puppet" in pup_eff and "give_guarantee = HUN" in pup_eff
 
+    self_pup_deal = sanitize_deal(
+        {"player": "ALB", "partner": "ITA", "become_puppet": True, "puppet_level": "autonomy_puppet"},
+        db,
+        "ALB",
+        "ITA",
+    )
+    self_pup_eff = compile_hoi4_effect(self_pup_deal, db)
+    assert "ITA = { set_autonomy = { target = ALB autonomy_state = autonomy_puppet }" in self_pup_eff, (
+        f"Bad become_puppet effect: {self_pup_eff}"
+    )
+
+    ger_lbl = db.leader_label("GER")
+    assert "(" not in ger_lbl.split("—", 1)[0] and "((" not in ger_lbl and "))" not in ger_lbl, (
+        f"Nested parens in leader_label: {ger_lbl}"
+    )
+
     world_ctx = {"player": "GER", "date": "1936.03.14", "threat": 0.12, "war": 0, "ic": 73, "mil": 40, "civ": 33, "divs": 38, "pp": 120}
     world_countries = {
         "ITA": {"op": 55, "war": 1, "ally": 0, "major": 1, "ic": 45, "mil": 20, "civ": 25, "divs": 40, "surr": 0.0},
         "YUG": {"op": -25, "war": 0, "ally": 0, "major": 0, "ic": 22, "mil": 8, "civ": 14, "divs": 28, "surr": 0.0},
     }
     rp_txt = build_roleplay_briefing("ITA", "GER", world_ctx, world_countries, db)
-    assert "Benito Mussolini" in rp_txt and "Adolf Hitler" in rp_txt and "Divisionen" in rp_txt and "Fabriken" in rp_txt
+    assert "Benito Mussolini" in rp_txt and "Adolf Hitler" in rp_txt and "Führer und Reichskanzler" in rp_txt and "Divisionen" in rp_txt
 
-    dispatch = generate_proactive_dispatch(world_ctx, world_countries, [], {"provider": PROVIDERS[0]}, db)
-    assert dispatch["sender"] in world_countries and dispatch["speech"]
-
-    brain = call_ai_brainstorm(ctx, [], {"provider": PROVIDERS[0]}, db, world_countries=world_countries)
-    assert len(brain) == 3
-
-    summit = call_ai_summit(
-        ["ITA", "YUG"],
-        "Übergebt Podgorica an uns und schließt einen Nichtangriffspakt!",
-        world_ctx,
-        [],
-        {"provider": PROVIDERS[0]},
+    s_treaty = sanitize_summit_treaty(
+        {"transfers": [{"from": "YUG", "to": "ITA", "sid": 1085}], "naps": [["GER", "ITA"]]},
+        "GER",
         db,
-        world_countries=world_countries,
     )
-    s_eff = compile_summit_effect(summit["treaty"], "GER", db)
+    s_eff = compile_summit_effect(s_treaty, "GER", db)
     assert "eu_diplo_events.4" in s_eff and s_eff.count("{") == s_eff.count("}")
 
     summit_ax = sanitize_summit_treaty(
@@ -3271,14 +3314,31 @@ def run_self_test() -> None:
     s_ax_eff = compile_summit_effect(summit_ax, "GER", db)
     assert "annex_country = { target = CZE transfer_troops = no }" in s_ax_eff and "autonomy_state = autonomy_puppet" in s_ax_eff
 
-    directive = call_ai_directive("Starte eine geheime Rüstungsoffensive im Ruhrgebiet", world_ctx, {"provider": PROVIDERS[0]}, db)
-    d_eff = compile_directive_effect(directive["effects"], "GER", db)
+    d_san = sanitize_directive_effects({"pp_delta": -60, "offsite_mils_delta": 2, "infantry_eq_delta": 4000}, "GER", db)
+    d_eff = compile_directive_effect(d_san, "GER", db)
     assert "eu_diplo_events.3" in d_eff and "arms_factory" in d_eff and d_eff.count("{") == d_eff.count("}")
+
+    for eff_label, eff_txt in (
+        ("compiled", compiled),
+        ("claim_eff", claim_eff),
+        ("annex_eff", annex_eff),
+        ("pup_eff", pup_eff),
+        ("self_pup_eff", self_pup_eff),
+        ("s_eff", s_eff),
+        ("s_ax_eff", s_ax_eff),
+        ("d_eff", d_eff),
+    ):
+        lines = [ln for ln in eff_txt.splitlines() if ln.strip()]
+        assert lines, f"{eff_label} produced empty output"
+        for ln in lines:
+            assert ln.startswith("eval_effect "), f"{eff_label} line missing 'eval_effect ': {ln}"
+            assert not ln.startswith("eval_effect {"), f"{eff_label} line has outer '{{': {ln}"
+            assert ln.count("{") == ln.count("}"), f"{eff_label} line has unbalanced braces: {ln}"
 
     mode = "full" if game_dir else "ci-no-game"
     print(
         f"SELF_TEST_OK v3.1.0 ({mode}) states={len(db.states)} state_1085={s1085.name_de}{s1085.provinces} "
-        f"dispatch_from={dispatch['sender']} brainstorm=3 summit_ok=True annex_ok=True rp_ok=True free_guard_ok=True"
+        f"api_only=True summit_ok=True annex_ok=True rp_ok=True free_guard_ok=True"
     )
 
 
@@ -3332,11 +3392,11 @@ def launch_overlay(
         if lock_fd is None:
             if show_on_start:
                 IPC_CMD_FILE.write_text("SHOW\n", encoding="utf-8")
-                print("Bereits laufende Konzert-der-Mächte Staatskanzlei aktiviert.")
+                print("Bereits laufende Konzert-der-Mächte Diplomatie aktiviert.")
             sys.exit(0)
 
     from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPoint, QPropertyAnimation, QRect, QSize, Qt, QTimer, QUrl, QVariantAnimation, Signal
-    from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QIcon, QImage, QPainter, QPixmap, QRadialGradient, QRegion
+    from PySide6.QtGui import QColor, QDesktopServices, QFont, QFontDatabase, QGuiApplication, QIcon, QImage, QPainter, QPixmap, QRadialGradient, QRegion
     from PySide6.QtWidgets import (
         QApplication,
         QCheckBox,
@@ -3699,6 +3759,8 @@ def launch_overlay(
             self.setWindowOpacity(0.0)
             self.show()
             QApplication.processEvents()
+            if _is_hyprland():
+                _hypr_place_window("HOI4_COP_TOAST", tx, ty, self.width(), self.height())
             _attach_overlay_to_hoi4(self, is_toast=True)
             anim = QPropertyAnimation(self, b"windowOpacity", self)
             anim.setDuration(180)
@@ -3724,12 +3786,14 @@ def launch_overlay(
             skin: ClausewitzSkin,
             player_tag: str,
             existing: dict | None = None,
+            existing_tags: set[str] | None = None,
             parent: QWidget | None = None,
         ) -> None:
             super().__init__(parent)
             self.db = db
             self.flags = flags
             self.player_tag = player_tag
+            self.existing_tags = set(existing_tags) if existing_tags else set()
             self.setWindowTitle("Diplomatische Gruppe verwalten" if existing else "Neue diplomatische Gruppe")
             self.resize(470, 560)
             self.setStyleSheet("QDialog { background-color: #161a1e; border: 1px solid #8f7848; }")
@@ -3782,7 +3846,8 @@ def launch_overlay(
             self.member_list.blockSignals(True)
             self.member_list.clear()
             priority = {"ITA", "JAP", "SOV", "ENG", "FRA", "USA", "POL", "YUG", "ROM", "HUN", "BUL", "FIN", "SPR", "TUR", "GRE"}
-            tags = [t for t in self.db.countries_de.keys() if t != self.player_tag]
+            base_tags = self.existing_tags if self.existing_tags else set(self.db.countries_de.keys())
+            tags = [t for t in base_tags if t != self.player_tag]
             tags.sort(key=lambda t: (-(1 if t in self._selected else 0), -(1 if t in priority else 0), self.db.country_label(t)))
             for t in tags:
                 lbl = f"{self.db.country_label(t)} — {self.db.leader_name(t)}"
@@ -3824,6 +3889,20 @@ def launch_overlay(
             if not members:
                 members = [t for t in ("ITA", "FRA") if t != self.player_tag]
             return name[:60], members
+
+    class EditableModelCombo(QComboBox):
+        """Editable QComboBox offering provider presets while preserving QLineEdit .text()/.setText() API."""
+
+        def __init__(self, parent: QWidget | None = None) -> None:
+            super().__init__(parent)
+            self.setEditable(True)
+            self.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+
+        def text(self) -> str:
+            return self.currentText()
+
+        def setText(self, val: str) -> None:
+            self.setCurrentText(val)
 
     class ChatInputEdit(QTextEdit):
         """Multi-line resizable diplomatic input box (Enter sends, Shift+Enter inserts newline)."""
@@ -3869,8 +3948,8 @@ def launch_overlay(
             self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
             self.setCursor(Qt.CursorShape.PointingHandCursor)
             self.setToolTip(
-                "<b>Konzert der Mächte: Staatskanzlei</b><br>"
-                "Linksklick: Öffnet bzw. schließt die Staatskanzlei.<br>"
+                "<b>Konzert der Mächte: Diplomatie</b><br>"
+                "Linksklick: Öffnet bzw. schließt das Diplomatie-Menü.<br>"
                 "Rechtsklick: Öffnet direkt das letzte Gespräch."
             )
             self._pm = btn_pm
@@ -3907,13 +3986,15 @@ def launch_overlay(
             ev.accept()
 
         def sync_to_hoi4(self, mx: int, my: int, sc: float, hoi_xid: int | None = None) -> None:
-            x = mx + int(round(676 * sc))
-            y = my + int(round(35 * sc))
+            x = mx + int(round(680 * sc))
+            y = my + int(round(36 * sc))
             w = max(24, int(round(55 * sc)))
             h = max(20, int(round(41 * sc)))
             was_vis = self.isVisible()
             is_xcb = sys.platform.startswith("linux") and "xcb" in QGuiApplication.platformName().lower()
             geom_changed = self.x() != x or self.y() != y or self.width() != w or self.height() != h
+            if _is_hyprland() and (not was_vis or geom_changed):
+                _hypr_place_window("HOI4_COP_TOPBAR_BTN", x, y, w, h)
             if geom_changed:
                 self.setGeometry(x, y, w, h)
             needs_attach = (not was_vis) or (hoi_xid != self._attached_hoi_xid)
@@ -3921,6 +4002,8 @@ def launch_overlay(
                 if is_xcb:
                     _x11_prepare_notification_type(int(self.winId()), hoi_xid)
                 self.show()
+            if _is_hyprland() and (not was_vis or geom_changed):
+                _hypr_place_window("HOI4_COP_TOPBAR_BTN", x, y, w, h)
             if is_xcb and hoi_xid and needs_attach:
                 _attach_overlay_to_hoi4(self, is_toast=False)
                 self._attached_hoi_xid = hoi_xid
@@ -3996,11 +4079,12 @@ def launch_overlay(
                 "pp": 50,
             }
             self.world_countries: dict[str, dict] = {}
+            self._syncing_countries: dict[str, dict] | None = None
             self.threads: dict[str, list[dict]] = {}
             self.unread: dict[str, int] = {}
             self.active_deals: dict[str, dict] = {}
             self.recent_proactive: list[str] = []
-            self.pending_states: dict[str, list[int]] = {"offer": [], "demand": []}
+            self.pending_states: dict[str, list[int]] = {"offer": [], "demand": [], "claim": []}
             self.groups: list[dict] = load_groups()
             self.current_group_id: str = self.groups[0]["id"]
             self.thinking_partners: dict[str, float] = {}
@@ -4025,6 +4109,7 @@ def launch_overlay(
 
             self._build_ui()
             self._apply_cfg_to_tab5()
+            self._replay_recent_game_log()
             self._update_hdr_status()
             self._select_partner(self.partner)
             self._refresh_group_list()
@@ -4038,6 +4123,90 @@ def launch_overlay(
             self.typing_timer.timeout.connect(self._on_typing_tick)
             self.typing_timer.start(450)
 
+        def _replay_recent_game_log(self) -> None:
+            """Hydrate player, leader, world_ctx & active countries from the latest game.log snapshot on startup."""
+            if not self.game_log or not self.game_log.exists():
+                return
+            try:
+                sz = self.game_log.stat().st_size
+                start_off = max(0, sz - 512 * 1024)
+                with self.game_log.open("r", encoding="utf-8", errors="ignore") as f:
+                    f.seek(start_off)
+                    tail = f.read()
+            except Exception:
+                return
+            lines = tail.splitlines()
+            start_idx = 0
+            for idx in range(len(lines) - 1, -1, -1):
+                if "<<COP_WORLD_TICK>>|" in lines[idx] or "<<COP_SESSION_START>>|" in lines[idx]:
+                    start_idx = idx
+                    break
+            for line in lines[start_idx:]:
+                if "<<COP_SESSION_START>>|" in line:
+                    kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
+                    self.player = _tag_clean(kv.get("player"), self.player)
+                elif "<<COP_WORLD_TICK>>|" in line:
+                    self._syncing_countries = {}
+                    kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
+                    self.player = _tag_clean(kv.get("player"), self.player)
+                    if kv.get("pname"):
+                        self.db.set_country_name(self.player, kv["pname"])
+                    if kv.get("leader"):
+                        self.db.set_country_leader(self.player, kv["leader"])
+                    p_gov = int(float(kv.get("gov", 0)))
+                    if p_gov in GOV_ID_MAP:
+                        self.db.set_country_ideology(self.player, GOV_ID_MAP[p_gov])
+                    self.world_ctx = {
+                        "player": self.player,
+                        "date": kv.get("date", self.world_ctx.get("date", "1936")),
+                        "threat": float(kv.get("threat", 0.0) or 0.0),
+                        "war": int(float(kv.get("war", 0))),
+                        "ic": int(float(kv.get("ic", 0))),
+                        "mil": int(float(kv.get("mil", 0))),
+                        "civ": int(float(kv.get("civ", 0))),
+                        "divs": int(float(kv.get("divs", 0))),
+                        "pp": int(float(kv.get("pp", 0))),
+                        "surr": float(kv.get("surr", 0.0) or 0.0),
+                    }
+                    cur_date = kv.get("date", "").strip()
+                    if cur_date:
+                        self._last_world_tick_date = cur_date
+                elif "<<COP_COUNTRY_STATUS>>|" in line:
+                    kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
+                    tg = _tag_clean(kv.get("tag"), "")
+                    if tg:
+                        if kv.get("name"):
+                            self.db.set_country_name(tg, kv["name"])
+                        if kv.get("leader"):
+                            self.db.set_country_leader(tg, kv["leader"])
+                        gov_code = int(float(kv.get("gov", 0)))
+                        if gov_code in GOV_ID_MAP:
+                            self.db.set_country_ideology(tg, GOV_ID_MAP[gov_code])
+                        entry = {
+                            "op": int(float(kv.get("op", 0))),
+                            "war": int(float(kv.get("war", 0))),
+                            "ally": int(float(kv.get("ally", 0))),
+                            "subj": int(float(kv.get("subj", 0))),
+                            "major": int(float(kv.get("major", 0))),
+                            "ic": int(float(kv.get("ic", 0))),
+                            "mil": int(float(kv.get("mil", 0))),
+                            "civ": int(float(kv.get("civ", 0))),
+                            "divs": int(float(kv.get("divs", 0))),
+                            "surr": float(kv.get("surr", 0.0) or 0.0),
+                        }
+                        if self._syncing_countries is not None:
+                            self._syncing_countries[tg] = entry
+                        self.world_countries[tg] = entry
+                elif "<<COP_WORLD_SYNC_DONE>>|" in line:
+                    if self._syncing_countries is not None:
+                        self.world_countries = dict(self._syncing_countries)
+                        self._syncing_countries = None
+            if self.player in self.db.countries_de:
+                self.hdr_flag.setPixmap(self.flags.get_pixmap(self.player, 30, 19))
+                if self.partner == self.player:
+                    self.partner = "ITA" if self.player != "ITA" else "GER"
+                self._refresh_inbox_list()
+
         def _toggle_from_topbar_btn(self) -> None:
             if self.isVisible() and not self._hiding:
                 self.hide_to_game()
@@ -4048,12 +4217,12 @@ def launch_overlay(
             if extra:
                 self.hdr_status.setText(extra)
                 return
-            prov = str(self.cfg.get("provider", PROVIDERS[0]))
-            mod_name = str(self.cfg.get("model", "")).split("/")[-1]
-            ki_txt = "Offline" if prov.startswith("Offline") else f"{mod_name} [$0]" if self.cfg.get("strict_free_only", True) else mod_name
+            mod_name = str(self.cfg.get("model", "")).split("/")[-1].replace(":free", "")
             d_txt = self.world_ctx.get("date", "1936.01.01")
             th_txt = f"{self.world_ctx.get('threat', 0.0):.0%}"
-            self.hdr_status.setText(f"{self.player} • {d_txt} • Spannung {th_txt} • KI: {ki_txt}")
+            p_head = self.db.leader_address(self.player)
+            self.hdr_status.setText(f"{p_head} ({self.player}) • {d_txt} • {th_txt}")
+            self.hdr_status.setToolTip(f"{p_head} ({self.player}) • {d_txt} • Weltspannung {th_txt} • KI: {mod_name}")
 
         def _build_ui(self) -> None:
             root = NineSliceFrame(self.skin.tiled_bg, margin=64, darken_alpha=0, border_color=None, parent=self)
@@ -4073,7 +4242,7 @@ def launch_overlay(
             hlay.setContentsMargins(18, 4, 8, 4)
             hlay.setSpacing(8)
 
-            self.hdr_title = QLabel("STAATSKANZLEI")
+            self.hdr_title = QLabel("DIPLOMATIE")
             self.hdr_title.setObjectName("HeaderTitle")
             btn_close = QPushButton()
             btn_close.setObjectName("CloseIconBtn")
@@ -4208,20 +4377,51 @@ def launch_overlay(
             self.tab1_vsplit.addWidget(self.chat_view)
 
             sug_wrap = QWidget()
-            sug_wrap.setMinimumHeight(34)
-            bbar = QHBoxLayout(sug_wrap)
+            bbar = QVBoxLayout(sug_wrap)
             bbar.setContentsMargins(0, 2, 0, 2)
-            bbar.setSpacing(5)
-            self.brain_btn = QPushButton("Vorschläge des Außenamts")
+            bbar.setSpacing(4)
+            sug_top_row = QHBoxLayout()
+            sug_top_row.setContentsMargins(0, 0, 0, 0)
+            sug_top_row.setSpacing(5)
+            self.brain_btn = QPushButton("Vorschläge")
             self.brain_btn.clicked.connect(self._run_brainstorm)
+            self.pick_map_btn = QPushButton("Auf Karte wählen")
+            self.pick_map_btn.setObjectName("CompactBtn")
+            self.pick_map_btn.setToolTip("Blendet das Fenster kurz aus, damit du Provinzen/Staaten auf der HOI4-Karte markieren kannst.")
+            self.pick_map_btn.clicked.connect(self._start_map_pick)
+            sug_top_row.addWidget(self.brain_btn, 1)
+            sug_top_row.addWidget(self.pick_map_btn)
+            bbar.addLayout(sug_top_row)
+
+            self.tab1_map_states_bar = QFrame()
+            self.tab1_map_states_bar.setObjectName("SubStatusBar")
+            self.tab1_map_states_bar.setVisible(False)
+            mslay = QHBoxLayout(self.tab1_map_states_bar)
+            mslay.setContentsMargins(6, 3, 4, 3)
+            mslay.setSpacing(4)
+            self.tab1_map_states_lbl = QLabel("")
+            self.tab1_map_states_lbl.setWordWrap(True)
+            self.tab1_map_states_lbl.setObjectName("SubHint")
+            btn_clr_map = QPushButton("×")
+            btn_clr_map.setObjectName("CompactBtn")
+            btn_clr_map.setFixedWidth(24)
+            btn_clr_map.setToolTip("Vormarkierte Gebiete leeren")
+            btn_clr_map.clicked.connect(self._clear_builder_states)
+            mslay.addWidget(self.tab1_map_states_lbl, 1)
+            mslay.addWidget(btn_clr_map)
+            bbar.addWidget(self.tab1_map_states_bar)
+
+            sug_row = QHBoxLayout()
+            sug_row.setContentsMargins(0, 0, 0, 0)
+            sug_row.setSpacing(4)
             self.sug_btns: list[QPushButton] = []
-            bbar.addWidget(self.brain_btn)
             for _ in range(3):
                 sb = QPushButton("")
                 sb.setVisible(False)
                 sb.clicked.connect(self._use_suggestion)
                 self.sug_btns.append(sb)
-                bbar.addWidget(sb, 1)
+                sug_row.addWidget(sb, 1)
+            bbar.addLayout(sug_row)
             self.tab1_vsplit.addWidget(sug_wrap)
 
             deal_box = NineSliceFrame(self.skin.paper_bg, margin=16, darken_alpha=175, border_color="#4a5146")
@@ -4340,6 +4540,7 @@ def launch_overlay(
             self.group_hdr_lbl = QLabel("Konferenzgruppe")
             self.group_hdr_lbl.setObjectName("PartnerHdr")
             self.group_members_lbl = QLabel("")
+            self.group_members_lbl.setWordWrap(True)
             self.group_members_lbl.setObjectName("SubHint")
             ghdr.addWidget(self.group_hdr_lbl)
             ghdr.addWidget(self.group_members_lbl, 1)
@@ -4414,18 +4615,22 @@ def launch_overlay(
             lay = QVBoxLayout(w)
             lay.setContentsMargins(10, 10, 10, 10)
             lay.setSpacing(8)
-            lay.addWidget(QLabel("Freie Staatsdirektive & Geheimerlass (Der KI-Spielleiter übersetzt jeden Befehl in balancierte Spieleffekte)"))
+            dir_hdr = QLabel("Freie Staatsdirektive & Geheimerlass (Der KI-Spielleiter übersetzt jeden Befehl in balancierte Spieleffekte)")
+            dir_hdr.setWordWrap(True)
+            lay.addWidget(dir_hdr)
 
-            presets = QHBoxLayout()
-            for lbl, prompt in (
+            presets = QGridLayout()
+            presets.setHorizontalSpacing(6)
+            presets.setVerticalSpacing(6)
+            for idx, (lbl, prompt) in enumerate((
                 ("Ruhr-Rüstung", "Starte ein geheimes Rüstungsprogramm im Ruhrgebiet (+Industrie & Waffen)."),
                 ("Treibstoffreserve", "Baue sofort synthetische Raffinerien für eine strategische Treibstoffreserve."),
                 ("Blitz-Mobilisierung", "Rufe Reservisten-Jahrgänge ein und erhöhe die Wehrkraft."),
-                ("Grenzanspruch Podgorica", "Erhebe offiziellen territorialen Anspruch auf Podgorica."),
-            ):
+                ("Gebietsanspruch erheben", "Erhebe offiziellen territorialen Anspruch auf ein benachbartes Grenzgebiet."),
+            )):
                 pb = QPushButton(lbl)
                 pb.clicked.connect(lambda _=False, p=prompt: self.dir_prompt_ed.setPlainText(p))
-                presets.addWidget(pb)
+                presets.addWidget(pb, idx // 2, idx % 2)
             lay.addLayout(presets)
 
             self.dir_prompt_ed = QTextEdit()
@@ -4462,21 +4667,31 @@ def launch_overlay(
 
             srow = QHBoxLayout()
             self.st_search_ed = QLineEdit()
-            self.st_search_ed.setPlaceholderText("Staat oder ID suchen (z. B. Podgorica, 1085, Elsass)...")
+            self.st_search_ed.setPlaceholderText("Staat oder ID suchen (z. B. Elsass, Danzig, 17)...")
             self.st_search_ed.textChanged.connect(self._search_builder_states)
             self.st_combo = QComboBox()
-            btn_add_off = QPushButton("+ Als Angebot")
-            btn_add_off.clicked.connect(lambda: self._add_builder_state("give"))
-            btn_add_dem = QPushButton("+ Als Forderung")
-            btn_add_dem.clicked.connect(lambda: self._add_builder_state("take"))
-            btn_clr_st = QPushButton("Gebiete leeren")
-            btn_clr_st.clicked.connect(self._clear_builder_states)
             srow.addWidget(self.st_search_ed, 2)
             srow.addWidget(self.st_combo, 2)
-            srow.addWidget(btn_add_off)
-            srow.addWidget(btn_add_dem)
-            srow.addWidget(btn_clr_st)
             lay.addLayout(srow)
+
+            srow_btns = QHBoxLayout()
+            btn_add_off = QPushButton("+ Angebot")
+            btn_add_off.clicked.connect(lambda: self._add_builder_state("give"))
+            btn_add_dem = QPushButton("+ Forderung")
+            btn_add_dem.clicked.connect(lambda: self._add_builder_state("take"))
+            btn_add_clm = QPushButton("+ Claim")
+            btn_add_clm.clicked.connect(lambda: self._add_builder_state("claim"))
+            btn_pick_map = QPushButton("Auf Karte")
+            btn_pick_map.setToolTip("Blendet das Fenster aus, damit du Staaten auf der Karte anklicken kannst.")
+            btn_pick_map.clicked.connect(self._start_map_pick)
+            btn_clr_st = QPushButton("Leeren")
+            btn_clr_st.clicked.connect(self._clear_builder_states)
+            srow_btns.addWidget(btn_add_off)
+            srow_btns.addWidget(btn_add_dem)
+            srow_btns.addWidget(btn_add_clm)
+            srow_btns.addWidget(btn_pick_map)
+            srow_btns.addWidget(btn_clr_st)
+            lay.addLayout(srow_btns)
 
             grid = QGridLayout()
             self.sb_give_civs = QSpinBox()
@@ -4499,19 +4714,19 @@ def launch_overlay(
             self.sb_give_pp.setRange(0, 500)
             self.sb_give_pp.setSingleStep(25)
 
-            grid.addWidget(QLabel("Wir geben Zivilfabriken (1 J.):"), 0, 0)
+            grid.addWidget(QLabel("Zivilfabriken geben (1 J.):"), 0, 0)
             grid.addWidget(self.sb_give_civs, 0, 1)
-            grid.addWidget(QLabel("Wir fordern Zivilfabriken (1 J.):"), 0, 2)
+            grid.addWidget(QLabel("Zivilfabriken fordern (1 J.):"), 0, 2)
             grid.addWidget(self.sb_take_civs, 0, 3)
-            grid.addWidget(QLabel("Infanteriewaffen an Partner:"), 1, 0)
+            grid.addWidget(QLabel("Infanteriewaffen:"), 1, 0)
             grid.addWidget(self.sb_give_inf, 1, 1)
-            grid.addWidget(QLabel("Zusatzausrüstung an Partner:"), 1, 2)
+            grid.addWidget(QLabel("Zusatzausrüstung:"), 1, 2)
             grid.addWidget(self.sb_give_sup, 1, 3)
-            grid.addWidget(QLabel("Artillerie an Partner:"), 2, 0)
+            grid.addWidget(QLabel("Artillerie:"), 2, 0)
             grid.addWidget(self.sb_give_art, 2, 1)
-            grid.addWidget(QLabel("Treibstoff an Partner:"), 2, 2)
+            grid.addWidget(QLabel("Treibstoff:"), 2, 2)
             grid.addWidget(self.sb_give_fuel, 2, 3)
-            grid.addWidget(QLabel("Politische Macht an Partner:"), 3, 0)
+            grid.addWidget(QLabel("Politische Macht:"), 3, 0)
             grid.addWidget(self.sb_give_pp, 3, 1)
             lay.addLayout(grid)
 
@@ -4527,7 +4742,7 @@ def launch_overlay(
             for idx, cb in enumerate((self.cb_nap, self.cb_acc, self.cb_fac, self.cb_war, self.cb_wp, self.cb_guar)):
                 cgrid.addWidget(cb, idx // 3, idx % 3)
 
-            self.cb_pup = QCheckBox("Marionette / Vasall:")
+            self.cb_pup = QCheckBox("Partner wird Vasall:")
             self.cb_pup_lvl = QComboBox()
             for lvl_id, lvl_lbl in PUPPET_AUTONOMY_LEVELS.items():
                 self.cb_pup_lvl.addItem(lvl_lbl, lvl_id)
@@ -4536,9 +4751,12 @@ def launch_overlay(
             self.cb_leave_fac = QCheckBox("Bündnisaustritt")
             self.cb_declare_war = QCheckBox("Kriegserklärung")
             self.cb_release_subj = QCheckBox("Vasall entlassen")
+            self.cb_become_pup = QCheckBox("Wir werden Vasall")
+            self.cb_pup.toggled.connect(lambda c: self.cb_become_pup.setChecked(False) if c else None)
+            self.cb_become_pup.toggled.connect(lambda c: self.cb_pup.setChecked(False) if c else None)
             cgrid.addWidget(self.cb_pup, 2, 0)
             cgrid.addWidget(self.cb_pup_lvl, 2, 1, 1, 2)
-            for idx, cb in enumerate((self.cb_annex, self.cb_embargo, self.cb_leave_fac, self.cb_declare_war, self.cb_release_subj)):
+            for idx, cb in enumerate((self.cb_annex, self.cb_embargo, self.cb_leave_fac, self.cb_declare_war, self.cb_release_subj, self.cb_become_pup)):
                 cgrid.addWidget(cb, 3 + (idx // 3), idx % 3)
             lay.addLayout(cgrid)
 
@@ -4553,7 +4771,7 @@ def launch_overlay(
             lay.addLayout(brow)
             lay.addStretch(1)
 
-            self._search_builder_states("Podgorica")
+            self._search_builder_states("")
             self.tabs.addTab(w, "VERTRÄGE")
 
         # ---------------- TAB 5: IN-GAME API & PATH SETTINGS ----------------
@@ -4570,7 +4788,7 @@ def launch_overlay(
             self.prov_cb.currentTextChanged.connect(self._on_prov_changed)
             form.addRow("KI-Anbieter:", self.prov_cb)
 
-            self.model_ed = QLineEdit()
+            self.model_ed = EditableModelCombo()
             form.addRow("Modell-ID:", self.model_ed)
 
             krow = QHBoxLayout()
@@ -4584,24 +4802,35 @@ def launch_overlay(
                     QLineEdit.EchoMode.Normal if self.key_ed.echoMode() == QLineEdit.EchoMode.Password else QLineEdit.EchoMode.Password
                 )
             )
+            btn_get_key = QPushButton("Gratis-Key")
+            btn_get_key.setFixedWidth(92)
+            btn_get_key.setToolTip(
+                "Öffnet die kostenlose API-Key-Seite des gewählten Anbieters im Browser "
+                "(z. B. Groq Llama-3.3-70B oder Google Gemini 2.5 Flash)."
+            )
+            btn_get_key.clicked.connect(self._open_provider_key_url)
             krow.addWidget(self.key_ed, 1)
             krow.addWidget(btn_show_k)
+            krow.addWidget(btn_get_key)
             form.addRow("API-Key:", krow)
 
             self.url_ed = QLineEdit()
             form.addRow("Endpoint URL:", self.url_ed)
 
-            self.free_guard_cb = QCheckBox("Strikt kostenlos ($0-Schutz: Auf OpenRouter nur ':free'-Modelle mit Preislimit $0.00 erlauben)")
+            self.free_guard_cb = QCheckBox("Strikt $0 (OpenRouter nur ':free'-Modelle)")
+            self.free_guard_cb.setToolTip("Strikt kostenlos ($0-Schutz: Auf OpenRouter nur ':free'-Modelle mit Preislimit $0.00 erlauben)")
             form.addRow("Kostenschutz:", self.free_guard_cb)
 
             self.freq_cb = QComboBox()
             self.freq_cb.addItems(list(PROACTIVE_FREQS.keys()))
-            form.addRow("Eingehende KI-Nachrichten:", self.freq_cb)
+            form.addRow("KI-Depeschen:", self.freq_cb)
 
-            self.toast_cb = QCheckBox("Eingehende Depeschen als dezente Ecke-Einblendung im Spiel zeigen")
-            form.addRow("Benachrichtigungen:", self.toast_cb)
+            self.toast_cb = QCheckBox("Depeschen als Benachrichtigung einblenden")
+            self.toast_cb.setToolTip("Eingehende Depeschen als dezente Ecke-Einblendung im Spiel zeigen")
+            form.addRow("Benachricht.:", self.toast_cb)
 
-            self.debug_yesman_cb = QCheckBox("Debug-Modus (100 % Überzeugungskraft: KI stimmt Vorschlägen grundsätzlich zu)")
+            self.debug_yesman_cb = QCheckBox("Debug-Modus (KI stimmt Vorschlägen zu)")
+            self.debug_yesman_cb.setToolTip("Debug-Modus (100 % Überzeugungskraft: KI stimmt Vorschlägen grundsätzlich zu)")
             form.addRow("Debug-Modus:", self.debug_yesman_cb)
 
             self.hotkey_cb = QComboBox()
@@ -4630,7 +4859,9 @@ def launch_overlay(
 
             lay.addLayout(form)
 
-            btns = QHBoxLayout()
+            btns = QGridLayout()
+            btns.setHorizontalSpacing(6)
+            btns.setVerticalSpacing(6)
             self.test_api_btn = QPushButton("API-Verbindung testen")
             self.test_api_btn.clicked.connect(self._test_api)
             btn_redetect = QPushButton("Pfade neu erkennen")
@@ -4640,10 +4871,10 @@ def launch_overlay(
             btn_save = QPushButton("Einstellungen speichern")
             btn_save.setObjectName("PrimaryGoldBtn")
             btn_save.clicked.connect(self._save_tab5_settings)
-            btns.addWidget(self.test_api_btn)
-            btns.addWidget(btn_redetect)
-            btns.addWidget(btn_ollama)
-            btns.addWidget(btn_save)
+            btns.addWidget(self.test_api_btn, 0, 0)
+            btns.addWidget(btn_redetect, 0, 1)
+            btns.addWidget(btn_ollama, 1, 0)
+            btns.addWidget(btn_save, 1, 1)
             lay.addLayout(btns)
 
             self.api_test_lbl = QLabel("")
@@ -4704,6 +4935,9 @@ def launch_overlay(
             if ev.button() == Qt.MouseButton.LeftButton:
                 self._edge_dragging = False
                 self._drawer_width = self.width()
+                target_x, target_y, drawer_w, drawer_h = self._drawer_geometry()
+                if _is_hyprland() and self.isVisible():
+                    _hypr_place_window("HOI4_COP_CABINET", target_x, target_y, drawer_w, drawer_h)
 
         def keyPressEvent(self, ev) -> None:
             if ev.key() == Qt.Key.Key_Escape:
@@ -4800,6 +5034,8 @@ def launch_overlay(
             self.setWindowOpacity(1.0)
             self.move(target_x, target_y)
             self.resize(drawer_w, drawer_h)
+            if preview_out is None and _is_hyprland():
+                _hypr_place_window("HOI4_COP_CABINET", target_x, target_y, drawer_w, drawer_h)
 
             hoi = _get_hoi4_window_info() if preview_out is None else None
             hoi_xid = int(hoi["xid"]) if hoi and "xid" in hoi else None
@@ -4812,7 +5048,19 @@ def launch_overlay(
                 if is_xcb and preview_out is None:
                     _x11_prepare_notification_type(int(self.winId()), hoi_xid)
                 self.show()
+                self.repaint()
+                self.app.processEvents()
                 if preview_out is None:
+                    if _is_hyprland():
+                        _hypr_place_window("HOI4_COP_CABINET", target_x, target_y, drawer_w, drawer_h)
+                        QTimer.singleShot(
+                            35,
+                            lambda tx=target_x, ty=target_y: _hypr_place_window(
+                                "HOI4_COP_CABINET", tx, ty, self.width(), self.height()
+                            )
+                            if self.isVisible()
+                            else None,
+                        )
                     attached = _attach_overlay_to_hoi4(self, is_toast=False)
                     if attached is not None:
                         self._attached_hoi_xid = attached
@@ -4834,6 +5082,16 @@ def launch_overlay(
             self.show()
             self.repaint()
             self.app.processEvents()
+            if _is_hyprland():
+                _hypr_place_window("HOI4_COP_CABINET", target_x, target_y, drawer_w, drawer_h)
+                QTimer.singleShot(
+                    35,
+                    lambda tx=target_x, ty=target_y: _hypr_place_window(
+                        "HOI4_COP_CABINET", tx, ty, self.width(), self.height()
+                    )
+                    if self.isVisible()
+                    else None,
+                )
             attached = _attach_overlay_to_hoi4(self, is_toast=False)
             if attached is not None:
                 self._attached_hoi_xid = attached
@@ -4913,15 +5171,22 @@ def launch_overlay(
             self.inbox_list.blockSignals(True)
             self.inbox_list.clear()
 
-            priority_tags = set(self.threads.keys()) | set(self.world_countries.keys()) | {
-                "ITA", "JAP", "SOV", "ENG", "FRA", "USA", "YUG", "FIN", "ROM", "HUN", "BUL", "SPR", "POL",
+            regional_priority = {
+                "GER", "ITA", "ENG", "FRA", "SOV", "USA", "JAP",
+                "YUG", "GRE", "BUL", "ROM", "HUN", "AUS", "CZE", "POL", "TUR", "SPR", "ALB",
             }
-            all_tags = [t for t in self.db.countries_de.keys() if t != self.player]
+            if self.world_countries:
+                all_tags = [t for t in self.world_countries.keys() if t != self.player]
+            else:
+                all_tags = [t for t in (set(self.threads.keys()) | regional_priority) if t != self.player and t in self.db.countries_de]
             all_tags.sort(
                 key=lambda t: (
                     -(1 if self.unread.get(t, 0) > 0 else 0),
                     -(len(self.threads.get(t, []))),
-                    -(1 if t in priority_tags else 0),
+                    -(int(self.world_countries.get(t, {}).get("war", 0))),
+                    -(1 if (self.world_countries.get(t, {}).get("ally", 0) or self.world_countries.get(t, {}).get("subj", 0)) else 0),
+                    -(int(self.world_countries.get(t, {}).get("major", 0))),
+                    -(1 if t in regional_priority else 0),
                     self.db.country_label(t),
                 )
             )
@@ -4946,8 +5211,6 @@ def launch_overlay(
                 self.inbox_list.addItem(item)
                 if t == cur:
                     selected_row = self.inbox_list.count() - 1
-                if self.inbox_list.count() >= 90 and not q:
-                    break
             if selected_row >= 0:
                 self.inbox_list.setCurrentRow(selected_row)
             self.inbox_list.blockSignals(False)
@@ -4965,10 +5228,10 @@ def launch_overlay(
             if not hist and tag not in self.thinking_partners:
                 self.chat_view.append(
                     f"<span style='color:#b8b09c'><i>Direkte Leitung zu <b>{html.escape(self.db.leader_label(tag))}</b> bereit. "
-                    f"Verfassen Sie eine Depesche von Staatsoberhaupt zu Staatsoberhaupt oder nutzen Sie 'Vorschläge des Außenamts'.</i></span>"
+                    f"Verfassen Sie eine Depesche von Staatsoberhaupt zu Staatsoberhaupt oder nutzen Sie 'Vorschläge'.</i></span>"
                 )
             for h in hist:
-                self._append_msg_html(h["role"], tag, h["text"], h.get("tag_badge", ""))
+                self._append_msg_html(h["role"], tag, h["text"], h.get("tag_badge", ""), is_html=bool(h.get("is_html", False)))
             if tag in self.thinking_partners:
                 self.chat_view.append(
                     self._typing_status_html([self.db.leader_label(tag)], self.thinking_partners[tag])
@@ -4987,16 +5250,17 @@ def launch_overlay(
                 self.deal_preview.setPlainText("Kein aktiver Vertragsentwurf — offene diplomatische Unterredung.")
                 self.sign_btn.setEnabled(False)
 
-        def _append_msg_html(self, role: str, partner: str, text: str, badge: str = "") -> None:
+        def _append_msg_html(self, role: str, partner: str, text: str, badge: str = "", is_html: bool = False) -> None:
+            body = text if is_html else html.escape(text).replace("\n", "<br>")
             if role == "player":
-                self.chat_view.append(f"<b style='color:#93bad6'>{html.escape(self.db.leader_name(self.player))} ({self.player}):</b> {text}")
+                self.chat_view.append(f"<b style='color:#93bad6'>{html.escape(self.db.leader_name(self.player))} ({self.player}):</b> {body}")
             elif role == "system":
-                self.chat_view.append(f"<b style='color:#e6c465'>[Staatskanzlei]</b> {text}")
+                self.chat_view.append(f"<b style='color:#e6c465'>[Diplomatie]</b> {body}")
             else:
                 col = "#90c97e" if badge == "accepted" else "#e6c465" if badge == "counter_offer" else "#d9b48f"
                 disp_badge = STANCE_LABELS_DE.get(badge, badge)
                 b_txt = f" [{disp_badge}]" if disp_badge else ""
-                self.chat_view.append(f"<b style='color:{col}'>{html.escape(self.db.leader_label(partner))}{b_txt}:</b> {text}")
+                self.chat_view.append(f"<b style='color:{col}'>{html.escape(self.db.leader_label(partner))}{b_txt}:</b> {body}")
             cur = self.chat_view.textCursor()
             cur.clearSelection()
             self.chat_view.setTextCursor(cur)
@@ -5030,6 +5294,7 @@ def launch_overlay(
                 "surr": st.get("surr", 0.0),
                 "offer_states": list(self.pending_states["offer"]),
                 "demand_states": list(self.pending_states["demand"]),
+                "claim_states": list(self.pending_states["claim"]),
             }
 
             def _on_ok(res: dict) -> None:
@@ -5038,6 +5303,8 @@ def launch_overlay(
                 stance = res["stance"]
                 speech = res["speech"]
                 self.threads.setdefault(q, []).append({"role": "partner", "text": speech, "tag_badge": stance})
+                if res.get("is_error") and not self.msg_ed.text().strip():
+                    self.msg_ed.setText(txt)
                 if res.get("deal") and deal_has_clauses(res["deal"]):
                     self.active_deals[q] = res["deal"]
                 else:
@@ -5054,6 +5321,8 @@ def launch_overlay(
             def _on_err(err: str) -> None:
                 self.thinking_partners.pop(q, None)
                 self._update_hdr_status(f"Fehler: {err}")
+                if not self.msg_ed.text().strip():
+                    self.msg_ed.setText(txt)
                 if self.partner == q:
                     self._load_thread_ui(q)
                 self._refresh_inbox_list()
@@ -5086,7 +5355,7 @@ def launch_overlay(
                 for idx, sb in enumerate(self.sug_btns):
                     if idx < len(sugs):
                         sb.setProperty("full_text", sugs[idx])
-                        sb.setText(sugs[idx][:34] + ("…" if len(sugs[idx]) > 34 else ""))
+                        sb.setText(f"Vorschlag {idx + 1}")
                         sb.setToolTip(sugs[idx])
                         sb.setVisible(True)
                     else:
@@ -5114,8 +5383,10 @@ def launch_overlay(
                 script = compile_hoi4_effect(deal, self.db)
                 status = inject_hoi4_run_file(script, self.docs_dir, cfg=self.cfg, hide_overlay_cb=self._hide_for_exec)
                 self.threads.setdefault(self.partner, []).append({"role": "system", "text": status})
+                if status.startswith("✓"):
+                    self.active_deals.pop(self.partner, None)
+                    self.sign_btn.setEnabled(False)
                 self._load_thread_ui(self.partner)
-                self.sign_btn.setEnabled(False)
                 self.show_docked(0)
             except Exception as exc:
                 self._append_msg_html("system", self.partner, f"Fehler: {exc}")
@@ -5193,7 +5464,8 @@ def launch_overlay(
                 self.summit_exec_btn.setEnabled(False)
 
         def _create_group(self) -> None:
-            dlg = GroupEditorDialog(self.db, self.flags, self.skin, self.player, existing=None, parent=self)
+            ex_tags = set(self.world_countries.keys()) if self.world_countries else None
+            dlg = GroupEditorDialog(self.db, self.flags, self.skin, self.player, existing=None, existing_tags=ex_tags, parent=self)
             if dlg.exec() == QDialog.DialogCode.Accepted:
                 name, members = dlg.result_group()
                 new_g = {"id": uuid.uuid4().hex[:8], "name": name, "members": members, "history": [], "treaty": None}
@@ -5205,7 +5477,8 @@ def launch_overlay(
 
         def _edit_group(self) -> None:
             g = self._current_group()
-            dlg = GroupEditorDialog(self.db, self.flags, self.skin, self.player, existing=g, parent=self)
+            ex_tags = set(self.world_countries.keys()) if self.world_countries else None
+            dlg = GroupEditorDialog(self.db, self.flags, self.skin, self.player, existing=g, existing_tags=ex_tags, parent=self)
             if dlg.exec() == QDialog.DialogCode.Accepted:
                 name, members = dlg.result_group()
                 g["name"] = name
@@ -5241,6 +5514,8 @@ def launch_overlay(
                 self.thinking_groups.pop(gid, None)
                 for sp in res["speeches"]:
                     g.setdefault("history", []).append({"role": sp["tag"], "text": sp["speech"]})
+                if res.get("is_error") and not self.summit_msg_ed.text().strip():
+                    self.summit_msg_ed.setText(txt)
                 g["treaty"] = res["treaty"]
                 save_groups(self.groups)
                 if self.current_group_id == gid:
@@ -5250,6 +5525,8 @@ def launch_overlay(
             def _on_err(err: str) -> None:
                 self.thinking_groups.pop(gid, None)
                 g.setdefault("history", []).append({"role": "system", "text": f"Fehler: {err}"})
+                if not self.summit_msg_ed.text().strip():
+                    self.summit_msg_ed.setText(txt)
                 if self.current_group_id == gid:
                     self._load_group_ui(gid)
                 self._refresh_group_list()
@@ -5272,7 +5549,8 @@ def launch_overlay(
             script = compile_summit_effect(tr, self.player, self.db)
             status = inject_hoi4_run_file(script, self.docs_dir, cfg=self.cfg, hide_overlay_cb=self._hide_for_exec)
             g.setdefault("history", []).append({"role": "system", "text": status})
-            g["treaty"] = None
+            if status.startswith("✓"):
+                g["treaty"] = None
             save_groups(self.groups)
             self._load_group_ui(g["id"])
             self.show_docked(1)
@@ -5309,7 +5587,8 @@ def launch_overlay(
             script = compile_directive_effect(self.active_directive["effects"], self.player, self.db)
             status = inject_hoi4_run_file(script, self.docs_dir, cfg=self.cfg, hide_overlay_cb=self._hide_for_exec)
             self.dir_result_view.append(f"<br><b style='color:#e6c465'>{status}</b>")
-            self.dir_exec_btn.setEnabled(False)
+            if status.startswith("✓"):
+                self.dir_exec_btn.setEnabled(False)
             self.show_docked(2)
 
         # ---------------- TAB 4 LOGIC (VERTRAGSWERK) ----------------
@@ -5322,19 +5601,39 @@ def launch_overlay(
             sid = self.st_combo.currentData()
             if not sid:
                 return
-            key = "offer" if side == "give" else "demand"
+            key = "offer" if side == "give" else "claim" if side == "claim" else "demand"
             if sid not in self.pending_states[key]:
                 self.pending_states[key].append(sid)
             self._update_builder_states_lbl()
 
         def _clear_builder_states(self) -> None:
-            self.pending_states = {"offer": [], "demand": []}
+            self.pending_states = {"offer": [], "demand": [], "claim": []}
             self._update_builder_states_lbl()
+
+        def _start_map_pick(self) -> None:
+            self._update_hdr_status("Staaten auf Karte markieren (+ Angebot / + Forderung / + Anspruch)...")
+            self.hide_to_game()
 
         def _update_builder_states_lbl(self) -> None:
             o_txt = ", ".join(self.db.state_label(s) for s in self.pending_states["offer"]) or "-"
             d_txt = ", ".join(self.db.state_label(s) for s in self.pending_states["demand"]) or "-"
-            self.builder_states_lbl.setText(f"Angebot ({len(self.pending_states['offer'])}): {o_txt}  |  Forderung ({len(self.pending_states['demand'])}): {d_txt}")
+            c_txt = ", ".join(self.db.state_label(s) for s in self.pending_states["claim"]) or "-"
+            self.builder_states_lbl.setText(
+                f"Angebot ({len(self.pending_states['offer'])}): {o_txt}  |  "
+                f"Forderung ({len(self.pending_states['demand'])}): {d_txt}  |  "
+                f"Claims ({len(self.pending_states['claim'])}): {c_txt}"
+            )
+            parts: list[str] = []
+            if self.pending_states["offer"]:
+                parts.append("Angebot: " + ", ".join(self.db.state_label(s) for s in self.pending_states["offer"]))
+            if self.pending_states["demand"]:
+                parts.append("Forderung: " + ", ".join(self.db.state_label(s) for s in self.pending_states["demand"]))
+            if self.pending_states["claim"]:
+                parts.append("Ansprüche: " + ", ".join(self.db.state_label(s) for s in self.pending_states["claim"]))
+            has_any = bool(parts)
+            if hasattr(self, "tab1_map_states_bar"):
+                self.tab1_map_states_lbl.setText(" • ".join(parts) if has_any else "")
+                self.tab1_map_states_bar.setVisible(has_any)
 
         def _send_builder_to_chat(self) -> None:
             deal = sanitize_deal(
@@ -5343,6 +5642,7 @@ def launch_overlay(
                     "partner": self.partner,
                     "give_states": self.pending_states["offer"],
                     "take_states": self.pending_states["demand"],
+                    "claim_states": self.pending_states["claim"],
                     "give_civs": self.sb_give_civs.value(),
                     "take_civs": self.sb_take_civs.value(),
                     "give_infantry": self.sb_give_inf.value(),
@@ -5361,6 +5661,7 @@ def launch_overlay(
                     "declare_war": self.cb_declare_war.isChecked(),
                     "release_subject": self.cb_release_subj.isChecked(),
                     "puppet": self.cb_pup.isChecked(),
+                    "become_puppet": self.cb_become_pup.isChecked(),
                     "puppet_level": self.cb_pup_lvl.currentData(),
                     "annex": self.cb_annex.isChecked(),
                 },
@@ -5412,11 +5713,31 @@ def launch_overlay(
             self._sync_debug_controls(bool(checked))
             save_settings(self.cfg)
 
+        def _populate_model_presets(self, prov: str, cur_model: str = "") -> None:
+            self.model_ed.blockSignals(True)
+            self.model_ed.clear()
+            presets = list(PROVIDER_MODEL_PRESETS.get(prov, [DEFAULT_MODELS.get(prov, "gpt-4o-mini")]))
+            if prov == "Local Ollama (127.0.0.1:11434)":
+                live_omods = [m for m in _list_ollama_models(timeout=0.4) if "rp-bot" not in m.lower()]
+                for m in reversed(live_omods):
+                    if m not in presets:
+                        presets.insert(0, m)
+                if (not cur_model or cur_model == DEFAULT_MODELS[prov]) and live_omods:
+                    cur_model = _pick_best_ollama_model(live_omods) or cur_model
+            if cur_model and cur_model not in presets:
+                presets.insert(0, cur_model)
+            self.model_ed.addItems(presets)
+            if cur_model:
+                self.model_ed.setText(cur_model)
+            self.model_ed.blockSignals(False)
+
         def _apply_cfg_to_tab5(self) -> None:
             p = self.cfg.get("provider", PROVIDERS[0])
+            self.prov_cb.blockSignals(True)
             if p in PROVIDERS:
                 self.prov_cb.setCurrentText(p)
-            self.model_ed.setText(self.cfg.get("model", ""))
+            self.prov_cb.blockSignals(False)
+            self._populate_model_presets(self.prov_cb.currentText(), self.cfg.get("model", ""))
             self.key_ed.setText(self.cfg.get("api_key", ""))
             self.url_ed.setText(self.cfg.get("custom_url", ""))
             self.free_guard_cb.setChecked(bool(self.cfg.get("strict_free_only", True)))
@@ -5431,9 +5752,15 @@ def launch_overlay(
             self.game_dir_ed.setText(self.cfg.get("hoi4_game_dir", "") or str(self.game_dir or ""))
             self.docs_dir_ed.setText(self.cfg.get("hoi4_docs_dir", "") or str(self.docs_dir or ""))
 
+        def _open_provider_key_url(self) -> None:
+            prov = self.prov_cb.currentText()
+            url = FREE_KEY_URLS.get(prov, "https://console.groq.com/keys")
+            QDesktopServices.openUrl(QUrl(url))
+            self.api_test_lbl.setText(f"Key-Seite für {prov} geöffnet: {url}")
+
         def _on_prov_changed(self, p: str) -> None:
-            if p in DEFAULT_MODELS:
-                self.model_ed.setText(DEFAULT_MODELS[p])
+            def_m = DEFAULT_MODELS.get(p, "")
+            self._populate_model_presets(p, def_m)
             if p in DEFAULT_URLS:
                 self.url_ed.setText(DEFAULT_URLS[p])
 
@@ -5470,11 +5797,22 @@ def launch_overlay(
             self._workers.append(sig)
 
         def _start_ollama(self) -> None:
-            if shutil.which("ollama"):
-                subprocess.Popen(["ollama", "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                self.api_test_lbl.setText("`ollama serve` wurde im Hintergrund gestartet.")
-            else:
+            if not shutil.which("ollama"):
                 self.api_test_lbl.setText("Ollama Binary nicht im PATH gefunden.")
+                return
+            self.api_test_lbl.setText("Starte lokales CUDA-Ollama und synchronisiere Modelle...")
+
+            def _on_ready(mods: list[str]) -> None:
+                if mods:
+                    best = _pick_best_ollama_model(mods) or mods[0]
+                    self.api_test_lbl.setText(f"Ollama bereit ({len(mods)} Modelle, empfohlen: {best}).")
+                    if self.prov_cb.currentText() == "Local Ollama (127.0.0.1:11434)":
+                        self._populate_model_presets("Local Ollama (127.0.0.1:11434)", self.model_ed.text().strip())
+                else:
+                    self.api_test_lbl.setText("`ollama serve` gestartet, aber noch kein Modell gefunden (z. B. `ollama pull qwen2.5:7b-instruct`).")
+
+            sig = run_async(lambda: _ensure_local_ollama_ready(auto_start=True), _on_ready)
+            self._workers.append(sig)
 
         # ---------------- PROACTIVE DISPATCHES + GAME.LOG DAEMON LOOP ----------------
         def _hide_for_exec(self) -> None:
@@ -5487,18 +5825,27 @@ def launch_overlay(
             self.show_docked(0)
 
         def _trigger_proactive_dispatch_manual(self) -> None:
-            self._spawn_proactive_dispatch(forced_sender=None)
+            self._spawn_proactive_dispatch(forced_sender=None, manual=True)
 
-        def _spawn_proactive_dispatch(self, forced_sender: str | None = None) -> None:
+        def _spawn_proactive_dispatch(self, forced_sender: str | None = None, manual: bool = False) -> None:
             self.last_proactive_ts = time.monotonic()
 
             def _on_ok(d: dict) -> None:
+                if d.get("is_error"):
+                    if manual:
+                        err_txt = str(d.get("speech") or d.get("subject") or "KI-API Fehler")
+                        self._update_hdr_status(err_txt[:85])
+                        self.threads.setdefault(self.partner, []).append({"role": "system", "text": err_txt})
+                        self._load_thread_ui(self.partner)
+                    return
                 sender = d["sender"]
                 self.recent_proactive.append(sender)
                 if len(self.recent_proactive) > 6:
                     self.recent_proactive = self.recent_proactive[-6:]
-                msg_txt = f"<b>[{d['subject']}]</b><br>{d['speech']}"
-                self.threads.setdefault(sender, []).append({"role": "partner", "text": msg_txt, "tag_badge": "Depesche"})
+                msg_txt = f"<b>Betreff: {html.escape(d['subject'])}</b><br>{html.escape(d['speech']).replace(chr(10), '<br>')}"
+                self.threads.setdefault(sender, []).append(
+                    {"role": "partner", "text": msg_txt, "tag_badge": "Depesche", "is_html": True}
+                )
                 if d.get("deal") and deal_has_clauses(d["deal"]):
                     self.active_deals[sender] = d["deal"]
                 if not (self.isVisible() and self.partner == sender):
@@ -5654,6 +6001,9 @@ def launch_overlay(
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     tg = _tag_clean(kv.get("tag"), "")
                     if tg:
+                        if kv.get("name"):
+                            if self.db.set_country_name(tg, kv["name"]):
+                                refresh_list = True
                         if kv.get("leader"):
                             self.db.set_country_leader(tg, kv["leader"])
                         gov_code = int(float(kv.get("gov", 0)))
@@ -5661,7 +6011,7 @@ def launch_overlay(
                             if self.db.set_country_ideology(tg, GOV_ID_MAP[gov_code]):
                                 self.flags.invalidate(tg)
                                 refresh_list = True
-                        self.world_countries[tg] = {
+                        entry = {
                             "op": int(float(kv.get("op", 0))),
                             "war": int(float(kv.get("war", 0))),
                             "ally": int(float(kv.get("ally", 0))),
@@ -5673,6 +6023,11 @@ def launch_overlay(
                             "divs": int(float(kv.get("divs", 0))),
                             "surr": float(kv.get("surr", 0.0) or 0.0),
                         }
+                        if self._syncing_countries is not None:
+                            self._syncing_countries[tg] = entry
+                        if tg not in self.world_countries:
+                            refresh_list = True
+                        self.world_countries[tg] = entry
                         if tg == self.partner:
                             st_c = self.world_countries[tg]
                             self.partner_flag_lbl.setPixmap(self.flags.get_pixmap(tg, 38, 25))
@@ -5681,9 +6036,18 @@ def launch_overlay(
                             self.partner_stats_lbl.setText(
                                 f"Beziehung: {st_c['op']:+d} • Fab.: {st_c['ic']} • Divs: {st_c['divs']}"
                             )
+                elif "<<COP_WORLD_SYNC_DONE>>|" in line:
+                    if self._syncing_countries is not None:
+                        if set(self._syncing_countries.keys()) != set(self.world_countries.keys()):
+                            refresh_list = True
+                        self.world_countries = dict(self._syncing_countries)
+                        self._syncing_countries = None
                 elif "<<COP_WORLD_TICK>>|" in line:
+                    self._syncing_countries = {}
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     self.player = _tag_clean(kv.get("player"), self.player)
+                    if kv.get("pname"):
+                        self.db.set_country_name(self.player, kv["pname"])
                     if kv.get("leader"):
                         self.db.set_country_leader(self.player, kv["leader"])
                     p_gov = int(float(kv.get("gov", 0)))
@@ -5709,8 +6073,8 @@ def launch_overlay(
                     if date_advanced:
                         self.tick_count += 1
                         freq_n = PROACTIVE_FREQS.get(self.cfg.get("proactive_freq", "Normal (alle 4 Wochen)"), 4)
-                        if freq_n > 0 and self.tick_count % freq_n == 0 and (time.monotonic() - self.last_proactive_ts) > 45:
-                            self._spawn_proactive_dispatch(forced_sender=None)
+                        if freq_n > 0 and self.tick_count % freq_n == 0 and (time.monotonic() - self.last_proactive_ts) > 240:
+                            self._spawn_proactive_dispatch(forced_sender=None, manual=False)
                 elif "<<COP_WORLD_EVENT>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     actor = _tag_clean(kv.get("actor") or kv.get("winner"), "")
@@ -5718,8 +6082,8 @@ def launch_overlay(
                     ev_key = (actor, ev_date)
                     if actor and actor != self.player and ev_key not in self._seen_world_events:
                         self._seen_world_events.add(ev_key)
-                        if (time.monotonic() - self.last_proactive_ts) > 25:
-                            self._spawn_proactive_dispatch(forced_sender=actor)
+                        if (time.monotonic() - self.last_proactive_ts) > 240:
+                            self._spawn_proactive_dispatch(forced_sender=actor, manual=False)
                 elif "<<COP_MAP_STATE>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     side = kv.get("side")
@@ -5728,13 +6092,21 @@ def launch_overlay(
                         sid = int(kv.get("id", "0"))
                     except ValueError:
                         sid = 0
-                    if side in ("offer", "demand") and sid in self.db.states:
+                    if side in ("offer", "demand", "claim") and sid in self.db.states:
                         arr = self.pending_states[side]
-                        if mode == "add" and sid not in arr:
+                        if mode == "toggle":
+                            if sid in arr:
+                                arr.remove(sid)
+                            else:
+                                arr.append(sid)
+                        elif mode == "add" and sid not in arr:
                             arr.append(sid)
                         elif mode == "rem" and sid in arr:
                             arr.remove(sid)
                         self._update_builder_states_lbl()
+                        idx = self.st_combo.findData(sid)
+                        if idx >= 0:
+                            self.st_combo.setCurrentIndex(idx)
                 elif "<<AI_DIPLO_STATE>>|" in line:
                     kv = dict(part.split("=", 1) for part in line.split("|")[1:] if "=" in part)
                     side = kv.get("side")
@@ -5774,12 +6146,18 @@ def launch_overlay(
 
     os.environ.pop("SESSION_MANAGER", None)
     app = QApplication(sys.argv)
-    app.setFallbackSessionManagementEnabled(False)
+    if hasattr(QGuiApplication, "setFallbackSessionManagementEnabled"):
+        QGuiApplication.setFallbackSessionManagementEnabled(False)
     app.setDesktopFileName("concert-of-powers")
     app.setQuitOnLastWindowClosed(not daemon_mode)
     app.setStyleSheet(CLAUSEWITZ_QSS)
     if preview_out is None:
         apply_hypr_overlay_rules()
+        if sys.platform.startswith("linux") and os.access("/dev/uinput", os.W_OK):
+            try:
+                _get_uinput_fd()
+            except Exception:
+                pass
 
     win = ChancelleryWindow(app)
     if preview_out is not None:

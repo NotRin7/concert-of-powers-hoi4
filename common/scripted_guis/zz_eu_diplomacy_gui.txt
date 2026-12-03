@@ -14,6 +14,7 @@ scripted_gui = {
 		effects = {
 			cop_topbar_chancellery_btn_click = {
 				set_variable = { cop_unread_count = 0 }
+				cop_log_world_tick = yes
 				log = "<<COP_UI_TOGGLE>>|player=[ROOT.GetTag]|date=[GetDateText]"
 			}
 			cop_topbar_chancellery_btn_right_click = {
@@ -59,6 +60,30 @@ scripted_gui = {
 					cop_log_world_tick = yes
 					eu_log_ai_snapshot = yes
 				}
+			}
+		}
+	}
+
+	cop_state_picker_gui = {
+		context_type = selected_state_context
+		parent_window_token = selected_state_view
+		window_name = "cop_state_picker_bar"
+
+		visible = {
+			ROOT = { is_ai = no }
+		}
+
+		ai_enabled = { always = no }
+
+		effects = {
+			cop_state_offer_btn_click = {
+				log = "<<COP_MAP_STATE>>|side=offer|mode=toggle|id=[THIS.GetID]"
+			}
+			cop_state_demand_btn_click = {
+				log = "<<COP_MAP_STATE>>|side=demand|mode=toggle|id=[THIS.GetID]"
+			}
+			cop_state_claim_btn_click = {
+				log = "<<COP_MAP_STATE>>|side=claim|mode=toggle|id=[THIS.GetID]"
 			}
 		}
 	}

@@ -33,4 +33,42 @@ guiTypes = {
 			oversound = ui_menu_over
 		}
 	}
+
+	# 2. State-Picker bar above selected_state_view for one-click territory/claim selection
+	containerWindowType = {
+		name = "cop_state_picker_bar"
+		position = { x = 14 y = -36 }
+		size = { width = 385 height = 36 }
+
+		buttonType = {
+			name = "cop_state_offer_btn"
+			position = { x = 0 y = 0 }
+			quadTextureSprite = "GFX_button_123x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_STATE_ADD_OFFER"
+			pdx_tooltip = "EU_STATE_TOGGLE_OFFER_TT"
+			clicksound = click_ok
+			oversound = ui_menu_over
+		}
+		buttonType = {
+			name = "cop_state_demand_btn"
+			position = { x = 127 y = 0 }
+			quadTextureSprite = "GFX_button_123x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "EU_STATE_ADD_DEMAND"
+			pdx_tooltip = "EU_STATE_TOGGLE_DEMAND_TT"
+			clicksound = click_ok
+			oversound = ui_menu_over
+		}
+		buttonType = {
+			name = "cop_state_claim_btn"
+			position = { x = 254 y = 0 }
+			quadTextureSprite = "GFX_button_123x34"
+			buttonFont = "hoi_16mbs"
+			buttonText = "COP_STATE_ADD_CLAIM"
+			pdx_tooltip = "COP_STATE_ADD_CLAIM_TT"
+			clicksound = click_ok
+			oversound = ui_menu_over
+		}
+	}
 }

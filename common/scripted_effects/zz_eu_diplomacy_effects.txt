@@ -286,16 +286,10 @@ cop_log_world_tick = {
 		limit = { has_government = communism }
 		set_temp_variable = { t_p_gov = 3 }
 	}
-	log = "<<COP_WORLD_TICK>>|date=[GetDateText]|player=[THIS.GetTag]|leader=[THIS.GetLeader]|gov=[?t_p_gov|0]|threat=[?global.threat]|war=[?t_player_war|0]|ic=[?THIS.num_of_factories|0]|mil=[?THIS.num_of_military_factories|0]|civ=[?THIS.num_of_civilian_factories|0]|divs=[?THIS.num_divisions|0]|pp=[?THIS.political_power|0]|stab=[?THIS.stability]|ws=[?THIS.has_war_support]|surr=[?THIS.surrender_progress]"
+	log = "<<COP_WORLD_TICK>>|date=[GetDateText]|player=[THIS.GetTag]|pname=[THIS.GetName]|leader=[THIS.GetLeader]|gov=[?t_p_gov|0]|threat=[?global.threat]|war=[?t_player_war|0]|ic=[?THIS.num_of_factories|0]|mil=[?THIS.num_of_military_factories|0]|civ=[?THIS.num_of_civilian_factories|0]|divs=[?THIS.num_divisions|0]|pp=[?THIS.political_power|0]|stab=[?THIS.stability]|ws=[?THIS.has_war_support]|surr=[?THIS.surrender_progress]"
 	every_other_country = {
 		limit = {
 			exists = yes
-			OR = {
-				is_neighbor_of = PREV
-				is_major = yes
-				is_in_faction_with = PREV
-				has_war_with = PREV
-			}
 		}
 		set_temp_variable = { t_op = opinion@PREV }
 		set_temp_variable = { t_war = 0 }
@@ -331,8 +325,9 @@ cop_log_world_tick = {
 			limit = { has_government = communism }
 			set_temp_variable = { t_gov = 3 }
 		}
-		log = "<<COP_COUNTRY_STATUS>>|player=[PREV.GetTag]|tag=[THIS.GetTag]|leader=[THIS.GetLeader]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|major=[?t_major|0]|ic=[?THIS.num_of_factories|0]|mil=[?THIS.num_of_military_factories|0]|civ=[?THIS.num_of_civilian_factories|0]|divs=[?THIS.num_divisions|0]|gov=[?t_gov|0]|surr=[?THIS.surrender_progress]"
+		log = "<<COP_COUNTRY_STATUS>>|player=[PREV.GetTag]|tag=[THIS.GetTag]|name=[THIS.GetName]|leader=[THIS.GetLeader]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|major=[?t_major|0]|ic=[?THIS.num_of_factories|0]|mil=[?THIS.num_of_military_factories|0]|civ=[?THIS.num_of_civilian_factories|0]|divs=[?THIS.num_divisions|0]|gov=[?t_gov|0]|surr=[?THIS.surrender_progress]"
 	}
+	log = "<<COP_WORLD_SYNC_DONE>>|player=[THIS.GetTag]"
 }
 
 cop_trigger_standalone_offer = {

@@ -602,6 +602,26 @@ on_actions = {
 			}
 		}
 	}
+	on_release_as_puppet = {
+		effect = {
+			every_country = { limit = { is_ai = no } cop_log_world_tick = yes }
+		}
+	}
+	on_puppet = {
+		effect = {
+			every_country = { limit = { is_ai = no } cop_log_world_tick = yes }
+		}
+	}
+	on_liberate = {
+		effect = {
+			every_country = { limit = { is_ai = no } cop_log_world_tick = yes }
+		}
+	}
+	on_annex = {
+		effect = {
+			every_country = { limit = { is_ai = no } cop_log_world_tick = yes }
+		}
+	}
 	on_monthly = {
 		effect = {
 			axis_update_country_div_cap = yes

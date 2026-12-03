@@ -941,16 +941,10 @@ cop_log_world_tick = {
 \t\tlimit = { has_government = communism }
 \t\tset_temp_variable = { t_p_gov = 3 }
 \t}
-\tlog = "<<COP_WORLD_TICK>>|date=[GetDateText]|player=[THIS.GetTag]|leader=[THIS.GetLeader]|gov=[?t_p_gov|0]|threat=[?global.threat]|war=[?t_player_war|0]|ic=[?THIS.num_of_factories|0]|mil=[?THIS.num_of_military_factories|0]|civ=[?THIS.num_of_civilian_factories|0]|divs=[?THIS.num_divisions|0]|pp=[?THIS.political_power|0]|stab=[?THIS.stability]|ws=[?THIS.has_war_support]|surr=[?THIS.surrender_progress]"
+\tlog = "<<COP_WORLD_TICK>>|date=[GetDateText]|player=[THIS.GetTag]|pname=[THIS.GetName]|leader=[THIS.GetLeader]|gov=[?t_p_gov|0]|threat=[?global.threat]|war=[?t_player_war|0]|ic=[?THIS.num_of_factories|0]|mil=[?THIS.num_of_military_factories|0]|civ=[?THIS.num_of_civilian_factories|0]|divs=[?THIS.num_divisions|0]|pp=[?THIS.political_power|0]|stab=[?THIS.stability]|ws=[?THIS.has_war_support]|surr=[?THIS.surrender_progress]"
 \tevery_other_country = {
 \t\tlimit = {
 \t\t\texists = yes
-\t\t\tOR = {
-\t\t\t\tis_neighbor_of = PREV
-\t\t\t\tis_major = yes
-\t\t\t\tis_in_faction_with = PREV
-\t\t\t\thas_war_with = PREV
-\t\t\t}
 \t\t}
 \t\tset_temp_variable = { t_op = opinion@PREV }
 \t\tset_temp_variable = { t_war = 0 }
@@ -986,8 +980,9 @@ cop_log_world_tick = {
 \t\t\tlimit = { has_government = communism }
 \t\t\tset_temp_variable = { t_gov = 3 }
 \t\t}
-\t\tlog = "<<COP_COUNTRY_STATUS>>|player=[PREV.GetTag]|tag=[THIS.GetTag]|leader=[THIS.GetLeader]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|major=[?t_major|0]|ic=[?THIS.num_of_factories|0]|mil=[?THIS.num_of_military_factories|0]|civ=[?THIS.num_of_civilian_factories|0]|divs=[?THIS.num_divisions|0]|gov=[?t_gov|0]|surr=[?THIS.surrender_progress]"
+\t\tlog = "<<COP_COUNTRY_STATUS>>|player=[PREV.GetTag]|tag=[THIS.GetTag]|name=[THIS.GetName]|leader=[THIS.GetLeader]|op=[?t_op|0]|war=[?t_war|0]|ally=[?t_ally|0]|subj=[?t_subj|0]|major=[?t_major|0]|ic=[?THIS.num_of_factories|0]|mil=[?THIS.num_of_military_factories|0]|civ=[?THIS.num_of_civilian_factories|0]|divs=[?THIS.num_divisions|0]|gov=[?t_gov|0]|surr=[?THIS.surrender_progress]"
 \t}
+\tlog = "<<COP_WORLD_SYNC_DONE>>|player=[THIS.GetTag]"
 }
 
 cop_trigger_standalone_offer = {
@@ -1364,6 +1359,44 @@ def _write_eu_gui_and_scripted_gui(mod_dir: Path) -> None:
 \t\t\toversound = ui_menu_over
 \t\t}
 \t}
+
+\t# 2. State-Picker bar above selected_state_view for one-click territory/claim selection
+\tcontainerWindowType = {
+\t\tname = "cop_state_picker_bar"
+\t\tposition = { x = 14 y = -36 }
+\t\tsize = { width = 385 height = 36 }
+
+\t\tbuttonType = {
+\t\t\tname = "cop_state_offer_btn"
+\t\t\tposition = { x = 0 y = 0 }
+\t\t\tquadTextureSprite = "GFX_button_123x34"
+\t\t\tbuttonFont = "hoi_16mbs"
+\t\t\tbuttonText = "EU_STATE_ADD_OFFER"
+\t\t\tpdx_tooltip = "EU_STATE_TOGGLE_OFFER_TT"
+\t\t\tclicksound = click_ok
+\t\t\toversound = ui_menu_over
+\t\t}
+\t\tbuttonType = {
+\t\t\tname = "cop_state_demand_btn"
+\t\t\tposition = { x = 127 y = 0 }
+\t\t\tquadTextureSprite = "GFX_button_123x34"
+\t\t\tbuttonFont = "hoi_16mbs"
+\t\t\tbuttonText = "EU_STATE_ADD_DEMAND"
+\t\t\tpdx_tooltip = "EU_STATE_TOGGLE_DEMAND_TT"
+\t\t\tclicksound = click_ok
+\t\t\toversound = ui_menu_over
+\t\t}
+\t\tbuttonType = {
+\t\t\tname = "cop_state_claim_btn"
+\t\t\tposition = { x = 254 y = 0 }
+\t\t\tquadTextureSprite = "GFX_button_123x34"
+\t\t\tbuttonFont = "hoi_16mbs"
+\t\t\tbuttonText = "COP_STATE_ADD_CLAIM"
+\t\t\tpdx_tooltip = "COP_STATE_ADD_CLAIM_TT"
+\t\t\tclicksound = click_ok
+\t\t\toversound = ui_menu_over
+\t\t}
+\t}
 }
 """,
         encoding="utf-8",
@@ -1388,6 +1421,7 @@ def _write_eu_gui_and_scripted_gui(mod_dir: Path) -> None:
 \t\teffects = {
 \t\t\tcop_topbar_chancellery_btn_click = {
 \t\t\t\tset_variable = { cop_unread_count = 0 }
+\t\t\t\tcop_log_world_tick = yes
 \t\t\t\tlog = "<<COP_UI_TOGGLE>>|player=[ROOT.GetTag]|date=[GetDateText]"
 \t\t\t}
 \t\t\tcop_topbar_chancellery_btn_right_click = {
@@ -1433,6 +1467,30 @@ def _write_eu_gui_and_scripted_gui(mod_dir: Path) -> None:
 \t\t\t\t\tcop_log_world_tick = yes
 \t\t\t\t\teu_log_ai_snapshot = yes
 \t\t\t\t}
+\t\t\t}
+\t\t}
+\t}
+
+\tcop_state_picker_gui = {
+\t\tcontext_type = selected_state_context
+\t\tparent_window_token = selected_state_view
+\t\twindow_name = "cop_state_picker_bar"
+
+\t\tvisible = {
+\t\t\tROOT = { is_ai = no }
+\t\t}
+
+\t\tai_enabled = { always = no }
+
+\t\teffects = {
+\t\t\tcop_state_offer_btn_click = {
+\t\t\t\tlog = "<<COP_MAP_STATE>>|side=offer|mode=toggle|id=[THIS.GetID]"
+\t\t\t}
+\t\t\tcop_state_demand_btn_click = {
+\t\t\t\tlog = "<<COP_MAP_STATE>>|side=demand|mode=toggle|id=[THIS.GetID]"
+\t\t\t}
+\t\t\tcop_state_claim_btn_click = {
+\t\t\t\tlog = "<<COP_MAP_STATE>>|side=claim|mode=toggle|id=[THIS.GetID]"
 \t\t\t}
 \t\t}
 \t}
@@ -1534,20 +1592,22 @@ defined_text = {
     )
 
     loc_de = {
-        "COP_TOPBAR_CHANCELLERY_TT": "§YKonzert der Mächte: Staatskanzlei§!\\nLinksklick: Öffnet bzw. schließt die Staatskanzlei als linkes Seitenmenü (Chat, Gruppen, Direktiven, Verträge & KI-Setup).\\nRechtsklick: Öffnet direkt das Gespräch mit dem zuletzt gewählten Partner.",
+        "COP_TOPBAR_CHANCELLERY_TT": "§YKonzert der Mächte: Diplomatie§!\\nLinksklick: Öffnet bzw. schließt die Diplomatie als linkes Seitenmenü (Chat, Gruppen, Direktiven, Verträge & KI-Setup).\\nRechtsklick: Öffnet direkt das Gespräch mit dem zuletzt gewählten Partner.",
         "COP_TOPBAR_GROUPS_TT": "§YDiplomatische Gruppen & Konferenzen§!\\nLinksklick: Öffnet den Gruppen- & Konferenzen-Tab direkt im Overlay.\\nRechtsklick: Öffnet die native In-Game-Konferenzübersicht.",
         "COP_TOPBAR_TREATY_TT": "§YBilaterales Vertragsfenster§!\\nLinksklick: Öffnet das native In-Game-Vertragsfenster für Gebiete, Annexion, Marionetten, Pakte und Lieferungen.\\nRechtsklick: Empfängt sofort eine In-Game-Sondierung aus dem Ausland (15 Tage Abklingzeit).",
         "COP_TOPBAR_SETTINGS_TT": "§YKI-Verbindung & Einstellungen§!\\nLinksklick: Öffnet den Einstellungs-Tab im Overlay (API-Schlüssel, Modelle, $0-Schutz, Pfade).\\nRechtsklick: Öffnet die nativen In-Game-Schalter (Sondierungen & Gebietsleiste).",
-        "EU_DIPLO_OPEN_BTN": "KI-Staatskanzlei",
+        "EU_DIPLO_OPEN_BTN": "KI-Diplomatie",
         "EU_DIPLO_OPEN_BTN_TT": "Linksklick: Öffnet direkt im Spiel den diplomatischen Chat mit diesem Staatsoberhaupt.\\nRechtsklick: Öffnet das native Staatsvertragsfenster.",
         "EU_STATE_TOGGLE_OFFER": "[GetEuStateOfferLabel]",
         "EU_STATE_TOGGLE_DEMAND": "[GetEuStateDemandLabel]",
         "EU_STATE_TOGGLE_OFFER_TT": "Fügt diesen Bundesstaat bzw. dieses Gebiet unserem Vertragsangebot hinzu oder entfernt es daraus.",
         "EU_STATE_TOGGLE_DEMAND_TT": "Fügt dieses Gebiet unserer Vertragsforderung hinzu oder entfernt es daraus.",
-        "EU_STATE_ADD_OFFER": "+ Gebiet anbieten",
-        "EU_STATE_IN_OFFER": "✓ Im Angebot",
-        "EU_STATE_ADD_DEMAND": "+ Gebiet fordern",
+        "EU_STATE_ADD_OFFER": "+ Angebot",
+        "EU_STATE_IN_OFFER": "✓ Angebot",
+        "EU_STATE_ADD_DEMAND": "+ Forderung",
         "EU_STATE_IN_DEMAND": "✓ Gefordert",
+        "COP_STATE_ADD_CLAIM": "+ Anspruch",
+        "COP_STATE_ADD_CLAIM_TT": "Markiert diesen Bundesstaat als territorialen Anspruch (Claim) für deinen Vertragsentwurf.",
         "EU_STATE_BAR_STATUS": "Angebot: §Y[?ROOT.eu_offer_states^num|0]§! | Ford.: §Y[?ROOT.eu_demand_states^num|0]§!",
         "EU_DIPLO_WIN_TITLE": "Staatsvertrag: [ROOT.GetName] — [?eu_diplo_partner.GetName]",
         "EU_DIPLO_PARTNER_SUBTITLE": "Staatsoberhaupt: §Y[?eu_diplo_partner.GetLeader]§!  |  Meinung: §Y[?eu_partner_opinion|0]§!\\nFabriken: §Y[?eu_partner_factories|0]§!  |  Divisionen: §Y[?eu_partner_divs|0]§!",
@@ -1640,20 +1700,22 @@ defined_text = {
     }
 
     loc_en = {
-        "COP_TOPBAR_CHANCELLERY_TT": "§YConcert of Powers: Chancellery§!\\nLeft-click: Toggle the integrated Chancellery left side-drawer (Chat, Groups, Directives, Treaties & AI Setup).\\nRight-click: Open chat directly with the selected partner.",
+        "COP_TOPBAR_CHANCELLERY_TT": "§YConcert of Powers: Diplomacy§!\\nLeft-click: Toggle the integrated Diplomacy left side-drawer (Chat, Groups, Directives, Treaties & AI Setup).\\nRight-click: Open chat directly with the selected partner.",
         "COP_TOPBAR_GROUPS_TT": "§YDiplomatic Groups & Conferences§!\\nLeft-click: Open the Groups & Conferences tab directly inside the overlay.\\nRight-click: Open the native in-game Groups overview.",
         "COP_TOPBAR_TREATY_TT": "§YBilateral State Treaty Window§!\\nLeft-click: Toggle the native in-game treaty table (states, annexation, puppeting, pacts, leases).\\nRight-click: Receive an immediate in-game foreign diplomatic initiative (15-day cooldown).",
         "COP_TOPBAR_SETTINGS_TT": "§YAI Connection & Settings§!\\nLeft-click: Open the Settings tab in the overlay (API keys, models, $0 guard, paths).\\nRight-click: Open the native in-game option toggles.",
-        "EU_DIPLO_OPEN_BTN": "AI Chancellery",
+        "EU_DIPLO_OPEN_BTN": "AI Diplomacy",
         "EU_DIPLO_OPEN_BTN_TT": "Left-click: Open in-game diplomatic chat with this Head of State.\\nRight-click: Open native State Treaty table.",
         "EU_STATE_TOGGLE_OFFER": "[GetEuStateOfferLabel]",
         "EU_STATE_TOGGLE_DEMAND": "[GetEuStateDemandLabel]",
         "EU_STATE_TOGGLE_OFFER_TT": "Adds or removes this state from our territorial treaty offer.",
         "EU_STATE_TOGGLE_DEMAND_TT": "Adds or removes this state from our territorial treaty demand.",
-        "EU_STATE_ADD_OFFER": "+ Offer State",
+        "EU_STATE_ADD_OFFER": "+ Offer",
         "EU_STATE_IN_OFFER": "✓ Offered",
-        "EU_STATE_ADD_DEMAND": "+ Demand State",
+        "EU_STATE_ADD_DEMAND": "+ Demand",
         "EU_STATE_IN_DEMAND": "✓ Demanded",
+        "COP_STATE_ADD_CLAIM": "+ Claim",
+        "COP_STATE_ADD_CLAIM_TT": "Adds or removes this state as a territorial claim in your treaty draft.",
         "EU_STATE_BAR_STATUS": "Offer: §Y[?ROOT.eu_offer_states^num|0]§! | Demand: §Y[?ROOT.eu_demand_states^num|0]§!",
         "EU_DIPLO_WIN_TITLE": "State Treaty: [ROOT.GetName] — [?eu_diplo_partner.GetName]",
         "EU_DIPLO_PARTNER_SUBTITLE": "Head of State: §Y[?eu_diplo_partner.GetLeader]§!  |  Opinion: §Y[?eu_partner_opinion|0]§!\\nFactories: §Y[?eu_partner_factories|0]§!  |  Divisions: §Y[?eu_partner_divs|0]§!",
