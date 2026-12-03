@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Konzert der Mächte (Concert of Powers) v3.1.0 — Cross-Platform In-Game AI Diplomacy Bridge (Win/Linux/macOS)."""
+"""Konzert der Mächte (Concert of Powers) v3.2.0 — Cross-Platform In-Game AI Diplomacy Bridge (Win/Linux/macOS)."""
 
 from __future__ import annotations
 
@@ -3277,7 +3277,7 @@ def run_self_test() -> None:
 
     mode = "full" if game_dir else "ci-no-game"
     print(
-        f"SELF_TEST_OK v3.1.0 ({mode}) states={len(db.states)} state_1085={s1085.name_de}{s1085.provinces} "
+        f"SELF_TEST_OK v3.2.0 ({mode}) states={len(db.states)} state_1085={s1085.name_de}{s1085.provinces} "
         f"dispatch_from={dispatch['sender']} brainstorm=3 summit_ok=True annex_ok=True rp_ok=True free_guard_ok=True"
     )
 
@@ -5814,7 +5814,7 @@ if __name__ == "__main__":
         run_self_test()
     elif "--render-preview" in sys.argv:
         idx = sys.argv.index("--render-preview")
-        out_p = Path(sys.argv[idx + 1]) if idx + 1 < len(sys.argv) else Path("/tmp/cop_hoi4_ui_check.png")
+        out_p = Path(sys.argv[idx + 1]) if idx + 1 < len(sys.argv) else (Path(tempfile.gettempdir()) / "cop_hoi4_ui_check.png")
         launch_overlay(daemon_mode=False, show_on_start=False, preview_out=out_p)
     elif "--daemon" in sys.argv:
         launch_overlay(

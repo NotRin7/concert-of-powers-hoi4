@@ -446,7 +446,7 @@ def write_on_actions(consolidated: list[tuple[int, str]]) -> None:
 
 def write_descriptor() -> None:
     desc = (
-        'version="3.1.0"\n'
+        'version="3.2.0"\n'
         'picture="thumbnail.png"\n'
         "tags={\n"
         '\t"Gameplay"\n'
@@ -462,7 +462,7 @@ def write_descriptor() -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build unified Konzert der Mächte (Concert of Powers) v3.1.0 HOI4 mod at repo root.")
+    parser = argparse.ArgumentParser(description="Build unified Konzert der Mächte (Concert of Powers) v3.2.0 HOI4 mod at repo root.")
     parser.add_argument("--game-dir", type=Path, default=None, help="Path to Vanilla Hearts of Iron IV directory.")
     parser.add_argument("--docs-dir", type=Path, default=None, help="Path to Paradox HOI4 user documents directory.")
     parser.add_argument("--install-local", action="store_true", help="Also write local HOI4 launcher .mod + MIO preset.")
@@ -518,7 +518,13 @@ def main() -> None:
         print(f"Installed local launcher descriptor -> {installed_mod}")
 
     validate_repo(MOD_DIR, game_dir=game_dir)
-    print(f"BUILD_OK v3.1.0 total_states=1090 mod_state_files=22 state_1085_provs=[6913, 9809] mios={mio_count}")
+    mod_state_files = list((MOD_DIR / "history" / "states").glob("*.txt"))
+    new_states = sum(1 for p in mod_state_files if int(p.name.split("-", 1)[0].strip()) > 1081)
+    total_states = 1081 + new_states
+    print(
+        f"BUILD_OK v3.2.0 total_states={total_states} mod_state_files={len(mod_state_files)} "
+        f"state_1085_provs=[6913, 9809] mios={mio_count}"
+    )
 
 
 if __name__ == "__main__":

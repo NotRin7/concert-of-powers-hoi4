@@ -1,19 +1,19 @@
 # Konzert der Mächte: KI-Diplomatie, Staatsverträge & Neue Grenzen (HOI4 v1.20.*)
 ### Concert of Powers — All-in-One Standalone Mod & Cross-Platform AI Chancellery
 
-> **All-in-One Standalone Mod (`v3.1.0`)** — Du brauchst **nur noch diese eine Mod**!
-> Combines custom Balkans/Western Europe borders & claims (`1082`–`1090`, `1085 Podgorica` incl. `6913`), 194+ unlocked division templates, smooth camera defines, bilateral & multilateral state treaty mechanics (incl. diplomatic annexation & puppeting), and a seamless **AI Diplomacy & Chancellery System** (100% in-game via Clausewitz events *plus* Live LLM API Overlay).
+> **All-in-One Standalone Mod (`v3.2.0`)** — Du brauchst **nur noch diese eine Mod**!
+> Combines custom Balkans/Western Europe borders & claims (`1082`–`1094`, `1085 Podgorica` incl. `6913`), Albania focus tree & Shqipëria/Illyria formables, 194+ unlocked division templates, smooth camera defines, bilateral & multilateral state treaty mechanics (incl. diplomatic annexation & puppeting), and a seamless **AI Diplomacy & Chancellery System** (100% in-game via Clausewitz events *plus* Live LLM API Overlay).
 
 ---
 
 ## 🇩🇪 Überblick & Alle Features in einer einzigen Mod
 
 ### 1. KI-Diplomatie & Staatsverträge direkt im Spiel (Topbar-Leiste)
-* **4 Knöpfe direkt oben in der Topbar (rechts neben Offizierskorps):**
-  * **Staatskanzlei / KI-Chat**, **Diplomatische Gruppen**, **Bilaterales Vertragsfenster** (Rechtsklick: Auslands-Sondierung) und **KI-Einstellungen** — ohne das Entscheidungsmenü zu überladen.
+* **Staatskanzlei-Knopf direkt in der Topbar (rechts neben Offizierskorps):**
+  * Öffnet das links angedockte Vanilla-Drawer-Fenster (**Staatskanzlei**) mit allen **5 Tabs** (**Diplomatie**, **Gruppen**, **Direktiven**, **Verträge**, **KI-Setup**) — sauber in die Topbar integriert, ohne das Entscheidungsmenü zu überladen.
 * **Standalone In-Game KI-Depeschen (funktioniert auch OHNE Python-Bridge!):**
-  * Über die Events `eu_diplo_events.10`–`14` und Rechtsklick auf den **Vertrags-Button** in der Topbar melden sich KI-Staaten regelmäßig selbstständig im Spiel (Wirtschafts-/Treibstoffabkommen, Nichtangriffspakte, Waffenlieferungen, Bündnisbeitritte, Waffenstillstand inkl. Übergabe beanspruchter Gebiete).
-  * Über das **Staatsvertragsfenster** (Topbar-Button oder Länderansicht) lassen sich Gebiete per Kartenklick, 1-Jahres-Zivilfabriken, Infanteriewaffen, Treibstoff, Politische Macht, Rohstoffrechte, Durchmarsch, Bündnisbeitritt, Garantie, Marionetten und vollständige Annexion direkt im Spiel aushandeln.
+  * Über die Events `eu_diplo_events.10`–`14` und das In-Game-Staatsvertragsfenster melden sich KI-Staaten regelmäßig selbstständig im Spiel (Wirtschafts-/Treibstoffabkommen, Nichtangriffspakte, Waffenlieferungen, Bündnisbeitritte, Waffenstillstand inkl. Übergabe beanspruchter Gebiete).
+  * Über das **Staatsvertragsfenster** (Länderansicht / Staatskanzlei) lassen sich Gebiete per Kartenklick, 1-Jahres-Zivilfabriken, Infanteriewaffen, Treibstoff, Politische Macht, Rohstoffrechte, Durchmarsch, Bündnisbeitritt, Garantie, Marionetten und vollständige Annexion direkt im Spiel aushandeln.
 * **Optionale Live KI-API Staatskanzlei (Full In-Game Chat Overlay):**
   * Unterstützt **OpenRouter ($0-Schutz), OpenAI, Google Gemini, Anthropic Claude, lokale/OpenAI-kompatible Server & Ollama** – oder den **Offline Smart Negotiator (ohne API-Key)**!
   * **Staatsoberhaupt-zu-Staatsoberhaupt Rollenspiel:** Jede Nation spricht konsequent als amtierendes Staatsoberhaupt passend zu historischer Lage, Ideologie, Wirtschaftskraft und Militärstärke — inkl. Live-Status *„denkt nach / tippt“* direkt im Chat.
@@ -29,8 +29,8 @@
 
 ### 3. Karten-, Grenz- & Kampagnen-Features
 * **Provinz `6913` gehört zu Staat `1085 Podgorica` (`[6913, 9809]`)**, sauber getrennt von `105 Montenegro` (`[937, 9821, 11858]`) mit neu generierter `map/buildings.txt`.
-* **9 neue strategische Staaten (`1082`–`1090`)** inkl. Basel, Korfu, Ioannina, Podgorica, Skopje, Maastricht, Ostholland, Eupen-Malmedy & Nancy plus dynamische Endonyme (umbenennbare Regionen nach Besitzer).
-* **Grenz- & Kerngebietsentscheidungen (`GER`, `ITA`, `BUL`)**: Danzig-Core-Fix, Katowice/Łódź/Płock/Białystok/Sūduva, Teschen/Böhmen-Mähren, Nord-Slowenien/Ljubljana/Triest, Schweiz-Aufteilung, Vichy-Übergaben, Franco-/Finnmark-/Leningrad-Entscheidungen, Edirne-Anspruch (`341`), SS-Ordensstaat Krim (`137`), *Bashkimi Kombëtar*, *König Zog* & vorgeplante **72 MIO-Prioritäten** (ohne überladene Polykratie-Minispiele).
+* **13 neue strategische Staaten (`1082`–`1094`)** inkl. Basel, Korfu, Ioannina, Podgorica, Skopje, Maastricht, Ostholland, Eupen-Malmedy, Nancy, Preševo/Medveđa, Sandžak, Arbëria & Timok/Pirot plus dynamische Endonyme (umbenennbare Regionen nach Besitzer).
+* **Grenz-, Fokus- & Kerngebietsentscheidungen (`GER`, `ITA`, `ALB`, `BUL`)**: Danzig-Core-Fix, Katowice/Łódź/Płock/Białystok/Sūduva, Teschen/Böhmen-Mähren, Nord-Slowenien/Ljubljana/Triest, Schweiz-Aufteilung, Vichy-Übergaben, Franco-/Finnmark-/Leningrad-Entscheidungen, Edirne-Anspruch (`341`), SS-Ordensstaat Krim (`137`), Albanien-Fokusbaum (*Bashkimi Kombëtar*, *König Zog*, Formables *Shqipëria* & *Illyria*) & vorgeplante **72 MIO-Prioritäten** (ohne überladene Polykratie-Minispiele).
 
 ---
 
@@ -58,7 +58,7 @@ Wenn du (optional) die **Live KI-API Staatskanzlei** nutzen möchtest:
 
 ## 🇬🇧 English Summary (`Concert of Powers`)
 
-**Concert of Powers (`v3.1.0`)** is an all-in-one *Hearts of Iron IV (v1.20.\*)* map/border expansion (`1082`–`1090`, incl. province `6913` in `1085 Podgorica`), bilateral & multilateral state treaty system (incl. diplomatic annexation & puppeting), and **AI Diplomacy Chancellery**:
+**Concert of Powers (`v3.2.0`)** is an all-in-one *Hearts of Iron IV (v1.20.\*)* map/border expansion (`1082`–`1094`, incl. province `6913` in `1085 Podgorica`, plus Albania focus tree and Shqipëria/Illyria formables), bilateral & multilateral state treaty system (incl. diplomatic annexation & puppeting), and **AI Diplomacy Chancellery**:
 * **Single-Mod Ready:** Unlocks 194+ vanilla & custom locked division templates, applies smooth camera defines, enables overlord-colored puppets, cleans up historical party/faction localization in German & English across 36+ countries, and caps AI division spam dynamically by factory count via Game Rules.
 * **Standalone In-Game AI Dispatches:** Works out-of-the-box without external tools (`eu_diplo_events.10`–`14`).
 * **Optional Cross-Platform Live LLM Bridge (`bridge/concert_bridge.py`):** Connect OpenRouter, OpenAI, Google Gemini, Anthropic Claude, Ollama, or use the built-in Offline Negotiator directly over your game on Windows, Linux, or macOS.

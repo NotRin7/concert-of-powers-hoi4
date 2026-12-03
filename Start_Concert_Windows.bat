@@ -3,7 +3,6 @@ setlocal
 cd /d "%~dp0"
 
 if exist "bridge\ConcertBridge.exe" (
-    python bridge\install_mod.py >nul 2>&1
     start "" "bridge\ConcertBridge.exe" --daemon --show %*
     exit /b 0
 )
