@@ -1,7 +1,7 @@
 # Konzert der Mächte: KI-Diplomatie, Staatsverträge & Neue Grenzen (HOI4 v1.20.*)
 ### Concert of Powers — All-in-One Standalone Mod & Cross-Platform AI Diplomacy Overlay
 
-> **All-in-One Standalone Mod (`v3.3.0`)** — du brauchst **nur diese eine Mod**.
+> **All-in-One Standalone Mod (`v3.3.1`)** — du brauchst **nur diese eine Mod**.
 > Neue Balkan-/Westeuropa-Grenzen, Albanien-Fokusbaum, entsperrte Divisionsvorlagen, Staatsverträge (inkl. Annexion & Vasallen) und ein **KI-Diplomatie-Overlay**, in dem du per Chat mit den Staatsoberhäuptern verhandelst. Ausgehandelte Verträge werden **direkt im laufenden Spiel** umgesetzt.
 > 
 > 🇬🇧 *All-in-one overhaul with new borders, an Albanian focus tree, treaties and an **AI diplomacy overlay**: chat with heads of state, and signed treaties are applied **live in your running game**.*

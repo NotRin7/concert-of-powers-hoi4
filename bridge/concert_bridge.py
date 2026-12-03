@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Konzert der Mächte (Concert of Powers) v3.3.0 — Cross-Platform In-Game AI Diplomacy Bridge (Win/Linux/macOS)."""
+"""Konzert der Mächte (Concert of Powers) v3.3.1 — Cross-Platform In-Game AI Diplomacy Bridge (Win/Linux/macOS)."""
 
 from __future__ import annotations
 
@@ -3337,7 +3337,7 @@ def run_self_test() -> None:
 
     mode = "full" if game_dir else "ci-no-game"
     print(
-        f"SELF_TEST_OK v3.3.0 ({mode}) states={len(db.states)} state_1085={s1085.name_de}{s1085.provinces} "
+        f"SELF_TEST_OK v3.3.1 ({mode}) states={len(db.states)} state_1085={s1085.name_de}{s1085.provinces} "
         f"api_only=True summit_ok=True annex_ok=True rp_ok=True free_guard_ok=True"
     )
 
