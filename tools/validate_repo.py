@@ -315,7 +315,7 @@ def validate_repo(mod_dir: Path = MOD_DIR, game_dir: Path | None = None) -> None
             assert "font =" in blk, f"Missing font in instantTextBoxType in {gui_fp.name}: {blk[:60]}"
 
     print(
-        f"REPO_VALID_OK v3.1.0 states_checked={total_states_checked} mod_states={len(mod_state_files)} "
+        f"REPO_VALID_OK v3.3.0 states_checked={total_states_checked} mod_states={len(mod_state_files)} "
         f"state_1085_provs={sorted(p1085)} mod_sprites={len(mod_sprites)} checked_files={len(to_check)}"
     )
 
