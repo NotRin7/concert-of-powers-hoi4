@@ -6192,7 +6192,7 @@ if __name__ == "__main__":
         run_self_test()
     elif "--render-preview" in sys.argv:
         idx = sys.argv.index("--render-preview")
-        out_p = Path(sys.argv[idx + 1]) if idx + 1 < len(sys.argv) else Path("/tmp/cop_hoi4_ui_check.png")
+        out_p = Path(sys.argv[idx + 1]) if idx + 1 < len(sys.argv) else (Path(tempfile.gettempdir()) / "cop_hoi4_ui_check.png")
         launch_overlay(daemon_mode=False, show_on_start=False, preview_out=out_p)
     elif "--daemon" in sys.argv:
         launch_overlay(

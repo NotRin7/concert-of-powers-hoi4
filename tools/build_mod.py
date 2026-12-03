@@ -538,7 +538,13 @@ def main() -> None:
         print(f"Installed local launcher descriptor -> {installed_mod}")
 
     validate_repo(MOD_DIR, game_dir=game_dir)
-    print(f"BUILD_OK v3.3.1 total_states=1090 mod_state_files=22 state_1085_provs=[6913, 9809] mios={mio_count}")
+    mod_state_files = list((MOD_DIR / "history" / "states").glob("*.txt"))
+    new_states = sum(1 for p in mod_state_files if int(p.name.split("-", 1)[0].strip()) > 1081)
+    total_states = 1081 + new_states
+    print(
+        f"BUILD_OK v3.3.1 total_states={total_states} mod_state_files={len(mod_state_files)} "
+        f"state_1085_provs=[6913, 9809] mios={mio_count}"
+    )
 
 
 if __name__ == "__main__":

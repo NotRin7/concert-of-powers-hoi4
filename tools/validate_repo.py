@@ -31,7 +31,9 @@ PARENT_AND_CHILD_STATES = {
 
 # Build forbidden personal-leak patterns dynamically so this file itself never triggers them.
 _FORBIDDEN_PATTERNS = [
-    re.compile("/" + "home/" + "arian"),
+    re.compile("/" + "home/" + r"[A-Za-z0-9._-]+(?:/|\b)"),
+    re.compile("/" + "Users/" + r"[A-Za-z0-9._-]+(?:/|\b)"),
+    re.compile(r"[A-Za-z]:[\\/]" + "Users" + r"[\\/](?!Public\b|Default\b|steamuser\b)[A-Za-z0-9._-]+"),
     re.compile("192" + r"\." + "168" + r"\."),
     re.compile("neue_map" + r"\.hoi4"),
     re.compile("GER_1936_01_01_12" + r"\.hoi4"),
@@ -40,6 +42,9 @@ _FORBIDDEN_PATTERNS = [
     re.compile("pax" + r"\s*&\s*" + "macht", re.I),
     re.compile("sk-" + "or-v1-"),
     re.compile("sk-" + "proj-"),
+    re.compile("gh" + "p_[A-Za-z0-9]{20,}"),
+    re.compile("github" + "_pat_"),
+    re.compile("BEGIN " + r"(?:RSA|OPENSSH|EC) " + "PRIVATE KEY"),
 ]
 
 
